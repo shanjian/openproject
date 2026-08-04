@@ -106,7 +106,6 @@ module WorkPackage::Journalized
                   name: JournalizedProcs.event_name,
                   url: JournalizedProcs.event_url
 
-    register_journal_formatted_fields "parent_id", "epic_id", formatter_key: :id
     register_journal_formatted_fields "estimated_hours", "derived_estimated_hours",
                                       "remaining_hours", "derived_remaining_hours",
                                       formatter_key: :chronic_duration
@@ -122,7 +121,8 @@ module WorkPackage::Journalized
 
     # Joined
     register_journal_formatted_fields :parent_id, :epic_id, :project_id,
-                                      :budget_id,
+                                      formatter_key: :visible_named_association
+    register_journal_formatted_fields :budget_id,
                                       :status_id, :type_id,
                                       :assigned_to_id, :priority_id,
                                       :category_id, :version_id,
