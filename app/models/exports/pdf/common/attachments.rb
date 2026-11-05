@@ -125,8 +125,8 @@ module Exports::PDF::Common::Attachments
         # followed by the frame image data as a VP8 / VP8L / VP8X chunk.
         # Wrap it in a minimal RIFF/WEBP container to create a single-frame WebP.
         frame_chunk = data[pos + 8 + 16, chunk_size - 16]
-        # Reject frames whose payload isn't a recognised WebP bitstream type
-        next unless webp_type.map(&:b).include?(frame_chunk[0, 4])
+        # Reject frames whose payload isn't a recognized WebP bitstream type
+        return unless webp_type.map(&:b).include?(frame_chunk[0, 4])
 
         riff_size = 4 + frame_chunk.bytesize # "WEBP" + frame data
         tmp_frame = temp_image_file(".webp")
