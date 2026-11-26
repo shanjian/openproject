@@ -30,7 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe Projects::Storage do
+RSpec.describe Projects::Storage, with_config: { scm: { git: { allowed_local_paths: ["/"] } } } do
   let(:project1) do
     create(:project)
       .reload # Reload required for wiki association to be available

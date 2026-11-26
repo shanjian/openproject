@@ -2023,6 +2023,7 @@ en:
           must_not_be_ssh: "must not be an SSH url."
           must_not_point_to_openproject_directory: "must not point to an OpenProject-managed repository directory."
           no_directory: "is not a directory."
+          not_in_allowed_local_paths: "is not inside a directory that is allowed for local repositories."
         role:
           attributes:
             permissions:
