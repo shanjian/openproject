@@ -200,7 +200,7 @@ curl -sk -H "Host: $HOST" https://127.0.0.1/health_checks/all | grep -i '^ *mail
 
 ## 10) Backups
 
-A nightly systemd timer builds a dated, checksummed set on the NFS share, keeps 30 days of them and, by design, mails the administrator when a run fails. **On production that mail cannot be sent (10.5), so check the backup yourself (10.2).** Design: [spec](../../superpowers/specs/2026-08-09-prod-backup-design.md) and [plan](../../superpowers/plans/2026-08-09-prod-backup-mechanism.md). Files: [extra/backup/](../../../extra/backup/).
+A nightly systemd timer builds a dated, checksummed set on the NFS share, keeps 30 days of them and, by design, mails the administrator when a run fails. **On production that mail cannot be sent (10.5), so check the backup yourself (10.2).** Files: [extra/backup/](../../../extra/backup/). The original design spec and implementation plan (2026-08-09) were removed once this recipe covered them; they stay in git history, for example `git show b040c9cf649:new_docs/superpowers/specs/2026-08-09-prod-backup-design.md`.
 
 ### 10.1 What runs, and what a set holds
 
@@ -295,7 +295,7 @@ Follow [extra/backup/RESTORE.md](../../../extra/backup/RESTORE.md). In short: sa
 
 ### 10.8 Where the original design stands
 
-The design spec is still marked "Draft (pending approval)" and its acceptance list (plan, Task 6) has no recorded outcome. Against it:
+The original design (see the start of this section) was never marked approved, and its acceptance list had no recorded outcome. This table is that record, set against what was observed:
 
 | Acceptance step | Evidence |
 |---|---|
@@ -304,7 +304,7 @@ The design spec is still marked "Draft (pending approval)" and its acceptance li
 | Retention prunes old folders | Yes: one folder pruned per night (2026-10-29 on 2026-11-29) |
 | The alert fires on failure | **No evidence, and it cannot pass on prod today** (10.5) |
 | Full restore rehearsal on a scratch VM | Partly: the nightly set restored onto the clone by another path (10.7); the RESTORE.md path itself not run |
-| Outcome recorded in the spec | Not done |
+| Outcome of the checklist recorded | Not before this table |
 
 ---
 
@@ -397,7 +397,7 @@ On `opr2`, 2026-11-29, read-only except the one rolled-back transaction below. W
 - [extra/backup/openproject-backup.service](../../../extra/backup/openproject-backup.service) in the repo orders itself `After=postgresql.service`. The PGDG server's unit is `postgresql-17.service` (it was `postgresql-13.service` before the upgrade), so that ordering does not apply to it. At 02:30 the database is simply already up. The case to watch is the timer's `Persistent=true` catch-up of a missed run right after a reboot: the backup could start before PostgreSQL is ready and send a failure alert. This is an observation from reading the unit, not something that was reproduced; the two reboots on prod (2026-11-29) were nowhere near 02:30, so they did not exercise it either.
 - Production has **no mail transport** (no `mail`, `mailx`, `sendmail` or MTA package), so `openproject-backup-alert.sh` cannot send the failure alert the design promises: it would print "no mail transport available" and exit 1. Nothing in the repository changes this; it is a gap on the host (recipe 10.5).
 - `/backup/openpr_db_backup` holds 12 manual database dumps (2026-06-04 to 2026-08-09) that are world-readable (`644` in a `755` folder), unlike the pipeline's `700`/`600` sets. The helper script does not restrict permissions itself; the pipeline adds `umask 077` and `chmod 0600` around it (recipe 10.6).
-- The design spec is still marked "Draft (pending approval)", and the acceptance outcome the plan asks for (Task 6, Step 6) was never recorded (recipe 10.8).
+- The original backup design spec and plan (now removed from the repository, see the start of recipe 10) were never marked approved, and the acceptance outcome the plan asks for was never recorded; recipe 10.8 is that record.
 
 ## Appendix D) Deliberately not covered
 
