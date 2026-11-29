@@ -460,6 +460,40 @@ RSpec.describe UsersController do
       end
     end
 
+    context "when the target user is an administrator" do
+      let(:affected_user) { create(:admin) }
+
+      subject do
+        as_logged_in_user acting_user do
+          post :password_reset_link, params: { id: affected_user.id }, as: :turbo_stream
+        end
+      end
+
+      context "as a non-admin with manage_user" do
+        let(:acting_user) { create(:user, global_permissions: %i[view_all_principals manage_user]) }
+
+        it "does not generate a link and does not touch the target" do
+          subject
+
+          expect(response.body).to include(I18n.t("user.error_password_reset_link_admin_on_non_admin"))
+          expect(response.body).not_to include("/account/lost_password")
+          expect(Token::Recovery.where(user_id: affected_user.id)).to be_empty
+        end
+      end
+
+      context "as an admin" do
+        let(:acting_user) { admin }
+
+        it "generates the link" do
+          subject
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("/account/lost_password")
+          expect(Token::Recovery.where(user_id: affected_user.id)).to be_present
+        end
+      end
+    end
+
     context "when the target user is locked" do
       let(:acting_user) { admin }
       let(:locked_user) { create(:locked_user) }
