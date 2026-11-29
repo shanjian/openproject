@@ -522,6 +522,8 @@ other OKR types and roles.
 
 ## Step 3 — Status of imported OKRs
 
+How to run an import and the document format are described in the [Markdown work package import guide](../features/MARKDOWN_IMPORT_FEATURE_GUIDE.md).
+
 The markdown import automatically gives every item the **Draft** status, as
 long as a status with that exact name exists and is part of the item type's
 workflow. No front matter is needed for this.
@@ -574,3 +576,11 @@ Every Objective should support a Strategic Initiative.
 Every Objective and Key Result should have a clearly defined Organizational Unit and Accountable owner.
 
 If work cannot be connected to a Strategic Initiative, its priority should be reconsidered.
+
+# Related guides
+
+The OpenProject features that support this process are described in these guides:
+
+- [Departments](../features/DEPARTMENT_FEATURE_GUIDE.md): the organization tree and the Department field.
+- [Markdown work package import](../features/MARKDOWN_IMPORT_FEATURE_GUIDE.md): create a quarter's Objectives and Key Results from a pasted outline.
+- [OKR Board](../features/OKR_BOARD_FEATURE_GUIDE.md): filter the project's work packages by organizational unit and version.

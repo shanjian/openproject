@@ -2,7 +2,7 @@
 
 The Markdown import lets you paste a structured Markdown outline into a project and create a whole hierarchy of work packages in one action, after checking a preview of exactly what will be created. It was built for quarterly OKR planning, but it knows nothing about OKRs: it works with any work package types and fields your project has.
 
-For the OKR process itself, see [Company OKR Framework](../customization/Company%20OKR%20Framework.md) and [Department and Team OKR Process](../customization/Department%20and%20Team%20OKR%20Process.md). This guide covers only the importer.
+For the OKR process itself, see [Company OKR Framework](../customization/Company%20OKR%20Framework.md) and [Department and Team OKR Process](../customization/Department%20and%20Team%20OKR%20Process.md). This guide covers only the importer. To view the imported OKRs by unit and quarter, see the [OKR Board](OKR_BOARD_FEATURE_GUIDE.md); the organizational units that the `Organizational Unit` attribute refers to are described in the [Departments](DEPARTMENT_FEATURE_GUIDE.md) guide.
 
 ---
 
@@ -243,3 +243,11 @@ Document errors (shown with the line number):
 - **The preview is a check, not a promise.** Creation parses and resolves the text again when the job runs, so duplicates are judged at that moment. Problems that only appear once parents exist, such as a missing hierarchy permission, show up at creation as a rolled-back `failed` run.
 - **Every run keeps its full source text.** There is no list of past runs; a result page is reachable by its address and by users with the import permission in that project.
 - **Undo needs its own permission** on purpose; adding delete rights to the import permission would let importers delete any work package.
+
+---
+
+## Related guides
+
+- **[OKR Board](OKR_BOARD_FEATURE_GUIDE.md)** — view imported Objectives and Key Results by organizational unit and version.
+- **[Departments](DEPARTMENT_FEATURE_GUIDE.md)** — the organization tree and the Department field that the import fills in.
+- **[Company OKR Framework](../customization/Company%20OKR%20Framework.md)** and **[Department and Team OKR Process](../customization/Department%20and%20Team%20OKR%20Process.md)** — the OKR process itself: what Objectives and Key Results are, the fields they carry, and how reviews work.

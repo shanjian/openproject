@@ -8,9 +8,10 @@ Some larger features have their own dedicated guides:
 - **[Epics](EPIC_FEATURE_GUIDE.md)** — group work packages under an initiative, across projects (Jira‑style Epic link).
 - **[Create a GitLab branch from a work package](GITLAB_CREATE_BRANCH_FEATURE_GUIDE.md)** — one‑click branch creation in GitLab, named after the work package.
 - **[Connect an AI assistant to OpenProject (MCP)](MCP_FEATURE_GUIDE.md)** — let Claude or another AI client read your OpenProject data when answering you.
-- **[Departments](DEPARTMENT_FEATURE_GUIDE.md)** — an organization tree of departments and teams, one department per user, and a Department field on work packages.
-- **[OKR Board](OKR_BOARD_FEATURE_GUIDE.md)** — quick filters by organizational unit and version for OKR planning, with a scope switch for the layers above or below a unit.
-- **[Markdown work package import](MARKDOWN_IMPORT_FEATURE_GUIDE.md)** — paste a Markdown outline and create a whole hierarchy of work packages after a preview.
+- **OKR planning** — three guides that work together, plus the process documents ([Company OKR Framework](../customization/Company%20OKR%20Framework.md) and [Department and Team OKR Process](../customization/Department%20and%20Team%20OKR%20Process.md)):
+  - **[Departments](DEPARTMENT_FEATURE_GUIDE.md)** — an organization tree of departments and teams, one department per user, and a Department field on work packages.
+  - **[Markdown work package import](MARKDOWN_IMPORT_FEATURE_GUIDE.md)** — paste a Markdown outline and create a whole hierarchy of work packages after a preview.
+  - **[OKR Board](OKR_BOARD_FEATURE_GUIDE.md)** — quick filters by organizational unit and version for OKR planning, with a scope switch for the layers above or below a unit.
 - **[Meetings](MEETINGS_FEATURE_GUIDE.md)** — recurrence presets, change and cancellation notifications, RSVP, the calendar subscription feed, time zones, and scopes for recurring meetings.
 - **[Invitation and password-reset links](ACCOUNT_LINKS_FEATURE_GUIDE.md)** — administrators can generate one-time links and share them without e-mail.
 

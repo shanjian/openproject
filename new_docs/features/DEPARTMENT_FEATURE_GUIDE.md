@@ -4,7 +4,7 @@ Departments let you describe your company as a tree of organizational units (for
 
 A **Department** is a regular **Group** that is flagged as an *organizational unit* and can have a parent. Departments and informal groups live side by side, but only departments take part in the organization tree.
 
-This guide covers the Department tree, the Department user attribute, and the **Department** custom field format for work packages. For how to run OKRs with these units, see [Department and Team OKR Process](../customization/Department%20and%20Team%20OKR%20Process.md) and [Company OKR Framework](../customization/Company%20OKR%20Framework.md).
+This guide covers the Department tree, the Department user attribute, and the **Department** custom field format for work packages. For how to run OKRs with these units, see [Department and Team OKR Process](../customization/Department%20and%20Team%20OKR%20Process.md) and [Company OKR Framework](../customization/Company%20OKR%20Framework.md). The board and the importer that build on these units are described in [OKR Board](OKR_BOARD_FEATURE_GUIDE.md) and [Markdown work package import](MARKDOWN_IMPORT_FEATURE_GUIDE.md).
 
 ---
 
@@ -135,3 +135,11 @@ Departments are organizational information, so the department values are visible
 - **Why exact match:** version 1 deliberately does not roll sub-departments up into their parent. The filter has its own implementation, so descendant-inclusive matching can be added later without touching other custom field formats.
 - **Why grouping uses the id, not the name:** names repeat across branches, and the unique index on group names was relaxed so that sibling-scoped names can be stored (placeholder users keep their global uniqueness).
 - **Why anyone can pick any department:** the field is meant for reporting across the whole company, so it is not limited by the viewer's project visibility.
+
+---
+
+## Related guides
+
+- **[OKR Board](OKR_BOARD_FEATURE_GUIDE.md)** — quick filters by department or team, with a scope switch for the layers above or below a unit.
+- **[Markdown work package import](MARKDOWN_IMPORT_FEATURE_GUIDE.md)** — set the Department field from a pasted outline, by full path (for example `Engineering / Frontend`) or by a unique name.
+- **[Company OKR Framework](../customization/Company%20OKR%20Framework.md)** and **[Department and Team OKR Process](../customization/Department%20and%20Team%20OKR%20Process.md)** — the OKR process itself: what Objectives and Key Results are, the fields they carry, and how reviews work.

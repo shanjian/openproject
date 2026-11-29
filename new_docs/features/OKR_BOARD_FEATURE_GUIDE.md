@@ -4,7 +4,7 @@ The **OKR Board** is a project page that shows a project's work packages (your O
 
 It is a normal work package table with a quick-filter bar on top. It is **not** a Kanban board, and the usual filter panel stays available underneath.
 
-For the OKR process itself (what Objectives and Key Results are, which fields they carry, how reviews work), see [Company OKR Framework](../customization/Company%20OKR%20Framework.md) and [Department and Team OKR Process](../customization/Department%20and%20Team%20OKR%20Process.md). For how to create departments and teams, see [the Department guide](DEPARTMENT_FEATURE_GUIDE.md).
+For the OKR process itself (what Objectives and Key Results are, which fields they carry, how reviews work), see [Company OKR Framework](../customization/Company%20OKR%20Framework.md) and [Department and Team OKR Process](../customization/Department%20and%20Team%20OKR%20Process.md). For how to create departments and teams, see [the Department guide](DEPARTMENT_FEATURE_GUIDE.md). To create a quarter's Objectives and Key Results from a pasted outline, see [Markdown work package import](MARKDOWN_IMPORT_FEATURE_GUIDE.md).
 
 ---
 
@@ -137,3 +137,11 @@ Details worth knowing:
 - **The set-up check runs on the server.** Whether the board is usable is decided before the page loads, which is why the set-up message is a plain page rather than an empty table.
 - **Same data source as the filter panel.** Both dropdowns read their options from the same filter definitions the native filter panel uses, so the quick filters and the panel offer the same values.
 - **Not built:** an OKR health quick filter, staleness flags, a "My OKRs" filter, defaulting the version to the current quarter, and automatic creation of saved views.
+
+---
+
+## Related guides
+
+- **[Departments](DEPARTMENT_FEATURE_GUIDE.md)** — the organization tree and the Department field this board filters on.
+- **[Markdown work package import](MARKDOWN_IMPORT_FEATURE_GUIDE.md)** — create a quarter's Objectives and Key Results from a pasted outline, then view them here by unit and version.
+- **[Company OKR Framework](../customization/Company%20OKR%20Framework.md)** and **[Department and Team OKR Process](../customization/Department%20and%20Team%20OKR%20Process.md)** — the OKR process itself: what Objectives and Key Results are, the fields they carry, and how reviews work.
