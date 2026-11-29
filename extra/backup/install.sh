@@ -21,8 +21,14 @@ if [ ! -f /etc/openproject-backup.env ]; then
 # Overrides for the OpenProject backup pipeline. Uncomment and edit as needed.
 # RETENTION_DAYS=30
 # BACKUP_ALERT_EMAIL=ops@example.com
+# Send the failure alert through an SMTP relay with curl (hosts without mail/sendmail).
+# The file may then hold a password, so keep it mode 0600 and avoid ' " \ in the value.
+# BACKUP_ALERT_SMTP_URL=smtp://smtp.example.com:587
+# BACKUP_ALERT_FROM=openproject-backup@example.com
+# BACKUP_ALERT_SMTP_USER=
+# BACKUP_ALERT_SMTP_PASSWORD=
 EOF
-  chmod 0644 /etc/openproject-backup.env
+  chmod 0600 /etc/openproject-backup.env
 fi
 
 systemctl daemon-reload
