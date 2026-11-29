@@ -3,8 +3,10 @@
 Pick the dated folder to restore from, e.g. `/backup/openproject/2026-08-09/`.
 
 1. Install the **same version** of the OpenProject package on the
-   replacement server that produced the backup (`openproject --version`
-   on the old host tells you which), plus a copy of
+   replacement server that produced the backup (on the old host,
+   `rpm -q openproject` on RPM-based systems or `dpkg -s openproject` on
+   DEB-based ones tells you which; `openproject --version` does not print
+   a version), plus a copy of
    `openproject_db_backup_restore.sh` (see this repo's
    `script/migration/openproject_db_backup_restore.sh` — `install.sh` puts
    it at `/usr/local/bin/openproject_db_backup_restore.sh`).
