@@ -52,7 +52,7 @@ curl -sk -H "Host: $HOST" https://127.0.0.1/health_checks/all   # per-check repo
 | `400` | Wrong or missing `Host` header. Use `-H "Host: $HOST"`; a plain `curl localhost` gets 400 |
 | worker line not `PASSED` | Worker is down or stuck: recipe 7. Within about 35 s of a start it is normal: the worker registers after the web process already answers (prod: 34 s) |
 
-Triage order when it is not 200: units (above) → PostgreSQL (`systemctl is-active postgresql-17`) → logs (recipe 3) → job queue (recipe 7). The app units have **no ordering dependency on PostgreSQL**: if the app came up before the database after a reboot, restart it once PostgreSQL is active. Two reboots on prod showed 0 connection failures in the app logs and the app healthy 42 s after boot (**[run on prod]**: `sudo journalctl -b -u openproject-web -u openproject-worker | grep -ciE 'could not connect|connection refused|PG::ConnectionBad'`).
+Triage order when it is not 200: units (above) → PostgreSQL (`systemctl is-active postgresql-17`) → logs (recipe 3) → job queue (recipe 7). The app units have **no ordering dependency on PostgreSQL**: if the app came up before the database after a reboot, restart it once PostgreSQL is active. Two reboots on prod showed 0 connection failures in the app logs and the app healthy 42 s after boot (**[run on prod]**: `sudo journalctl -b -u openproject-web -u openproject-worker | grep -ciE 'could not connect|connection refused|PG::ConnectionBad'`). A failed nightly backup also shows up in `systemctl --failed` (recipe 10.2), and on prod nobody is mailed about it (recipe 10.5).
 
 ---
 
@@ -200,29 +200,111 @@ curl -sk -H "Host: $HOST" https://127.0.0.1/health_checks/all | grep -i '^ *mail
 
 ## 10) Backups
 
-**What runs.** `openproject-backup.timer` fires at **02:30** (server time; production's dump headers read UTC) and starts `openproject-backup.service`, which runs `/usr/local/bin/openproject-backup.sh`. It refuses to run unless `/backup` is mounted, writes to `/backup/openproject/<YYYY-MM-DD>/` and prunes sets older than 30 days (`RETENTION_DAYS`). A failure sends an alert mail to `BACKUP_ALERT_EMAIL` (default `root`). Details: [extra/backup/README.md](../../../extra/backup/README.md).
+A nightly systemd timer builds a dated, checksummed set on the NFS share, keeps 30 days of them and, by design, mails the administrator when a run fails. **On production that mail cannot be sent (10.5), so check the backup yourself (10.2).** Design: [spec](../../superpowers/specs/2026-08-09-prod-backup-design.md) and [plan](../../superpowers/plans/2026-08-09-prod-backup-mechanism.md). Files: [extra/backup/](../../../extra/backup/).
 
-A set holds `attachments-<date>.tar.gz`, `conf-<date>.tar.gz` and `postgresql-dump-<timestamp>.pgdump`, each with a `.sha256` file. On 2026-11-29 production's set was 6.4 GB of attachments plus an 80 MB dump, and 31 dated sets were on the share.
+### 10.1 What runs, and what a set holds
 
-**Check last night's backup** **[run]**, against production's real set, in 14 s:
+- `openproject-backup.timer` fires daily at **02:30** server time (UTC on prod), `Persistent=true`, and starts `openproject-backup.service`: a `Type=oneshot` unit that runs as root, reads overrides from `/etc/openproject-backup.env` and runs `/usr/local/bin/openproject-backup.sh`. Its `OnFailure=` starts `openproject-backup-alert.service` (10.5). Output goes to the journal. **[run on prod]**: read from the installed units.
+- The script's steps, any failure exits non-zero:
+  1. refuse unless `/backup` is a mount point (never write to the root disk by mistake);
+  2. take an exclusive lock, so runs cannot overlap;
+  3. build every artifact into a staging folder, `/backup/openproject/.tmp-<date>/`;
+  4. check that the dump, attachments and conf archives exist, are non-empty and match their checksums;
+  5. replace `/backup/openproject/<YYYY-MM-DD>/` with the staging folder (`rm -rf`, then `mv`). A run that fails earlier leaves the previous set untouched, and the staging folder is removed on exit;
+  6. delete dated folders older than 30 days.
+- A set, `/backup/openproject/<date>/`, is owner-only (the folder is `700 root`, the files `600`) **[run on prod]**:
+
+| File | Holds |
+|---|---|
+| `postgresql-dump-<timestamp>.pgdump` | the whole database, `pg_dump --format=custom --no-owner`, made by `openproject_db_backup_restore.sh backup` |
+| `attachments-<date>.tar.gz` | the attachments directory |
+| `conf-<date>.tar.gz` | `installer.dat` and `conf.d/` from `/etc/openproject`: the installer answers and the secrets (database password, your overrides in `conf.d/other`) |
+| `git-repositories-<date>.tar.gz`, `svn-repositories-<date>.tar.gz` | only if the instance has repositories. Prod has none (the journal says "no git repositories directory found; skipping") |
+| `*.sha256` | one checksum file per archive, with a relative path so the folder can be renamed |
+
+- **Not in a set:** the Apache configuration and TLS certificates, `/etc/openproject-backup.env`, the package list and the yum repo files. A rebuild needs them from somewhere else. (Step 4 of the upgrade playbook saved the Apache config and the repo files once, in the pre-upgrade set.)
+- The pipeline builds each artifact itself instead of calling `openproject run backup`, because that command logs a failed step and still exits 0 (playbook, safety rule 6; the design spec).
+- **Observed on prod, 2026-11-29** (**[run on prod]**, from the journal and the share): the run took 4 min 11 s (dump 12 s, attachments 02:30:12 to 02:34:05, verification 5 s) and pruned exactly one folder (`2026-10-29`). 31 dated sets (2026-10-30 to 2026-11-29) were on the share and no staging folder was left over. One set is about 6.5 GB, so 30 sets are about 195 GB; the 1 TB share was 19% used.
+
+### 10.2 Check last night's backup (the daily one-minute check)
+
 ```bash
+systemctl list-timers openproject-backup.timer --no-pager          # NEXT = 02:30 tonight, LAST = last night
+systemctl --failed --no-legend | grep -i backup                    # nothing. A failed run, and on prod the failed alert unit too, would be listed
+sudo journalctl -u openproject-backup.service --since today --no-pager -o cat -q | tail -6     # healthy: "backup stored at ...", "pruning old backup ...", "backup completed successfully"
 d=$(sudo ls -t /backup/openproject | head -1); echo "set: $d"
-sudo sh -c "cd /backup/openproject/$d && sha256sum -c *.sha256"                   # all three must say OK
+sudo sh -c "cd /backup/openproject/$d && sha256sum -c *.sha256"                  # all three must say OK
 sudo sh -c "pg_restore -l /backup/openproject/$d/postgresql-dump-*.pgdump | grep -E 'Archive created|Dumped from|Dumped by|TOC Entries'"
 ```
-The `sudo sh -c` is needed because the dated folders are `700 root` and a glob would expand in your own shell. The header on 2026-11-29 read `Dumped from database version: 13.22` and `Dumped by pg_dump version: 16.15`. **After the PostgreSQL 17 upgrade both must say 17.x**; a `pg_dump` older than the server is the sign the AppStream client is still first in `PATH` (playbook, Step 6). On prod after the upgrade, both the packaged `openproject run backup` and the nightly's database step produced dumps whose header says `Dumped from database version: 17.12` and `Dumped by pg_dump version: 17.12` (**[run on prod]**).
+**[run]** The last three lines were run against production's real set in 14 s. **[run on prod]** The timer listing and the journal read (with a fixed date instead of `today`), and `systemctl --failed` (0 units).
 
-**Did the job run, and run now** **[not run]**: the pipeline is not installed on opr2, so these come from `extra/backup/README.md` (on prod only the timer listing was run: next run 02:30, service idle):
+- The `sudo sh -c` is needed because the dated folders are `700 root` and a glob would expand in your own shell.
+- The header on 2026-11-29, the last run on PostgreSQL 13, read `Dumped from database version: 13.22` and `Dumped by pg_dump version: 16.15`. **After the PostgreSQL 17 upgrade both must say 17.x**; a `pg_dump` older than the server is the sign the AppStream client is first in `PATH` (playbook, Step 6). On prod after the upgrade, both the packaged `openproject run backup` and the nightly's database step produced dumps with `Dumped from database version: 17.12` and `Dumped by pg_dump version: 17.12` (**[run on prod]**). The first real nightly on PostgreSQL 17 is the one at 02:30 UTC on 2026-11-30.
+- A backup that exits 0 can still be incomplete: always check the `.sha256` lines (playbook, safety rule 6).
+
+### 10.3 Run one now, or test a part of it
+
 ```bash
-systemctl list-timers openproject-backup.timer
-journalctl -u openproject-backup.service -n 50 --no-pager
-sudo systemctl start openproject-backup.service      # Type=oneshot: blocks until done; expect minutes at this data size
+sudo systemctl start openproject-backup.service      # Type=oneshot: blocks until done; about 4 to 5 minutes on prod      [not run: it would replace today's set]
 ```
-**Test only the database step, without touching any dated set** (**[run on prod]**): `BACKUP_DIR=/var/tmp/pg-bk-test /usr/local/bin/openproject_db_backup_restore.sh backup` writes one `postgresql-dump-<timestamp>.pgdump` and its `.sha256` there. Check it with `pg_restore --list` and `sha256sum -c`, then delete the directory. Be careful with the full service on a day whose dated folder already exists: after verifying the new set, `openproject-backup.sh` runs `rm -rf` on that day's folder and moves the new set in, so the earlier set is replaced (read from the script; a failed run leaves it untouched).
+- **Test only the database step, without touching any dated set** (**[run on prod]**): `BACKUP_DIR=/var/tmp/pg-bk-test /usr/local/bin/openproject_db_backup_restore.sh backup` writes one `postgresql-dump-<timestamp>.pgdump` and its `.sha256` there. Check it with `pg_restore --list` and `sha256sum -c`, then delete the directory.
+- **Be careful with the full service on a day whose dated folder already exists.** After verifying the new set, `openproject-backup.sh` runs `rm -rf` on that day's folder and moves the new set in, so the earlier set is replaced (read from the script; a failed run leaves it untouched).
+- **Pause it for maintenance** (**[run on prod]** during the upgrade): `sudo systemctl stop openproject-backup.timer`. The timer stays *enabled*, so it comes back by itself at the next boot (it did, after the reboot). Use `sudo systemctl disable --now openproject-backup.timer` to keep it off, and `enable --now` to turn it back on.
 
-A backup that exits 0 can still be incomplete: always check the three `.sha256` lines above (playbook safety rule 6).
+### 10.4 Configuration, install and schedule
 
-**Restore**: [extra/backup/RESTORE.md](../../../extra/backup/RESTORE.md). Rehearse it on a scratch VM at least yearly and after any major upgrade. Step 1 of that document used to name a command that does not exist; it was corrected together with this recipe sheet (Appendix C).
+Overrides live in `/etc/openproject-backup.env`, which both services read with `EnvironmentFile=-` at each start. On prod the file exists and has **no active lines**, so everything runs on the defaults (**[run on prod]**, values were not displayed).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `RETENTION_DAYS` | `30` | days of dated folders kept |
+| `BACKUP_ALERT_EMAIL` | `root` | recipient of the failure alert (10.5) |
+| `DEST_ROOT` | `/backup/openproject` | where dated folders are written |
+| `BACKUP_MOUNT` | `/backup` | must be a mount point, or the run aborts |
+| `APP_NAME` | `openproject` | the package and CLI name; `CONF_DIR` defaults to `/etc/<APP_NAME>` |
+| `CONF_DIR`, `LOCK_FILE`, `DB_BACKUP_SCRIPT` | `/etc/openproject`, `/run/lock/openproject-backup.lock`, `openproject_db_backup_restore.sh` | rarely changed |
+
+- **Install or update** (**[not run]**: already installed on prod, and it must not be installed on opr2, which shares prod's `/backup`): `sudo extra/backup/install.sh` from a checkout of this repository. It copies the three scripts to `/usr/local/bin/` (including `script/migration/openproject_db_backup_restore.sh`, so the repository layout must be intact) and the three units to `/etc/systemd/system/`, creates the env file only if it is missing, runs `daemon-reload` and `enable --now` on the timer. Re-run it after changing a script or unit.
+- **Change the time** (**[not run]**): `sudo systemctl edit openproject-backup.timer`, and in the drop-in clear the old value before setting the new one: `[Timer]`, `OnCalendar=`, `OnCalendar=*-*-* 03:00:00`.
+
+### 10.5 Failure alerts: the design, and the gap on prod
+
+**Design.** When a run fails, `OnFailure=` starts `openproject-backup-alert.service`, which runs `/usr/local/bin/openproject-backup-alert.sh`. That script mails `BACKUP_ALERT_EMAIL` (default `root`) with `mail`, or else `sendmail`. If neither exists it prints `no mail transport available (mail/sendmail); cannot send backup-failure alert` and exits 1. The script is the one place to change when alerts should go somewhere else.
+
+**Gap on prod (2026-11-29, [run on prod]).** `mail`, `mailx` and `sendmail` are all absent, no mail transport package is installed (only `mailcap`, which is about MIME types) and `postfix` is not there. A failed backup would therefore **not be reported to anyone**: the alert script would fail too. The alert unit has never run: it has no entries anywhere in the journal, which reaches back to 2025-09-29 and is persistent. That fits the 31 consecutive good sets, and it means the gap has not mattered yet. A failure would be visible only in `systemctl --failed` (the backup unit and the alert unit) and as a missing dated folder. Until it is closed, 10.2 is the alert.
+
+**Ways to close it** (none done; pick one): (1) install a mail transport that relays to your SMTP server, then set `BACKUP_ALERT_EMAIL`; (2) replace the body of `openproject-backup-alert.sh` with a webhook or chat call; (3) an external check that complains when the newest dated folder is older than about 26 hours, which also catches a dead host or timer.
+
+**Testing the alert path.** `sudo systemctl start openproject-backup-alert.service` (**[not run]**) exercises only the alert, without breaking a backup. Today it would fail with the "no mail transport" message and leave a failed unit (`systemctl reset-failed openproject-backup-alert.service` clears it); once a transport exists it sends a real mail, so tell the recipient first. The design's other test, unmounting `/backup` and starting the backup, also works but disrupts everything else that uses the share; avoid it on prod.
+
+### 10.6 Retention, space and what else is on the share
+
+- **Retention:** after a successful run, only folders named `20*` directly under `DEST_ROOT` that are older than `RETENTION_DAYS` are removed. On prod that is one folder per night.
+- **Outside the retention, never pruned** (**[run on prod]**):
+  - `/backup/preupgrade-pg17-<timestamp>` sets, the upgrade's rollback sets (7.1 GB for prod's, 3.4 GB for the clone's), each a full copy of that machine's data. Decide how long to keep them.
+  - `/backup/openpr_db_backup`: 12 older database dumps (24 files with their checksums), dated 2026-06-04 to 2026-08-09, from before the pipeline existed. **All 24 files are world-readable** (`644`, in a `755` folder), while pipeline sets are `700`/`600`. A dump holds the whole database, including the SMTP password in plain text. Keep them only if you need them, and at least `chmod` them. When you take a manual dump with the helper script, run it under `umask 077` or fix the mode afterwards; the pipeline sets `0600` itself.
+- **Offsite:** `/backup` is an NFS share, so losing the VM does not lose the backups, but losing the share does. There is no offsite copy (the design lists one, for example restic to S3, as future work).
+
+### 10.7 Restore
+
+Follow [extra/backup/RESTORE.md](../../../extra/backup/RESTORE.md). In short: same-version OpenProject package on the replacement host; `sha256sum -c` the set; `openproject_db_backup_restore.sh restore <dump> --yes` (it stops the app, runs `pg_restore --clean --if-exists --no-owner`, and restarts it); restore `conf-*.tar.gz` into `/etc/openproject` and the attachments archive into the attachments directory; `openproject configure`; log in and spot-check a work package and an attachment.
+
+- **What has been tested** (**[run]**): a nightly set was restored onto the dev clone on 2026-11-28, by the clone-refresh procedure (playbook, Appendix F), not by the RESTORE.md path: the database with `pg_restore` and 0 errors, all 195 tables and 1,976,520 rows equal to the dump, then the attachments, and the application started and served the data. **[not run]** The RESTORE.md path itself (`restore --yes`, the conf archive, `openproject configure`) has not been rehearsed in this work: do it on a scratch VM at least yearly and after any major upgrade.
+- After the upgrade the server is PostgreSQL 17.12. A dump made by `pg_dump` 17 restores into it, and so do the older sets made by `pg_dump` 16 from a PostgreSQL 13 server (that is what the 2026-11-28 restore used).
+- The attachments are **not** in the database dump. Do not restore `conf-*.tar.gz` onto a clone: it carries prod's hostname and secrets.
+
+### 10.8 Where the original design stands
+
+The design spec is still marked "Draft (pending approval)" and its acceptance list (plan, Task 6) has no recorded outcome. Against it:
+
+| Acceptance step | Evidence |
+|---|---|
+| Install, timer scheduled | In place on prod: 31 consecutive nightly sets, timer enabled |
+| A real backup lands, non-empty and checksum-valid | Yes, every night; the 2026-11-29 set re-checked (10.2) |
+| Retention prunes old folders | Yes: one folder pruned per night (2026-10-29 on 2026-11-29) |
+| The alert fires on failure | **No evidence, and it cannot pass on prod today** (10.5) |
+| Full restore rehearsal on a scratch VM | Partly: the nightly set restored onto the clone by another path (10.7); the RESTORE.md path itself not run |
+| Outcome recorded in the spec | Not done |
 
 ---
 
@@ -284,12 +366,14 @@ Production (`opr`) matched on the points checked during its upgrade the same day
 | Attachments | `/var/db/openproject/files` |
 | Local packaged backups | `/var/db/openproject/backup` |
 | Nightly backups | `/backup/openproject/<date>/` on an NFS share, 02:30, 30-day retention |
+| Backup pipeline | `/usr/local/bin/openproject-backup.sh`, `openproject-backup-alert.sh` and `openproject_db_backup_restore.sh`; `openproject-backup.service`, `.timer` and `openproject-backup-alert.service` in `/etc/systemd/system/`; overrides in `/etc/openproject-backup.env` (no active lines on prod) |
+| Mail transport on prod | none: `mail`, `mailx`, `sendmail` and any MTA package are absent, so the backup failure alert cannot send (recipe 10.5) |
 | App logs | journald (`openproject logs`); Apache logs in `/var/log/httpd/` |
 | CLI | `openproject` with `run`, `scale`, `logs`, `config:get`, `config:set`, `config:unset`, `configure`, `reconfigure`, `restart` |
 
 ## Appendix B) What was run, and where
 
-All on `opr2`, 2026-11-29, read-only except the one rolled-back transaction below.
+On `opr2`, 2026-11-29, read-only except the one rolled-back transaction below. Where a row says "prod", it was run on production during its upgrade the same day.
 
 | Recipe | Evidence |
 |---|---|
@@ -302,7 +386,7 @@ All on `opr2`, 2026-11-29, read-only except the one rolled-back transaction belo
 | 7 Jobs | Both queries, with the resulting numbers |
 | 8 Accounts | A dry run of the reset and unlock sequence on an admin account inside a rolled-back transaction: `save!` succeeded and nothing persisted. Password passing via `--preserve-env` confirmed with a dummy value. The password change itself rests on the upstream documented recipe |
 | 9 Mail | Effective delivery method and the health report's mail line |
-| 10 Backups | The `sha256sum -c` and `pg_restore -l` recipe on production's real set. The backup unit and timer commands were **not** run (not installed on opr2). On prod (2026-11-29): the packaged `openproject run backup` and the nightly's database step in the `BACKUP_DIR` form, with checks of the dump header, TOC lines, checksums and file counts; the full service was not started |
+| 10 Backups | The `sha256sum -c` and `pg_restore -l` recipe on production's real set (from opr2; the pipeline is not installed on opr2). On prod, read-only: the installed units and the timer and alert wiring, the env file's active lines (none), the mail-transport check (none present), the alert unit's journal (no entries since 2025-09-29), the 2026-11-29 run's journal, the share's layout, modes and sizes, the old manual dumps' modes, `systemctl --failed`. On prod, writing: the packaged `openproject run backup` and the nightly's database step in the `BACKUP_DIR` form (files in `/var/db/openproject/backup` and a temp directory), the timer stop and its return at boot. **Not run:** the full service, the alert unit, `install.sh`, `systemctl edit` of the timer, and a restore through RESTORE.md |
 | 11 Disk | `df`, `du`, `config:get` |
 | 12 Cache/Apache | `configtest`, cache class, memcached listening; reload not run |
 | 13 Versions | `rpm -q`, runner version, `openproject --version` (prints usage); `dnf history list` and `info` on prod |
@@ -311,7 +395,10 @@ All on `opr2`, 2026-11-29, read-only except the one rolled-back transaction belo
 
 - [extra/backup/RESTORE.md](../../../extra/backup/RESTORE.md), step 1, said `openproject --version` on the old host shows which package version produced the backup. That command prints the CLI usage text and no version. **Fixed in the same change as this document**: the step now says `rpm -q openproject` (or `dpkg -s openproject` on DEB-based systems).
 - [extra/backup/openproject-backup.service](../../../extra/backup/openproject-backup.service) in the repo orders itself `After=postgresql.service`. The PGDG server's unit is `postgresql-17.service` (it was `postgresql-13.service` before the upgrade), so that ordering does not apply to it. At 02:30 the database is simply already up. The case to watch is the timer's `Persistent=true` catch-up of a missed run right after a reboot: the backup could start before PostgreSQL is ready and send a failure alert. This is an observation from reading the unit, not something that was reproduced; the two reboots on prod (2026-11-29) were nowhere near 02:30, so they did not exercise it either.
+- Production has **no mail transport** (no `mail`, `mailx`, `sendmail` or MTA package), so `openproject-backup-alert.sh` cannot send the failure alert the design promises: it would print "no mail transport available" and exit 1. Nothing in the repository changes this; it is a gap on the host (recipe 10.5).
+- `/backup/openpr_db_backup` holds 12 manual database dumps (2026-06-04 to 2026-08-09) that are world-readable (`644` in a `755` folder), unlike the pipeline's `700`/`600` sets. The helper script does not restrict permissions itself; the pipeline adds `umask 077` and `chmod 0600` around it (recipe 10.6).
+- The design spec is still marked "Draft (pending approval)", and the acceptance outcome the plan asks for (Task 6, Step 6) was never recorded (recipe 10.8).
 
 ## Appendix D) Deliberately not covered
 
-TLS certificate renewal, Apache vhost changes, log rotation, monitoring and alerting beyond the backup alert mail, LDAP and SSO, the Docker installation, and anything on the production host that was not part of its 2026-11-29 upgrade (the recipes tagged **[run on prod]** are the only ones executed there).
+TLS certificate renewal, Apache vhost changes, log rotation, monitoring and alerting beyond the backup alert (which cannot send mail on prod, recipe 10.5), LDAP and SSO, the Docker installation, and anything on the production host that was not part of its 2026-11-29 upgrade (the recipes tagged **[run on prod]** are the only ones executed there).
