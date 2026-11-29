@@ -1,6 +1,6 @@
 # Custom Features Guide
 
-This guide documents the features and behavior changes added **on top of OpenProject 17.1.2** in this build. Each section is self‑contained — read or search for just the one you need.
+This guide documents the features and behavior changes added **on top of OpenProject 17.3.0** in this build. Each section is self‑contained — read or search for just the one you need.
 
 Some larger features have their own dedicated guides:
 
@@ -8,6 +8,11 @@ Some larger features have their own dedicated guides:
 - **[Epics](EPIC_FEATURE_GUIDE.md)** — group work packages under an initiative, across projects (Jira‑style Epic link).
 - **[Create a GitLab branch from a work package](GITLAB_CREATE_BRANCH_FEATURE_GUIDE.md)** — one‑click branch creation in GitLab, named after the work package.
 - **[Connect an AI assistant to OpenProject (MCP)](MCP_FEATURE_GUIDE.md)** — let Claude or another AI client read your OpenProject data when answering you.
+- **[Departments](DEPARTMENT_FEATURE_GUIDE.md)** — an organization tree of departments and teams, one department per user, and a Department field on work packages.
+- **[OKR Board](OKR_BOARD_FEATURE_GUIDE.md)** — quick filters by organizational unit and version for OKR planning, with a scope switch for the layers above or below a unit.
+- **[Markdown work package import](MARKDOWN_IMPORT_FEATURE_GUIDE.md)** — paste a Markdown outline and create a whole hierarchy of work packages after a preview.
+- **[Meetings](MEETINGS_FEATURE_GUIDE.md)** — recurrence presets, change and cancellation notifications, RSVP, the calendar subscription feed, time zones, and scopes for recurring meetings.
+- **[Invitation and password-reset links](ACCOUNT_LINKS_FEATURE_GUIDE.md)** — administrators can generate one-time links and share them without e-mail.
 
 Everything else is below.
 
@@ -25,6 +30,7 @@ Everything else is below.
 - [Sprint wiki link fixes](#sprint-wiki-link-fixes)
 - [Story points on every work package type](#story-points-on-every-work-package-type)
 - [Default description templates for Bug & Task](#default-description-templates-for-bug--task)
+- [Faster value pickers for Epic, Parent and relation filters](#faster-value-pickers-for-epic-parent-and-relation-filters)
 - [API additions](#api-additions)
 
 ---
@@ -136,6 +142,29 @@ You can edit or clear the text before saving. Admins can change a template at **
 
 ---
 
+
+## Faster value pickers for Epic, Parent and relation filters
+
+**When you add a work-package filter such as Epic, Parent, Blocks or Blocked by, the value picker now opens quickly and searches on the server, even on instances with many work packages.**
+
+- **Opens with a list.** Click into the value field and candidates appear straight away; you don't have to type first.
+- **Search runs on the server.** After a short pause in typing, the list narrows to matching work packages. A word matches the subject, project name, type name or status name; digits (for example `42` or `#42`) also match work package numbers. With several words, all of them must match.
+- **Most recently updated first.** The list is ordered by last update, not alphabetically.
+- **Up to 100 results per lookup.** The list does not load more when you scroll; type more to narrow it down.
+- **Just the subject.** Options in the list, and the values you pick, show only the work package subject: no type badge, project, number, status or avatar.
+- **The ID filter is the exception.** Because you pick by number there, its rows also show the type, project, `#id` and status (still no avatar).
+- **Epic stays cross-project.** The Epic filter still offers only Epic-type work packages, from every project you can see.
+
+The same applies to every filter whose values are work packages: Epic, Parent, Descendants of, ID and the work package relation filters (such as Blocks, Blocked by and Duplicates). Filters that pick versions, users or fixed lists work as before.
+
+**Notes for developers**
+
+- A filter gets this behaviour when its value schema type is `[]WorkPackage`, which every filter representer inheriting from `ByWorkPackageFilterDependencyRepresenter` has. A new work-package-valued filter that inherits from it needs no frontend change. The switch lives in `FilterSearchableMultiselectValueComponent`.
+- The picker calls the work packages endpoint through `OpAutocompleterService.loadFromUrl` with a short `select=` list (id, self link, subject), so the server skips the full work-package serialization. `elements/self` must stay in that list: item identity and saving the filter depend on it.
+- The 100-result page size is set by the picker itself (`workPackageParams`), not by the filter's href. The Epic filter's href deliberately carries no `pageSize`.
+- No database index backs this search. Trigram indexes on `work_packages.subject` and `projects.name` were tried and reverted, because PostgreSQL never used them for this query shape.
+
+---
 
 ## API additions
 
