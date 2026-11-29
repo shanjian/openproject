@@ -42,9 +42,36 @@ Set these in `/etc/openproject-backup.env` (created empty/commented by
 | Variable | Default | Meaning |
 |---|---|---|
 | `RETENTION_DAYS` | `30` | How many days of dated folders to keep on `/backup` |
-| `BACKUP_ALERT_EMAIL` | `root` | Recipient for failure alert emails |
+| `BACKUP_ALERT_EMAIL` | `root` | Recipient(s) for failure alert emails; several addresses separated by commas |
+| `BACKUP_ALERT_SMTP_URL` | unset | Send the alert through this SMTP relay with `curl`, instead of `mail`/`sendmail`: `smtp://host:587` (STARTTLS) or `smtps://host:465` |
+| `BACKUP_ALERT_FROM` | the SMTP user | Sender address; required if no SMTP user is set |
+| `BACKUP_ALERT_SMTP_USER`, `BACKUP_ALERT_SMTP_PASSWORD` | unset | Optional credentials for the relay |
+| `BACKUP_ALERT_SMTP_TLS` | `required` | `none` only for a trusted local relay without STARTTLS; credentials are refused in that mode |
 | `DEST_ROOT` | `/backup/openproject` | Where dated backup folders are written |
 | `APP_NAME` | `openproject` | The package/CLI name, if customized |
+
+### Failure alert transport
+
+The alert script uses, in this order: the SMTP relay when `BACKUP_ALERT_SMTP_URL`
+is set, else `mail`, else `sendmail`. If none is available it exits 1 and the
+alert unit shows as failed. The SMTP route needs only `curl`, so a host with no
+mail transport package can still alert. If the env file holds a password it
+must be mode `0600` (`install.sh` creates it that way; fix an older file with
+`chmod 600 /etc/openproject-backup.env`), and the password should not contain
+`'`, `"` or `\`, which systemd's `EnvironmentFile` parsing treats specially.
+Test the route on its own, without touching a backup (this sends one real
+email, so tell the recipient first):
+
+```bash
+sudo systemctl start openproject-backup-alert.service
+journalctl -u openproject-backup-alert.service -n 20 --no-pager
+```
+
+The backup unit orders itself `After=postgresql.service`. On hosts where the
+PostgreSQL unit has another name (PGDG packages: `postgresql-17.service`),
+add a drop-in so a catch-up run after a reboot waits for it:
+`sudo systemctl edit openproject-backup.service` with
+`[Unit]` / `After=postgresql-17.service`.
 
 ## Verifying it works
 
@@ -65,7 +92,7 @@ See [RESTORE.md](RESTORE.md).
 
 ## Future work
 
-Alerting currently sends email only. When a monitoring/alerting system is
+Alerting currently sends email only (via `mail`, `sendmail` or an SMTP relay). When a monitoring/alerting system is
 adopted, swap `openproject-backup-alert.sh`'s implementation (or point
 `openproject-backup-alert.service`'s `ExecStart` at a new script) — no other
 part of this pipeline needs to change.

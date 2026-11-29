@@ -258,7 +258,8 @@ Overrides live in `/etc/openproject-backup.env`, which both services read with `
 | Variable | Default | Meaning |
 |---|---|---|
 | `RETENTION_DAYS` | `30` | days of dated folders kept |
-| `BACKUP_ALERT_EMAIL` | `root` | recipient of the failure alert (10.5) |
+| `BACKUP_ALERT_EMAIL` | `root` | recipient(s) of the failure alert, comma-separated (10.5) |
+| `BACKUP_ALERT_SMTP_URL`, `BACKUP_ALERT_FROM`, `BACKUP_ALERT_SMTP_USER`, `BACKUP_ALERT_SMTP_PASSWORD`, `BACKUP_ALERT_SMTP_TLS` | unset, unset, unset, unset, `required` | send the alert through an SMTP relay with `curl` (10.5) |
 | `DEST_ROOT` | `/backup/openproject` | where dated folders are written |
 | `BACKUP_MOUNT` | `/backup` | must be a mount point, or the run aborts |
 | `APP_NAME` | `openproject` | the package and CLI name; `CONF_DIR` defaults to `/etc/<APP_NAME>` |
@@ -269,13 +270,32 @@ Overrides live in `/etc/openproject-backup.env`, which both services read with `
 
 ### 10.5 Failure alerts: the design, and the gap on prod
 
-**Design.** When a run fails, `OnFailure=` starts `openproject-backup-alert.service`, which runs `/usr/local/bin/openproject-backup-alert.sh`. That script mails `BACKUP_ALERT_EMAIL` (default `root`) with `mail`, or else `sendmail`. If neither exists it prints `no mail transport available (mail/sendmail); cannot send backup-failure alert` and exits 1. The script is the one place to change when alerts should go somewhere else.
+**Design.** When a run fails, `OnFailure=` starts `openproject-backup-alert.service`, which runs `/usr/local/bin/openproject-backup-alert.sh`. That script mails `BACKUP_ALERT_EMAIL` (default `root`) through, in this order: the SMTP relay in `BACKUP_ALERT_SMTP_URL` (with `curl`, if set), else `mail`, else `sendmail`. If none exists it prints `no mail transport available (mail/sendmail/BACKUP_ALERT_SMTP_URL); cannot send backup-failure alert` and exits 1. The script is the one place to change when alerts should go somewhere else.
 
 **Gap on prod (2026-11-29, [run on prod]).** `mail`, `mailx` and `sendmail` are all absent, no mail transport package is installed (only `mailcap`, which is about MIME types) and `postfix` is not there. A failed backup would therefore **not be reported to anyone**: the alert script would fail too. The alert unit has never run: it has no entries anywhere in the journal, which reaches back to 2025-09-29 and is persistent. That fits the 31 consecutive good sets, and it means the gap has not mattered yet. A failure would be visible only in `systemctl --failed` (the backup unit and the alert unit) and as a missing dated folder. Until it is closed, 10.2 is the alert.
 
-**Ways to close it** (none done; pick one): (1) install a mail transport that relays to your SMTP server, then set `BACKUP_ALERT_EMAIL`; (2) replace the body of `openproject-backup-alert.sh` with a webhook or chat call; (3) an external check that complains when the newest dated folder is older than about 26 hours, which also catches a dead host or timer.
+**Ways to close it.** (1) **Send through the SMTP relay with `curl`** (built, below; not yet deployed on prod); (2) install a mail transport (Postfix, msmtp) that relays to your SMTP server; (3) replace the body of `openproject-backup-alert.sh` with a webhook or chat call; (4) an external check that complains when the newest dated folder is older than about 26 hours, which also catches a dead host or timer, and is worth adding next to any of the others.
 
-**Testing the alert path.** `sudo systemctl start openproject-backup-alert.service` (**[not run]**) exercises only the alert, without breaking a backup. Today it would fail with the "no mail transport" message and leave a failed unit (`systemctl reset-failed openproject-backup-alert.service` clears it); once a transport exists it sends a real mail, so tell the recipient first. The design's other test, unmounting `/backup` and starting the backup, also works but disrupts everything else that uses the share; avoid it on prod.
+**Closing it with the SMTP relay.** `curl` is already on prod, so no package is needed, and the alert does not depend on the application or the database (the app's own mailer reads its SMTP settings from the database, so it would fail together with a database outage).
+- **What prod offers** (**[run on prod]**, read-only, nothing sent): the app sends mail through `smtp.epochtimes.com` port 587 with STARTTLS and plain authentication, as the account in the app's own mail settings in the Administration. From prod, `curl --ssl-reqd smtp://smtp.epochtimes.com:587 -X NOOP` connects, is greeted, and completes the TLS handshake.
+- **Behaviour** (**[run]** on a workstation against a fake relay that speaks STARTTLS and AUTH PLAIN, not against the real relay): the message arrives over TLS with CRLF line endings, to every address in `BACKUP_ALERT_EMAIL`; a password containing `"`, `\`, a space and `$` arrives intact; credentials are refused if `BACKUP_ALERT_SMTP_TLS=none`; no sender configured, or an unreachable relay, exits non-zero so the alert unit shows as failed; with none of the variables set the old behaviour is unchanged. The password goes to `curl` through a private temporary config file, never on the command line, and the file is removed on exit.
+- **Steps on prod** (**[not run]**). Copy the script (from a checkout of this repository, on your workstation: `scp extra/backup/openproject-backup-alert.sh opr:/tmp/`), then:
+  ```bash
+  sudo install -m 0755 /tmp/openproject-backup-alert.sh /usr/local/bin/openproject-backup-alert.sh
+  sudo chmod 600 /etc/openproject-backup.env        # it is 644 today; it is about to hold a password
+  sudo -e /etc/openproject-backup.env               # add the lines below, type the password yourself
+  ```
+  ```
+  BACKUP_ALERT_EMAIL=<ops mailbox>
+  BACKUP_ALERT_SMTP_URL=smtp://smtp.epochtimes.com:587
+  BACKUP_ALERT_SMTP_USER=<account>
+  BACKUP_ALERT_SMTP_PASSWORD='<password without '  "  or \>'
+  BACKUP_ALERT_FROM=<sender address the relay accepts>
+  ```
+  Use a password without `'`, `"` or `\` (systemd's `EnvironmentFile` parser treats them specially), preferably for a dedicated sender account instead of the application's. Then run the test below. The mail arrives only if the relay accepts that sender and recipient, so the test is the proof.
+- **Also on prod:** the backup unit orders itself `After=postgresql.service`, a unit that no longer exists (it is `postgresql-17.service` since the upgrade, **[run on prod]**), so the ordering does nothing. It matters only when the VM is down across 02:30: `Persistent=true` then starts the backup at boot, possibly before PostgreSQL is up, and the run fails. Fix with a drop-in (**[not run]**): `sudo systemctl edit openproject-backup.service` and add `[Unit]` / `After=postgresql-17.service`. The `/backup` mount has the same boot race; the script's mount-point check turns it into a failed run, which will now be reported.
+
+**Testing the alert path.** `sudo systemctl start openproject-backup-alert.service` (**[not run]**) exercises only the alert, without breaking a backup. Until the steps above are done it fails with the "no mail transport" message and leaves a failed unit (`systemctl reset-failed openproject-backup-alert.service` clears it); once a transport is configured it sends one real mail, so tell the recipient first, then read `journalctl -u openproject-backup-alert.service -n 20 --no-pager`. The design's other test, unmounting `/backup` and starting the backup, also works but disrupts everything else that uses the share; avoid it on prod.
 
 ### 10.6 Retention, space and what else is on the share
 
