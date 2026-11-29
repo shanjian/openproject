@@ -5500,6 +5500,7 @@ en:
     deleted: "Deleted user"
     error_status_change_self: "You cannot change your own user status."
     error_admin_change_on_non_admin: "Only administrators can change the status of administrator users."
+    error_password_reset_link_admin_on_non_admin: "Only administrators can generate a password reset link for administrator users."
     error_password_reset_link_not_allowed: >
       A password reset link cannot be generated for this user (they must be active and
       allowed to change their password).

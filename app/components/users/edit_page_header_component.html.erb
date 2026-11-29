@@ -45,7 +45,9 @@ See COPYRIGHT and LICENSE files for more details.
     end
 
     can_invite = @current_user.allowed_globally?(:create_user) && @current_user.id != @user.id
-    can_reset_password = @current_user.allowed_globally?(:manage_user) && @user.active? && @user.change_password_allowed?
+    can_reset_password = @current_user.allowed_globally?(:manage_user) &&
+                         (@current_user.admin? || !@user.admin?) &&
+                         @user.active? && @user.change_password_allowed?
 
     # Bundled into a single "more" menu action, rather than one action button per item: PageHeader
     # allows a maximum of 5 top-level actions, and Profile + one button per item here (send

@@ -272,6 +272,14 @@ class UsersController < ApplicationController
   end
 
   def password_reset_link # rubocop:disable Metrics/AbcSize
+    if @user.admin? && !current_user.admin?
+      # A reset link lets its holder set the target's password, i.e. take over the account.
+      # Mirrors Users::UpdateContract#can_manage_user?: only admins may manage other admins.
+      render_error_flash_message_via_turbo_stream(message: I18n.t("user.error_password_reset_link_admin_on_non_admin"))
+      respond_with_turbo_streams
+      return
+    end
+
     unless @user.active? && @user.change_password_allowed?
       render_error_flash_message_via_turbo_stream(message: I18n.t("user.error_password_reset_link_not_allowed"))
       respond_with_turbo_streams
