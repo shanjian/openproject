@@ -7,7 +7,7 @@ Two long procedures have their own documents and are not repeated here:
 - Upgrading OpenProject itself (custom RPM from the fork): [CUSTOM_RPM_DEPLOYMENT_RUNBOOK.md](../../development/development-environment/linux/CUSTOM_RPM_DEPLOYMENT_RUNBOOK.md)
 
 **How far to trust a command.** Every recipe carries a tag.
-- **[run]**: executed on `opr2` (the dev clone of production: Rocky 9.9, OpenProject 17.3.0, PostgreSQL 17.12) on 2026-11-29, with the result described.
+- **[run]**: executed on `opr2` (the dev clone of production: Rocky 9.9, OpenProject 17.3.0, PostgreSQL 17.12) on 2026-11-29, with the result described. **[run on prod]** marks what was also executed on production (`opr`) during its upgrade the same day.
 - **[not run]**: taken from the repo, the upstream docs or the `openproject` help text, with the reason it was not run. Rehearse these on the clone before using them on production.
 
 Appendix B lists exactly what was run.
@@ -50,9 +50,9 @@ curl -sk -H "Host: $HOST" https://127.0.0.1/health_checks/all   # per-check repo
 | `503` for 30 to 45 s after a start | Normal warm-up. Wait |
 | `000` or connection refused | Apache is down: `sudo systemctl status httpd` |
 | `400` | Wrong or missing `Host` header. Use `-H "Host: $HOST"`; a plain `curl localhost` gets 400 |
-| worker line not `PASSED` | Worker is down or stuck: recipe 7 |
+| worker line not `PASSED` | Worker is down or stuck: recipe 7. Within about 35 s of a start it is normal: the worker registers after the web process already answers (prod: 34 s) |
 
-Triage order when it is not 200: units (above) → PostgreSQL (`systemctl is-active postgresql-17`) → logs (recipe 3) → job queue (recipe 7). The app units have **no ordering dependency on PostgreSQL**: if the app came up before the database after a reboot, restart it once PostgreSQL is active.
+Triage order when it is not 200: units (above) → PostgreSQL (`systemctl is-active postgresql-17`) → logs (recipe 3) → job queue (recipe 7). The app units have **no ordering dependency on PostgreSQL**: if the app came up before the database after a reboot, restart it once PostgreSQL is active. Two reboots on prod showed 0 connection failures in the app logs and the app healthy 42 s after boot (**[run on prod]**: `sudo journalctl -b -u openproject-web -u openproject-worker | grep -ciE 'could not connect|connection refused|PG::ConnectionBad'`).
 
 ---
 
@@ -62,7 +62,7 @@ Triage order when it is not 200: units (above) → PostgreSQL (`systemctl is-act
 sudo service openproject stop          # web and worker, all instances   [run]
 sudo service openproject start         # then wait for 200:             [run]
 until [ "$(health)" = 200 ]; do sleep 5; done
-sudo openproject restart               # restart everything              [not run]
+sudo openproject restart               # restart everything, also starts a stopped app   [run on prod: 200 after 25 s]
 sudo openproject restart worker        # one process: web or worker      [not run]
 ```
 Units: `openproject` (umbrella), `openproject-web` / `openproject-web-1`, `openproject-worker` / `openproject-worker-1`. The `openproject restart [process]` form is from the CLI's own help text.
@@ -210,14 +210,16 @@ d=$(sudo ls -t /backup/openproject | head -1); echo "set: $d"
 sudo sh -c "cd /backup/openproject/$d && sha256sum -c *.sha256"                   # all three must say OK
 sudo sh -c "pg_restore -l /backup/openproject/$d/postgresql-dump-*.pgdump | grep -E 'Archive created|Dumped from|Dumped by|TOC Entries'"
 ```
-The `sudo sh -c` is needed because the dated folders are `700 root` and a glob would expand in your own shell. The header on 2026-11-29 read `Dumped from database version: 13.22` and `Dumped by pg_dump version: 16.15`. **After the PostgreSQL 17 upgrade both must say 17.x**; a `pg_dump` older than the server is the sign the AppStream client is still first in `PATH` (playbook, Step 6).
+The `sudo sh -c` is needed because the dated folders are `700 root` and a glob would expand in your own shell. The header on 2026-11-29 read `Dumped from database version: 13.22` and `Dumped by pg_dump version: 16.15`. **After the PostgreSQL 17 upgrade both must say 17.x**; a `pg_dump` older than the server is the sign the AppStream client is still first in `PATH` (playbook, Step 6). On prod after the upgrade, both the packaged `openproject run backup` and the nightly's database step produced dumps whose header says `Dumped from database version: 17.12` and `Dumped by pg_dump version: 17.12` (**[run on prod]**).
 
-**Did the job run, and run now** **[not run]**: the pipeline is not installed on opr2, so these come from `extra/backup/README.md`:
+**Did the job run, and run now** **[not run]**: the pipeline is not installed on opr2, so these come from `extra/backup/README.md` (on prod only the timer listing was run: next run 02:30, service idle):
 ```bash
 systemctl list-timers openproject-backup.timer
 journalctl -u openproject-backup.service -n 50 --no-pager
 sudo systemctl start openproject-backup.service      # Type=oneshot: blocks until done; expect minutes at this data size
 ```
+**Test only the database step, without touching any dated set** (**[run on prod]**): `BACKUP_DIR=/var/tmp/pg-bk-test /usr/local/bin/openproject_db_backup_restore.sh backup` writes one `postgresql-dump-<timestamp>.pgdump` and its `.sha256` there. Check it with `pg_restore --list` and `sha256sum -c`, then delete the directory. Be careful with the full service on a day whose dated folder already exists: after verifying the new set, `openproject-backup.sh` runs `rm -rf` on that day's folder and moves the new set in, so the earlier set is replaced (read from the script; a failed run leaves it untouched).
+
 A backup that exits 0 can still be incomplete: always check the three `.sha256` lines above (playbook safety rule 6).
 
 **Restore**: [extra/backup/RESTORE.md](../../../extra/backup/RESTORE.md). Rehearse it on a scratch VM at least yearly and after any major upgrade. Step 1 of that document used to name a command that does not exist; it was corrected together with this recipe sheet (Appendix C).
@@ -232,7 +234,7 @@ sudo openproject config:get OPENPROJECT_ATTACHMENTS__STORAGE__PATH              
 sudo du -sh /var/db/openproject/files /var/db/openproject/backup                 # [run: 6.6 GB / 8.0 GB on opr2]
 ```
 - On opr2 the database, the attachments, the PostgreSQL data and `/var/db/openproject/backup` all live on the one root filesystem (99 GB). Check production's layout with `df -h /var/db/openproject /var/lib/pgsql` before assuming the same.
-- `/var/db/openproject/backup` is filled by the manual packaged `openproject run backup`, **not** by the nightly pipeline. Each run adds about the attachments' size, so it grows silently. Delete old sets there only after a newer verified copy exists elsewhere, and type that `rm` yourself.
+- `/var/db/openproject/backup` is filled by the manual packaged `openproject run backup`, **not** by the nightly pipeline. Each run adds about the attachments' size, so it grows silently. Delete old sets there only after a newer verified copy exists elsewhere, and type that `rm` yourself. On prod after the upgrade it held 15 GB (an older 2.1 GB plus two full sets) with 62 GB free on `/` (**[run on prod]**).
 - Free space on `/` also matters during the OS upgrade: the playbook's prerequisites give the numbers.
 
 ---
@@ -258,7 +260,8 @@ sudo systemctl reload httpd                              # apply a vhost change 
 rpm -q openproject                                                        # openproject-17.3.0-<build>.<commit>.el9.x86_64   [run]
 sudo openproject run rails runner 'puts OpenProject::VERSION'            # 17.3.0                                           [run]
 ```
-- The commit in the package name is the fork commit the RPM was built from (`d7fc8a2` on opr2).
+- The commit in the package name is the fork commit the RPM was built from (`d7fc8a2` on opr2 and on prod).
+- **Who changed packages, and when** (**[run on prod]**): `sudo dnf history list | head -5`, then `sudo dnf history info <id>` for the user, time, command line and the packages. The OS update, the PostgreSQL 17 install and the removals of the 2026-11-29 upgrade are listed there with the login that ran them.
 - **`openproject --version` does not exist**; it prints the usage text. Use `rpm -q openproject`.
 - Upgrading OpenProject: the deployment runbook. Always finish with `openproject configure`, then check health (recipe 1) and the `other` override (recipe 4).
 - Upgrading the OS and PostgreSQL: the upgrade playbook.
@@ -267,6 +270,8 @@ sudo openproject run rails runner 'puts OpenProject::VERSION'            # 17.3.
 ---
 
 ## Appendix A) Facts at a glance (verified on opr2, 2026-11-29)
+
+Production (`opr`) matched on the points checked during its upgrade the same day: the units, PostgreSQL on port 45432, the versions, the attachment and local backup paths, `/backup` and the 02:30 timer. The web upstream port 6000 and the `conf.d` file names were checked on opr2 only.
 
 | Item | Value |
 |---|---|
@@ -288,8 +293,8 @@ All on `opr2`, 2026-11-29, read-only except the one rolled-back transaction belo
 
 | Recipe | Evidence |
 |---|---|
-| 1 Health | Units, health codes (200 with `Host`, 400 without) and the `/health_checks/all` report on both the Apache and upstream ports |
-| 2 Start/stop | `service openproject stop` and `start` were used on 2026-11-28. `openproject restart` was not run. `openproject scale` was run once without arguments and printed nothing |
+| 1 Health | Units, health codes (200 with `Host`, 400 without) and the `/health_checks/all` report on both the Apache and upstream ports. On prod: both cold-boot checks (healthy 42 s after boot, 0 connection failures) and the worker's 35 s start-up window |
+| 2 Start/stop | `service openproject stop` and `start` were used on 2026-11-28. `openproject restart` was run on prod on 2026-11-29: it started a stopped application, healthy after 25 s. `openproject scale` was run once without arguments and printed nothing |
 | 3 Logs | `openproject logs -n`, journald unit names, `/var/log/openproject` contents, Apache log file names, `tail` of `error_log` |
 | 4 Config | `config:get`, `conf.d` file names, runner read of the effective setting, the `other` override applied and confirmed on 2026-11-28 |
 | 5 Runner | Version and read-only counts |
@@ -297,16 +302,16 @@ All on `opr2`, 2026-11-29, read-only except the one rolled-back transaction belo
 | 7 Jobs | Both queries, with the resulting numbers |
 | 8 Accounts | A dry run of the reset and unlock sequence on an admin account inside a rolled-back transaction: `save!` succeeded and nothing persisted. Password passing via `--preserve-env` confirmed with a dummy value. The password change itself rests on the upstream documented recipe |
 | 9 Mail | Effective delivery method and the health report's mail line |
-| 10 Backups | The `sha256sum -c` and `pg_restore -l` recipe on production's real set. The backup unit and timer commands were **not** run (not installed on opr2) |
+| 10 Backups | The `sha256sum -c` and `pg_restore -l` recipe on production's real set. The backup unit and timer commands were **not** run (not installed on opr2). On prod (2026-11-29): the packaged `openproject run backup` and the nightly's database step in the `BACKUP_DIR` form, with checks of the dump header, TOC lines, checksums and file counts; the full service was not started |
 | 11 Disk | `df`, `du`, `config:get` |
 | 12 Cache/Apache | `configtest`, cache class, memcached listening; reload not run |
-| 13 Versions | `rpm -q`, runner version, `openproject --version` (prints usage) |
+| 13 Versions | `rpm -q`, runner version, `openproject --version` (prints usage); `dnf history list` and `info` on prod |
 
 ## Appendix C) Corrections found while checking
 
 - [extra/backup/RESTORE.md](../../../extra/backup/RESTORE.md), step 1, said `openproject --version` on the old host shows which package version produced the backup. That command prints the CLI usage text and no version. **Fixed in the same change as this document**: the step now says `rpm -q openproject` (or `dpkg -s openproject` on DEB-based systems).
-- [extra/backup/openproject-backup.service](../../../extra/backup/openproject-backup.service) in the repo orders itself `After=postgresql.service`. The PGDG server's unit is `postgresql-17.service` (it was `postgresql-13.service` before the upgrade), so that ordering does not apply to it. At 02:30 the database is simply already up. The case to watch is the timer's `Persistent=true` catch-up of a missed run right after a reboot: the backup could start before PostgreSQL is ready and send a failure alert. This is an observation from reading the unit, not something that was reproduced.
+- [extra/backup/openproject-backup.service](../../../extra/backup/openproject-backup.service) in the repo orders itself `After=postgresql.service`. The PGDG server's unit is `postgresql-17.service` (it was `postgresql-13.service` before the upgrade), so that ordering does not apply to it. At 02:30 the database is simply already up. The case to watch is the timer's `Persistent=true` catch-up of a missed run right after a reboot: the backup could start before PostgreSQL is ready and send a failure alert. This is an observation from reading the unit, not something that was reproduced; the two reboots on prod (2026-11-29) were nowhere near 02:30, so they did not exercise it either.
 
 ## Appendix D) Deliberately not covered
 
-TLS certificate renewal, Apache vhost changes, log rotation, monitoring and alerting beyond the backup alert mail, LDAP and SSO, the Docker installation, and anything on the production host itself (nothing here was run there).
+TLS certificate renewal, Apache vhost changes, log rotation, monitoring and alerting beyond the backup alert mail, LDAP and SSO, the Docker installation, and anything on the production host that was not part of its 2026-11-29 upgrade (the recipes tagged **[run on prod]** are the only ones executed there).
