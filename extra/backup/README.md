@@ -43,7 +43,7 @@ Set these in `/etc/openproject-backup.env` (created empty/commented by
 |---|---|---|
 | `RETENTION_DAYS` | `30` | How many days of dated folders to keep on `/backup` |
 | `BACKUP_ALERT_EMAIL` | `root` | Recipient(s) for failure alert emails; several addresses separated by commas |
-| `BACKUP_ALERT_SMTP_URL` | unset | Send the alert through this SMTP relay with `curl`, instead of `mail`/`sendmail`: `smtp://host:587` (STARTTLS) or `smtps://host:465` |
+| `BACKUP_ALERT_SMTP_URL` | unset | Send the alert through this SMTP relay with `curl`, instead of `mail`/`sendmail`: `smtp://host:587` (STARTTLS) or `smtps://host:465`. An optional path sets the EHLO name, e.g. `smtp://host:587/mail.example.com`; without one the script uses this host's fully-qualified name, because relays such as Postfix refuse short names with `504 ... need fully-qualified hostname` |
 | `BACKUP_ALERT_FROM` | the SMTP user | Sender address; required if no SMTP user is set |
 | `BACKUP_ALERT_SMTP_USER`, `BACKUP_ALERT_SMTP_PASSWORD` | unset | Optional credentials for the relay |
 | `BACKUP_ALERT_SMTP_TLS` | `required` | `none` only for a trusted local relay without STARTTLS; credentials are refused in that mode |
