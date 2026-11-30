@@ -131,6 +131,14 @@ RSpec.describe Users::UpdateContract do
         end
       end
 
+      %i[anonymous system deleted_user service_account].each do |factory|
+        context "when updating a #{factory} account" do
+          let(:user) { build_stubbed(factory) }
+
+          it_behaves_like "contract user is unauthorized"
+        end
+      end
+
       describe "can update the email" do
         before do
           user.mail = "a.new@email.address"
