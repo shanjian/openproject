@@ -300,6 +300,31 @@ RSpec.describe MyController do
     end
   end
 
+  describe "updating custom field values" do
+    let!(:editable_cf) { create(:user_custom_field, :string, editable: true) }
+    let!(:readonly_cf) { create(:user_custom_field, :string, editable: false) }
+
+    it "persists editable custom fields" do
+      as_logged_in_user user do
+        patch :update_settings, params: {
+          user: { custom_field_values: { editable_cf.id.to_s => "ok" } }
+        }
+      end
+
+      expect(user.reload.custom_value_for(editable_cf)&.value).to eq "ok"
+    end
+
+    it "does not persist non-editable custom fields" do
+      as_logged_in_user user do
+        patch :update_settings, params: {
+          user: { custom_field_values: { readonly_cf.id.to_s => "tampered" } }
+        }
+      end
+
+      expect(user.reload.custom_value_for(readonly_cf)&.value).to be_blank
+    end
+  end
+
   describe "changing changing mail", with_settings: { autologin: 1 } do
     let!(:recovery_token) { create(:recovery_token, user:) }
     let!(:autologin_token) { create(:autologin_token, user:) }
