@@ -7,7 +7,9 @@ BACKUP_ALERT_EMAIL="${BACKUP_ALERT_EMAIL:-root}"
 # Optional: send through an SMTP relay with curl, for hosts that have no local
 # mail transport (no `mail`, no `sendmail`). When BACKUP_ALERT_SMTP_URL is set
 # it is used in preference to `mail`/`sendmail`.
-#   BACKUP_ALERT_SMTP_URL       smtp://host:587 (STARTTLS) or smtps://host:465
+#   BACKUP_ALERT_SMTP_URL       smtp://host:587 (STARTTLS) or smtps://host:465; an optional
+#                               path sets the EHLO name (smtp://host:587/mailer.example.com),
+#                               default is this host's fully-qualified name
 #   BACKUP_ALERT_FROM           envelope/header sender; defaults to the SMTP user
 #   BACKUP_ALERT_SMTP_USER      optional; with BACKUP_ALERT_SMTP_PASSWORD, authenticates
 #   BACKUP_ALERT_SMTP_PASSWORD  optional
@@ -27,7 +29,7 @@ scratch=""
 trap '[ -z "$scratch" ] || rm -rf "$scratch"' EXIT
 
 send_via_smtp() {
-  local recipients=() addr to_header tmp
+  local recipients=() addr to_header tmp smtp_url
   for addr in ${BACKUP_ALERT_EMAIL//,/ }; do recipients+=("$addr"); done
 
   if [ "${#recipients[@]}" -eq 0 ]; then
@@ -42,6 +44,14 @@ send_via_smtp() {
     echo "refusing to send SMTP credentials without TLS (BACKUP_ALERT_SMTP_TLS=none)" >&2
     return 1
   fi
+
+  # Name ourselves in EHLO. Without a path, curl 7.76 (RHEL 9) sent the bogus name "m",
+  # which Postfix relays refuse at RCPT with "504 need fully-qualified hostname".
+  smtp_url="$BACKUP_ALERT_SMTP_URL"
+  case "${smtp_url#*://}" in
+    */*) ;;
+    *) smtp_url="${smtp_url%/}/$(hostname -f 2>/dev/null || hostname)" ;;
+  esac
 
   to_header="${recipients[*]}"
   to_header="${to_header// /, }"
@@ -68,7 +78,7 @@ send_via_smtp() {
   [ "$BACKUP_ALERT_SMTP_TLS" = "none" ] || args+=(--ssl-reqd)
   for addr in "${recipients[@]}"; do args+=(--mail-rcpt "$addr"); done
 
-  curl "${args[@]}" "$BACKUP_ALERT_SMTP_URL"
+  curl "${args[@]}" "$smtp_url"
 }
 
 # NOTE: this script is the single seam for alerting. When a monitoring/alert
