@@ -8,7 +8,6 @@ module Saml
     menu_item :plugin_saml
 
     before_action :require_admin
-    before_action :check_ee, except: %i[index]
     before_action :find_provider, only: %i[show edit import_metadata update confirm_destroy destroy]
     before_action :check_provider_writable, only: %i[update import_metadata]
     before_action :set_edit_state, only: %i[create edit update import_metadata]
@@ -128,10 +127,6 @@ module Saml
 
     def update_view_component(new_mode:, edit_state:, view_mode:)
       update_via_turbo_stream(component: Saml::Providers::ViewComponent.new(@provider, new_mode:, edit_state:, view_mode:))
-    end
-
-    def check_ee
-      redirect_to action: :index unless EnterpriseToken.allows_to?(:sso_auth_providers)
     end
 
     def update_provider_metadata_call

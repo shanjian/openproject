@@ -58,7 +58,7 @@ module OpenProject::Plugins
     def self.providers_for(strategy)
       key = strategy_key(strategy)
       matching = Array(strategies[key])
-      filtered_strategies(key, matching.map(&:call).flatten.map(&:to_hash))
+      matching.map(&:call).flatten.map(&:to_hash)
     end
 
     def self.login_provider_for(user)
@@ -73,25 +73,11 @@ module OpenProject::Plugins
     end
 
     def self.providers
-      RequestStore.fetch(:openproject_omniauth_filtered_strategies) do
-        strategies.flat_map do |strategy_key, values|
-          filtered_strategies(strategy_key, values.flat_map(&:call).flat_map(&:to_hash))
+      RequestStore.fetch(:openproject_omniauth_strategies) do
+        strategies.values.flat_map do |values|
+          values.flat_map(&:call).flat_map(&:to_hash)
         end
       end
-    end
-
-    def self.filtered_strategies(strategy_key, options)
-      options.select do |provider|
-        filtered = filtered_strategy?(strategy_key, provider)
-        warn_unavailable(name) unless filtered
-
-        filtered
-      end
-    end
-
-    def self.filtered_strategy?(_strategy_key, provider)
-      name = provider[:name]&.to_s
-      EnterpriseToken.allows_to?(:sso_auth_providers) || name == "developer"
     end
 
     def self.strategy_key(strategy)
@@ -115,13 +101,6 @@ module OpenProject::Plugins
     # @param provider [String] Name of the provider
     def self.limit_self_registration?(provider:)
       Hash(find_provider_by_name(provider))[:limit_self_registration]
-    end
-
-    def self.warn_unavailable(name)
-      RequestStore.fetch("warn_unavailable_auth_#{name}") do
-        Rails.logger.warn { "OmniAuth SSO strategy #{name} is only available for Enterprise Editions." }
-        true
-      end
     end
   end
 

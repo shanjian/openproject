@@ -36,8 +36,7 @@ RSpec.configure do |c|
 end
 
 RSpec.describe "OpenID Connect", :skip_2fa_stage, # Prevent redirects to 2FA stage
-               type: :rails_request,
-               with_ee: %i[sso_auth_providers] do
+               type: :rails_request do
   let(:host) { "keycloak.local" }
   let(:user_info) do
     {

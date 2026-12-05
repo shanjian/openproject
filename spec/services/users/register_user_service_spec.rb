@@ -29,7 +29,7 @@
 
 require "spec_helper"
 
-RSpec.describe Users::RegisterUserService, with_ee: %i[sso_auth_providers] do
+RSpec.describe Users::RegisterUserService do
   let(:user) { build(:user, login: "bob@example.com") }
   let(:instance) { described_class.new(user) }
   let(:call) { instance.call }
