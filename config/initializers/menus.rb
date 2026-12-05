@@ -661,12 +661,6 @@ Redmine::MenuManager.map :admin_menu do |menu|
             caption: :label_color_plural,
             icon: "meter"
 
-  menu.push :enterprise,
-            { controller: "/enterprise_tokens", action: :index },
-            caption: :label_enterprise_edition,
-            icon: "op-enterprise-addons",
-            if: proc { User.current.admin? && OpenProject::Configuration.ee_manager_visible? }
-
   menu.push :admin_backlogs,
             { controller: "/backlogs_settings", action: :show },
             if: ->(_) { User.current.admin? },

@@ -30,8 +30,7 @@ class EnvDataSeeder < CompositeSeeder
   def data_seeder_classes
     [
       EnvData::CustomDesignSeeder,
-      EnvData::LdapSeeder,
-      EnvData::TokenSeeder
+      EnvData::LdapSeeder
     ]
   end
 

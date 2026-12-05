@@ -33,8 +33,7 @@ module Redmine::MenuManager::TopMenu::HelpMenu
     cache_key = ["help_top_menu_node",
                  OpenProject::Static::Links.cache_key,
                  I18n.locale,
-                 OpenProject::Static::Links.help_link,
-                 EnterpriseToken.active?]
+                 OpenProject::Static::Links.help_link]
     OpenProject::Cache.fetch(cache_key) do
       if OpenProject::Static::Links.help_link_overridden?
         render(Primer::Beta::IconButton.new(icon: item.icon,
@@ -94,20 +93,10 @@ module Redmine::MenuManager::TopMenu::HelpMenu
     end
   end
 
-  def add_help_and_support_items(menu) # rubocop:disable Metrics/AbcSize
+  def add_help_and_support_items(menu)
     menu.with_group do |menu_group|
       menu_group.with_heading(title: I18n.t("top_menu.help_and_support"))
 
-      unless EnterpriseToken.hide_banners? && EnterpriseToken.active?
-        menu_group.with_item(
-          **link_options_for(:upsell,
-                             url_params: {
-                               utm_source: "unknown",
-                               utm_medium: "op-instance",
-                               utm_campaign: "ee-upsell-help-menu"
-                             })
-        )
-      end
       menu_group.with_item(**link_options_for(:user_guides))
       menu_group.with_item(href: OpenProject::Configuration.youtube_channel,
                            label: t(:label_videos),
@@ -119,9 +108,7 @@ module Redmine::MenuManager::TopMenu::HelpMenu
                            test_selector: "op-menu--item-action")
       menu_group.with_item(**link_options_for(:shortcuts))
       menu_group.with_item(**link_options_for(:forums))
-      menu_group.with_item(**link_options_for(
-        EnterpriseToken.active? ? :enterprise_support : :enterprise_support_as_community
-      ))
+      menu_group.with_item(**link_options_for(:enterprise_support_as_community))
     end
   end
 

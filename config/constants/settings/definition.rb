@@ -457,11 +457,6 @@ module Settings
         writable: false,
         allowed: %w[standard bim]
       },
-      ee_manager_visible: {
-        description: "Show the Enterprise configuration page",
-        default: true,
-        writable: false
-      },
       ee_hide_banners: {
         description: "Hide the Enterprise enterprise banners",
         default: false
@@ -1072,12 +1067,6 @@ module Settings
         default: nil,
         format: :hash,
         string_values: true
-      },
-      seed_enterprise_token: {
-        description: "Seed enterprise-edition token through ENV",
-        writable: false,
-        format: :string,
-        default: nil
       },
       self_registration: {
         default: 2,
