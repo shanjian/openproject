@@ -1,6 +1,6 @@
 require_relative "../spec_helper"
 
-RSpec.describe LdapGroups::SynchronizedGroupsController, with_ee: %i[ldap_groups] do
+RSpec.describe LdapGroups::SynchronizedGroupsController do # rubocop:disable RSpec/SpecFilePathFormat
   let(:user) { create(:user) }
   let(:admin) { create(:admin) }
 

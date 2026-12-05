@@ -3,7 +3,7 @@
 require_relative "../spec_helper"
 require "ladle"
 
-RSpec.describe LdapGroups::SynchronizeFilterService, with_ee: %i[ldap_groups] do
+RSpec.describe LdapGroups::SynchronizeFilterService do # rubocop:disable RSpec/SpecFilePathFormat
   before(:all) do
     ldif = Rails.root.join("spec/fixtures/ldap/users.ldif")
     @ldap_server = Ladle::Server.new(quiet: false, port: ParallelHelper.port_for_ldap.to_s, domain: "dc=example,dc=com",

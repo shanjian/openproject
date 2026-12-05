@@ -15,8 +15,7 @@ module OpenProject::LdapGroups
            { controller: "/ldap_groups/synchronized_groups", action: :index },
            parent: :authentication,
            after: :ldap_authentication,
-           caption: ->(*) { I18n.t("ldap_groups.label_menu_item") },
-           enterprise_feature: "ldap_groups"
+           caption: ->(*) { I18n.t("ldap_groups.label_menu_item") }
     end
 
     add_cron_jobs do
