@@ -175,8 +175,7 @@ RSpec.describe SharesController do
       allow(controller).to receive(:render).and_call_original
     end
 
-    context "when the strategy does not allow viewing or managing but enterprise check succeeds",
-            with_ee: %i[project_list_sharing] do
+    context "when the strategy does not allow viewing or managing" do
       let(:strategy) do
         instance_double(SharingStrategies::ProjectQueryStrategy,
                         viewable?: false, manageable?: false,
@@ -193,21 +192,7 @@ RSpec.describe SharesController do
       end
     end
 
-    context "when the strategy allows viewing but enterprise check fails" do
-      before do
-        allow_any_instance_of(SharingStrategies::ProjectQueryStrategy).to receive_messages(viewable?: true, manageable?: false)
-        allow(EnterpriseEdition::BannerComponent).to receive(:new).and_call_original
-      end
-
-      it "renders the upsell component" do
-        make_request
-        expect(response).to have_http_status(:ok)
-        expect(EnterpriseEdition::BannerComponent).to have_received(:new)
-      end
-    end
-
-    context "when the strategy allows viewing and enterprise check passes",
-            with_ee: %i[project_list_sharing] do
+    context "when the strategy allows viewing" do
       before do
         # Since this goes through and renders, we only care about
         # stubbing permission related methods
@@ -225,23 +210,7 @@ RSpec.describe SharesController do
       end
     end
 
-    context "when the strategy allows managing but enterprise check fails" do
-      before do
-        allow_any_instance_of(SharingStrategies::ProjectQueryStrategy).to receive_messages(
-          viewable?: false, manageable?: true
-        )
-        allow(EnterpriseEdition::BannerComponent).to receive(:new).and_call_original
-      end
-
-      it "renders a banner component" do
-        make_request
-        expect(response).to have_http_status(:ok)
-        expect(EnterpriseEdition::BannerComponent).to have_received(:new)
-      end
-    end
-
-    context "when the strategy allows managing and enterprise check passes",
-            with_ee: %i[project_list_sharing] do
+    context "when the strategy allows managing" do
       before do
         # Since this goes through and renders, we only care about
         # stubbing permission related methods

@@ -31,7 +31,7 @@
 require "spec_helper"
 
 RSpec.describe "Work package sharing",
-               :js, with_ee: %i[work_package_sharing] do
+               :js do
   shared_let(:view_work_package_role) { create(:view_work_package_role) }
   shared_let(:comment_work_package_role) { create(:comment_work_package_role) }
   shared_let(:edit_work_package_role) { create(:edit_work_package_role) }

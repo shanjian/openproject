@@ -46,7 +46,7 @@ class WorkPackagesController < ApplicationController
                 :protect_from_unauthorized_export, only: %i[index export_dialog]
 
   before_action :load_and_authorize_in_optional_project, only: %i[index new show copy export_dialog]
-  before_action :authorize, only: %i[show_conflict_flash_message share_upsell]
+  before_action :authorize, only: %i[show_conflict_flash_message]
   authorization_checked! :index, :show, :new, :copy, :export_dialog, :generate_pdf_dialog, :generate_pdf
 
   before_action :load_and_validate_query, only: %i[index copy], unless: -> { request.format.html? }
@@ -144,11 +144,6 @@ class WorkPackagesController < ApplicationController
     )
 
     respond_with_turbo_streams
-  end
-
-  def share_upsell
-    render :share_upsell,
-           locals: { menu_name: project_or_global_menu }
   end
 
   protected

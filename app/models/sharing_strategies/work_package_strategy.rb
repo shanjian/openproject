@@ -48,7 +48,7 @@ module SharingStrategies
     end
 
     def manageable?
-      feature_available? && user.allowed_in_project?(:share_work_packages, @entity.project)
+      user.allowed_in_project?(:share_work_packages, @entity.project)
     end
 
     def viewable?
@@ -103,10 +103,6 @@ module SharingStrategies
 
     def title
       I18n.t(:label_share_work_package)
-    end
-
-    def enterprise_feature
-      :work_package_sharing
     end
 
     private

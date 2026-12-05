@@ -33,10 +33,21 @@ require "spec_helper"
 RSpec.describe WorkflowsController do
   let!(:role_scope) do
     role_scope = instance_double(ActiveRecord::Relation)
+    editor_role_scope = instance_double(ActiveRecord::Relation)
 
     allow(Role)
       .to receive(:where)
             .with(type: ProjectRole.name)
+            .and_return(role_scope)
+
+    allow(Role)
+      .to receive(:where)
+            .with(builtin: Role::BUILTIN_WORK_PACKAGE_EDITOR)
+            .and_return(editor_role_scope)
+
+    allow(role_scope)
+      .to receive(:or)
+            .with(editor_role_scope)
             .and_return(role_scope)
 
     allow(role_scope)
