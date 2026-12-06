@@ -44,13 +44,11 @@ module OpenProject
       # @param with_create_button [Boolean]
       # @param favorited [Boolean]
       # @param count [Integer]
-      # @param show_enterprise_icon [Boolean]
       # @param icon [Symbol] octicon
       def playground(searchable: false,
                      with_create_button: false,
                      favorited: false,
                      count: nil,
-                     show_enterprise_icon: false,
                      icon: nil)
         render_with_template(template: "open_project/common/submenu_preview/playground",
                              locals: {
@@ -58,7 +56,6 @@ module OpenProject
                                create_btn_options: with_create_button ? { href: "/#", module_key: "user" } : nil,
                                favorited:,
                                count:,
-                               show_enterprise_icon:,
                                icon:
                              })
       end

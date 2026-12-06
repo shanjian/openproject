@@ -115,20 +115,18 @@ class Submenu
     OpenProject::Menu::MenuGroup.new(header:, children:)
   end
 
-  def menu_item(title:, icon_key: nil, count: nil, show_enterprise_icon: false,
+  def menu_item(title:, icon_key: nil, count: nil,
                 query_params: {}, selected: selected?(query_params), href: query_path(query_params))
     OpenProject::Menu::MenuItem.new(title:,
                                     href:,
                                     icon: icon_map.fetch(icon_key, icon_key),
                                     count:,
                                     selected:,
-                                    favorited: favorited?(query_params),
-                                    show_enterprise_icon:)
+                                    favorited: favorited?(query_params))
   end
 
   def selected?(query_params)
     query_params.each_key do |filter_key|
-      next if filter_key == :show_enterprise_icon
       if params[filter_key] != query_params[filter_key].to_s
         return false
       end
