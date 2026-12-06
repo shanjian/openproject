@@ -187,10 +187,9 @@ RSpec.describe "layouts/base" do
   end
 
   describe "inline custom styles" do
-    let(:a_token) { EnterpriseToken.new }
     let(:current_user) { anonymous }
 
-    context "when EE is active and styles are present", with_ee: %i[define_custom_style capture_external_links] do
+    context "when styles are present" do
       let(:custom_style) { create(:custom_style) }
       let(:primary_color) { create(:"design_color_primary-button-color") }
 
@@ -211,30 +210,10 @@ RSpec.describe "layouts/base" do
       end
     end
 
-    context "when an Enterprise token is active and styles are not present", with_ee: %i[define_custom_style] do
+    context "when styles are not present" do
       before do
         allow(CustomStyle).to receive(:current).and_return(nil)
 
-        render
-      end
-
-      it "does not contain an inline CSS block for styles." do
-        expect(rendered).not_to render_template partial: "custom_styles/_inline_css"
-      end
-    end
-
-    context "when an Enterprise token is active but does not allow custom styles", with_ee: %i[] do
-      before do
-        render
-      end
-
-      it "does not contain an inline CSS block for styles." do
-        expect(rendered).not_to render_template partial: "custom_styles/_inline_css"
-      end
-    end
-
-    context "when there are no Enterprise tokens" do
-      before do
         render
       end
 
