@@ -11,14 +11,11 @@ import { getMetaContent } from '../global-helpers';
 async function triggerTour(name:OnboardingTourNames):Promise<void> {
   debugLog(`Loading and triggering onboarding tour ${name}`);
 
-  const pluginContext = await window.OpenProject.getPluginContext();
-  const configuration = pluginContext.services.configurationService;
-
-  // Wait for configuration to be loaded
-  await configuration.initialize();
+  // Wait for the application (and its translations) to be initialized
+  await window.OpenProject.getPluginContext();
 
   await import(/* webpackChunkName: "onboarding-tour" */ './onboarding_tour').then((tour) => {
-    tour.start(name, configuration);
+    tour.start(name);
   });
 }
 

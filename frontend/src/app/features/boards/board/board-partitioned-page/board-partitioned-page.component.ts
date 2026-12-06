@@ -67,8 +67,6 @@ export class BoardPartitionedPageComponent extends UntilDestroyedMixin implement
     unnamedBoard: this.I18n.t('js.boards.label_unnamed_board'),
     loadingError: 'No such board found',
     addList: this.I18n.t('js.boards.add_list'),
-    upsellBoards: this.I18n.t('js.boards.upsell.teaser_text'),
-    upsellCheckOutLink: this.I18n.t('js.work_packages.table_configuration.upsell.check_out_link'),
     unnamed_list: this.I18n.t('js.boards.label_unnamed_list'),
   };
 

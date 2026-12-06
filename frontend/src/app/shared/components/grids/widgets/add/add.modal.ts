@@ -9,9 +9,7 @@ import { SchemaResource } from 'core-app/features/hal/resources/schema-resource'
 import { GridWidgetResource } from 'core-app/features/hal/resources/grid-widget-resource';
 import { GridWidgetsService } from 'core-app/shared/components/grids/widgets/widgets.service';
 import { I18nService } from 'core-app/core/i18n/i18n.service';
-import { BannersService } from 'core-app/core/enterprise/banners.service';
 import { LoadingIndicatorService } from 'core-app/core/loading-indicator/loading-indicator.service';
-import { enterpriseDocsUrl } from 'core-app/core/setup/globals/constants.const';
 import { BehaviorSubject } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 
@@ -29,8 +27,6 @@ export class AddGridWidgetModalComponent extends OpModalComponent implements OnI
 
   public chosenWidget?:WidgetRegistration;
 
-  public eeShowBanners = false;
-
   private schema:SchemaResource;
 
   constructor(
@@ -39,7 +35,6 @@ export class AddGridWidgetModalComponent extends OpModalComponent implements OnI
     readonly cdRef:ChangeDetectorRef,
     readonly widgetsService:GridWidgetsService,
     readonly i18n:I18nService,
-    readonly bannerService:BannersService,
     readonly loadingIndicator:LoadingIndicatorService,
   ) {
     super(locals, cdRef, elementRef);
