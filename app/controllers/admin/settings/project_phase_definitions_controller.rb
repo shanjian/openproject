@@ -32,11 +32,8 @@ module Admin::Settings
   class ProjectPhaseDefinitionsController < ::Admin::SettingsController
     include FlashMessagesOutputSafetyHelper
     include OpTurbo::ComponentStream
-    include Projects::PhaseDefinitionHelper
 
     menu_item :project_phase_definitions_settings
-
-    before_action :require_enterprise_token, except: %i[index]
 
     before_action :find_definitions, only: %i[index]
     before_action :find_definition, only: %i[edit update destroy move drop]
@@ -106,10 +103,6 @@ module Admin::Settings
     end
 
     private
-
-    def require_enterprise_token
-      render_402 unless allowed_to_customize_life_cycle?
-    end
 
     def find_definitions
       @definitions = Project::PhaseDefinition.with_project_count

@@ -32,7 +32,6 @@ module Settings
   module ProjectPhaseDefinitions
     class RowComponent < ApplicationComponent
       include OpPrimer::ComponentHelpers
-      include Projects::PhaseDefinitionHelper
 
       alias_method :definition, :model
 

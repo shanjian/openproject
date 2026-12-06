@@ -35,7 +35,6 @@ module Projects
         include ApplicationHelper
         include OpPrimer::ComponentHelpers
         include OpTurbo::Streamable
-        include Projects::PhaseDefinitionHelper
 
         options :definition,
                 :active?
@@ -45,7 +44,7 @@ module Projects
         end
 
         def definition_editable?
-          User.current.admin? && allowed_to_customize_life_cycle?
+          User.current.admin?
         end
       end
     end
