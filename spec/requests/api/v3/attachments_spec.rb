@@ -119,7 +119,6 @@ RSpec.describe API::V3::Attachments::AttachmentsAPI do
   end
 
   describe "external attachment downloads",
-           with_ee: %i[virus_scanning],
            with_settings: { antivirus_scan_mode: :clamav_socket } do
     let(:permissions) { [:view_work_packages] }
     let(:author) { create(:user) }

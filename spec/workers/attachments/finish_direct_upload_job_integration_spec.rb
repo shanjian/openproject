@@ -105,7 +105,6 @@ RSpec.describe Attachments::FinishDirectUploadJob, "integration", type: :job do
     end
 
     context "when antivirus scan is enabled",
-            with_ee: %i[virus_scanning],
             with_settings: { antivirus_scan_mode: :clamav_socket } do
       it "enqueues the VirusScanJob job" do
         clear_enqueued_jobs

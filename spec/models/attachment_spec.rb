@@ -419,7 +419,6 @@ RSpec.describe Attachment do
     end
 
     context "with setting enabled",
-            with_ee: %i[virus_scanning],
             with_settings: { antivirus_scan_mode: :clamav_socket } do
       it "runs the job" do
         attachment.save
@@ -624,7 +623,6 @@ RSpec.describe Attachment do
       end
 
       context "with virus scanning enabled",
-              with_ee: %i[virus_scanning],
               with_settings: { antivirus_scan_mode: :clamav_socket } do
         it "defers generation until the scan completes" do
           created = create(:attachment, author:, container:, status: :uploaded, content_type: nil, file:)
