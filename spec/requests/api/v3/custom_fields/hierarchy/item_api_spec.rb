@@ -30,7 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe "API v3 custom field items", :webmock, content_type: :json, with_ee: [:custom_field_hierarchies] do
+RSpec.describe "API v3 custom field items", :webmock, content_type: :json do
   include API::V3::Utilities::PathHelper
 
   shared_let(:project) { create(:project) }

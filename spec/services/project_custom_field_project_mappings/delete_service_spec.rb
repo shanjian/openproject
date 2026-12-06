@@ -40,7 +40,6 @@ RSpec.describe ProjectCustomFieldProjectMappings::DeleteService do
   end
 
   describe "calculated values",
-           with_ee: %i[calculated_values],
            with_flag: { calculated_value_project_attribute: true } do
     using CustomFieldFormulaReferencing
 

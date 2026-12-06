@@ -32,7 +32,5 @@ require "spec_helper"
 require_relative "../format_field_expectations"
 
 RSpec.describe "Project weighted item list custom fields", :js do
-  context "with enterprise token", with_ee: %i[weighted_item_lists] do
-    it_behaves_like "expected fields for the Project custom field's format", "Weighted item list"
-  end
+  it_behaves_like "expected fields for the Project custom field's format", "Weighted item list"
 end

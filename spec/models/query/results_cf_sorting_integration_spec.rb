@@ -346,7 +346,7 @@ RSpec.describe Query::Results, "Sorting by custom field" do
     end
   end
 
-  context "for hierarchy format", with_ee: [:custom_field_hierarchies] do
+  context "for hierarchy format" do
     include_examples "it sorts" do
       let(:custom_field) { create(:hierarchy_wp_custom_field, hierarchy_root: nil) }
       let(:root) { service.generate_root(custom_field).value! }

@@ -45,7 +45,7 @@ module CustomFields
 
     def available_format_names
       OpenProject::CustomFieldFormat
-        .available_for_class_name(@customizable_name)
+        .enabled_for_class_name(@customizable_name)
         .map(&:name)
         .sort
     end

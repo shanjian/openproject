@@ -44,7 +44,7 @@ RSpec.describe API::V3::Utilities::CustomFieldInjector do
 
   describe "TYPE_MAP" do
     it "supports all available formats" do
-      OpenProject::CustomFieldFormat.available_formats.each do |format|
+      OpenProject::CustomFieldFormat.enabled_formats.each do |format|
         expect(described_class::TYPE_MAP[format]).not_to be_nil
       end
     end
@@ -332,11 +332,8 @@ RSpec.describe API::V3::Utilities::CustomFieldInjector do
       end
     end
 
-    {
-      hierarchy: { with_ee: [:custom_field_hierarchies] },
-      weighted_item_list: { with_ee: [:weighted_item_lists] }
-    }.each do |format, tags|
-      describe "#{format} custom field", **tags do
+    %i[hierarchy weighted_item_list].each do |format|
+      describe "#{format} custom field" do
         let(:custom_field) do
           create(
             :"#{format}_wp_custom_field",

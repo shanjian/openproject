@@ -170,7 +170,6 @@ RSpec.describe Projects::CreateService, type: :model do
         end
 
         context "with for_all custom fields",
-                with_ee: %i[calculated_values],
                 with_flag: { calculated_value_project_attribute: true } do
           let!(:calculated_custom_field) do
             create(:calculated_value_project_custom_field,
@@ -231,7 +230,6 @@ RSpec.describe Projects::CreateService, type: :model do
       end
 
       describe "calculated custom fields",
-               with_ee: %i[calculated_values],
                with_flag: { calculated_value_project_attribute: true } do
         shared_let(:cf_static) { create(:integer_project_custom_field, is_for_all: true) }
         let(:project) { create(:project) }

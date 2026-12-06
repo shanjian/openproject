@@ -398,7 +398,6 @@ RSpec.describe "Projects lists columns", :js, with_settings: { login_required?: 
   end
 
   context "with calculated value columns",
-          with_ee: %i[calculated_values],
           with_flag: { calculated_value_project_attribute: true } do
     let!(:static_calculated_value) do
       create(:calculated_value_project_custom_field,

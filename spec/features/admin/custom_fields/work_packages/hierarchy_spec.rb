@@ -39,7 +39,7 @@ RSpec.describe "work package custom fields of type hierarchy", :js do
 
   current_user { admin }
 
-  it "lets you create, update and delete a custom field of type hierarchy", with_ee: [:custom_field_hierarchies] do
+  it "lets you create, update and delete a custom field of type hierarchy" do
     # region CustomField creation
     custom_field_index_page.visit!
 
@@ -151,7 +151,7 @@ RSpec.describe "work package custom fields of type hierarchy", :js do
     # endregion
   end
 
-  it "lets you add sub-items through the context menu", with_ee: [:custom_field_hierarchies] do
+  it "lets you add sub-items through the context menu" do
     custom_field = create(:hierarchy_wp_custom_field, name: "Imperial Organization")
     root = custom_field.hierarchy_root
 
@@ -186,7 +186,7 @@ RSpec.describe "work package custom fields of type hierarchy", :js do
     expect(page).to have_test_selector("op-custom-fields--hierarchy-item", text: "Stormtroopers\n(ST)\n1 sub-item")
   end
 
-  context "when navigating the hierarchy", with_ee: [:custom_field_hierarchies] do
+  context "when navigating the hierarchy" do
     let(:service) { CustomFields::Hierarchy::HierarchicalItemService.new }
     let(:custom_field) { create(:wp_custom_field, name: "Hogwarts", field_format: "hierarchy", hierarchy_root: nil) }
     let!(:root) { service.generate_root(custom_field).value! }
@@ -206,7 +206,7 @@ RSpec.describe "work package custom fields of type hierarchy", :js do
       visit custom_field_item_path(root.custom_field_id, gryffindor)
     end
 
-    it "can navigate and keep the tab selection (regression #63921)", with_ee: [:custom_field_hierarchies] do
+    it "can navigate and keep the tab selection (regression #63921)" do
       # Expect items to be loaded and the tab nav to be selected correctly
       expect(page).to have_test_selector("op-custom-fields--hierarchy-item", count: 2)
       hierarchy_page.expect_tab "Items"
@@ -216,7 +216,7 @@ RSpec.describe "work package custom fields of type hierarchy", :js do
       hierarchy_page.expect_tab "Items"
     end
 
-    it "can use the TreeView for navigation", with_ee: [:custom_field_hierarchies] do
+    it "can use the TreeView for navigation" do
       expect(page).to have_test_selector("op-custom-fields--hierarchy-item", count: 2)
 
       # Expect the current item to be selected
@@ -241,7 +241,5 @@ RSpec.describe "work package custom fields of type hierarchy", :js do
 
   it_behaves_like "hierarchy custom fields on index page", "Work packages"
 
-  context "with enterprise token", with_ee: [:custom_field_hierarchies] do
-    it_behaves_like "expected fields for the custom field's format", "Work packages", "Hierarchy"
-  end
+  it_behaves_like "expected fields for the custom field's format", "Work packages", "Hierarchy"
 end

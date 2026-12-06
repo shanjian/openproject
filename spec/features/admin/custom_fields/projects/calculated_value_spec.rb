@@ -33,7 +33,6 @@ require_relative "shared_context"
 
 RSpec.describe "Edit project custom field calculated value",
                :js,
-               with_ee: %i[calculated_values weighted_item_lists],
                with_flag: { calculated_value_project_attribute: true } do
   include_context "with seeded project custom fields"
 
@@ -50,7 +49,7 @@ RSpec.describe "Edit project custom field calculated value",
     let(:required_supported) { false }
   end
 
-  context "with calculated_values enterprise feature" do
+  context "when editing a calculated value custom field" do
     before do
       login_as(admin)
       visit edit_admin_settings_project_custom_field_path(custom_field)
@@ -168,20 +167,6 @@ RSpec.describe "Edit project custom field calculated value",
             "#{integer_project_custom_field} * 2 + #{float_project_custom_field} / #{weighted_item_list_project_custom_field}"
           )
       end
-    end
-  end
-
-  context "without calculated_value enterprise feature", with_ee: [] do
-    before do
-      login_as(admin)
-      visit edit_admin_settings_project_custom_field_path(custom_field)
-    end
-
-    it do
-      expect(page)
-        .to have_enterprise_banner(:premium)
-              .and have_no_field("custom_field_name")
-                     .and have_no_button("Save")
     end
   end
 end

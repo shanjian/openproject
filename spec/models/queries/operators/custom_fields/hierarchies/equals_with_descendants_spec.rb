@@ -30,7 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe Queries::Operators::CustomFields::Hierarchies::EqualsWithDescendants, with_ee: [:custom_field_hierarchies] do
+RSpec.describe Queries::Operators::CustomFields::Hierarchies::EqualsWithDescendants do
   subject(:sql) { described_class.sql_for_field(values, db_table, db_field) }
 
   let(:custom_field) { create(:hierarchy_wp_custom_field, hierarchy_root: nil) }

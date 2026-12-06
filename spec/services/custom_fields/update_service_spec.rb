@@ -66,7 +66,6 @@ RSpec.describe CustomFields::UpdateService, type: :model do
     end
 
     describe "calculated value custom field",
-             with_ee: %i[calculated_values],
              with_flag: { calculated_value_project_attribute: true } do
       using CustomFieldFormulaReferencing
 
