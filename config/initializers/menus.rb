@@ -473,8 +473,7 @@ Redmine::MenuManager.map :admin_menu do |menu|
             { controller: "/custom_actions" },
             if: ->(_) { User.current.admin? },
             caption: :"custom_actions.plural",
-            parent: :admin_work_packages,
-            enterprise_feature: "custom_actions"
+            parent: :admin_work_packages
 
   menu.push :attribute_help_texts,
             { controller: "/attribute_help_texts" },
