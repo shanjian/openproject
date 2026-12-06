@@ -32,7 +32,5 @@ require "spec_helper"
 require_relative "../format_field_expectations"
 
 RSpec.describe "Project hierarchy custom fields", :js do
-  context "with enterprise token", with_ee: [:custom_field_hierarchies] do
-    it_behaves_like "expected fields for the Project custom field's format", "Hierarchy"
-  end
+  it_behaves_like "expected fields for the Project custom field's format", "Hierarchy"
 end

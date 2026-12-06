@@ -30,34 +30,32 @@ See COPYRIGHT and LICENSE files for more details.
 <%=
   component_wrapper do
     flex_layout(data: wrapper_data_attributes) do |flex|
-      if allowed_to_customize_life_cycle?
-        flex.with_row do
-          render(Primer::OpenProject::SubHeader.new) do |subheader|
-            subheader.with_filter_input(
-              name: "border-box-filter",
-              label: t("settings.project_phase_definitions.filter.label"),
-              visually_hide_label: true,
-              placeholder: t("settings.project_phase_definitions.filter.label"),
-              leading_visual: {
-                icon: :search,
-                size: :small
-              },
-              show_clear_button: true,
-              data: {
-                action: "input->projects--settings--border-box-filter#filterLists",
-                "projects--settings--border-box-filter-target": "filter"
-              }
-            )
+      flex.with_row do
+        render(Primer::OpenProject::SubHeader.new) do |subheader|
+          subheader.with_filter_input(
+            name: "border-box-filter",
+            label: t("settings.project_phase_definitions.filter.label"),
+            visually_hide_label: true,
+            placeholder: t("settings.project_phase_definitions.filter.label"),
+            leading_visual: {
+              icon: :search,
+              size: :small
+            },
+            show_clear_button: true,
+            data: {
+              action: "input->projects--settings--border-box-filter#filterLists",
+              "projects--settings--border-box-filter-target": "filter"
+            }
+          )
 
-            subheader.with_action_button(
-              scheme: :primary,
-              leading_icon: :plus,
-              label: I18n.t("settings.project_phase_definitions.label_add_description"),
-              tag: :a,
-              href: new_admin_settings_project_phase_definition_path
-            ) do
-              I18n.t("settings.project_phase_definitions.label_add")
-            end
+          subheader.with_action_button(
+            scheme: :primary,
+            leading_icon: :plus,
+            label: I18n.t("settings.project_phase_definitions.label_add_description"),
+            tag: :a,
+            href: new_admin_settings_project_phase_definition_path
+          ) do
+            I18n.t("settings.project_phase_definitions.label_add")
           end
         end
       end

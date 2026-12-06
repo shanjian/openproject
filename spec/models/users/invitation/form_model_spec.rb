@@ -37,100 +37,42 @@ RSpec.describe Users::Invitation::FormModel do
 
   describe "validations" do
     describe "principal_type" do
-      context "with enterprise token allowing placeholder users" do
-        before do
-          allow(EnterpriseToken)
-            .to receive(:allows_to?)
-            .with(:placeholder_users)
-            .and_return(true)
+      context "when validating on project_step" do
+        it "accepts User as principal_type" do
+          form_model.project = project
+          form_model.principal_type = "User"
+
+          expect(form_model).to be_valid(:project_step)
         end
 
-        context "when validating on project_step" do
-          it "accepts User as principal_type" do
-            form_model.project = project
-            form_model.principal_type = "User"
+        it "accepts PlaceholderUser as principal_type" do
+          form_model.project = project
+          form_model.principal_type = "PlaceholderUser"
 
-            expect(form_model).to be_valid(:project_step)
-          end
-
-          it "accepts PlaceholderUser as principal_type" do
-            form_model.project = project
-            form_model.principal_type = "PlaceholderUser"
-
-            expect(form_model).to be_valid(:project_step)
-          end
-
-          it "accepts Group as principal_type" do
-            form_model.project = project
-            form_model.principal_type = "Group"
-
-            expect(form_model).to be_valid(:project_step)
-          end
-
-          it "rejects invalid principal_type" do
-            form_model.project = project
-            form_model.principal_type = "InvalidType"
-
-            expect(form_model).not_to be_valid(:project_step)
-            expect(form_model.errors[:principal_type]).to be_present
-          end
-
-          it "rejects nil principal_type" do
-            form_model.project = project
-            form_model.principal_type = nil
-
-            expect(form_model).not_to be_valid(:project_step)
-            expect(form_model.errors[:principal_type]).to be_present
-          end
-        end
-      end
-
-      context "without enterprise token allowing placeholder users" do
-        before do
-          allow(EnterpriseToken)
-            .to receive(:allows_to?)
-            .with(:placeholder_users)
-            .and_return(false)
+          expect(form_model).to be_valid(:project_step)
         end
 
-        context "when validating on project_step" do
-          it "accepts User as principal_type" do
-            form_model.project = project
-            form_model.principal_type = "User"
+        it "accepts Group as principal_type" do
+          form_model.project = project
+          form_model.principal_type = "Group"
 
-            expect(form_model).to be_valid(:project_step)
-          end
+          expect(form_model).to be_valid(:project_step)
+        end
 
-          it "accepts Group as principal_type" do
-            form_model.project = project
-            form_model.principal_type = "Group"
+        it "rejects invalid principal_type" do
+          form_model.project = project
+          form_model.principal_type = "InvalidType"
 
-            expect(form_model).to be_valid(:project_step)
-          end
+          expect(form_model).not_to be_valid(:project_step)
+          expect(form_model.errors[:principal_type]).to be_present
+        end
 
-          it "rejects PlaceholderUser as principal_type" do
-            form_model.project = project
-            form_model.principal_type = "PlaceholderUser"
+        it "rejects nil principal_type" do
+          form_model.project = project
+          form_model.principal_type = nil
 
-            expect(form_model).not_to be_valid(:project_step)
-            expect(form_model.errors[:principal_type]).to be_present
-          end
-
-          it "rejects invalid principal_type" do
-            form_model.project = project
-            form_model.principal_type = "InvalidType"
-
-            expect(form_model).not_to be_valid(:project_step)
-            expect(form_model.errors[:principal_type]).to be_present
-          end
-
-          it "rejects nil principal_type" do
-            form_model.project = project
-            form_model.principal_type = nil
-
-            expect(form_model).not_to be_valid(:project_step)
-            expect(form_model.errors[:principal_type]).to be_present
-          end
+          expect(form_model).not_to be_valid(:project_step)
+          expect(form_model.errors[:principal_type]).to be_present
         end
       end
     end
@@ -186,34 +128,6 @@ RSpec.describe Users::Invitation::FormModel do
 
           expect(form_model).to be_valid(:principal_step)
         end
-      end
-    end
-  end
-
-  describe ".available_principal_types" do
-    context "with enterprise token allowing placeholder users" do
-      before do
-        allow(EnterpriseToken)
-          .to receive(:allows_to?)
-          .with(:placeholder_users)
-          .and_return(true)
-      end
-
-      it "returns User, PlaceholderUser, and Group" do
-        expect(described_class.available_principal_types).to eq(%w[User PlaceholderUser Group])
-      end
-    end
-
-    context "without enterprise token allowing placeholder users" do
-      before do
-        allow(EnterpriseToken)
-          .to receive(:allows_to?)
-          .with(:placeholder_users)
-          .and_return(false)
-      end
-
-      it "returns User and Group" do
-        expect(described_class.available_principal_types).to eq(%w[User Group])
       end
     end
   end

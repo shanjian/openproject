@@ -30,7 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe CustomFields::Hierarchy::HierarchicalItemService, with_ee: [:custom_field_hierarchies] do
+RSpec.describe CustomFields::Hierarchy::HierarchicalItemService do
   subject(:service) { described_class.new }
 
   context "with ListItemContract" do
@@ -431,7 +431,6 @@ RSpec.describe CustomFields::Hierarchy::HierarchicalItemService, with_ee: [:cust
   end
 
   context "with weighted item list and calculated values",
-          with_ee: %i[calculated_values weighted_item_lists],
           with_flag: { calculated_value_project_attribute: true } do
     current_user { create(:admin) }
 

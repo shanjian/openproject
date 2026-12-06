@@ -56,7 +56,7 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
 
     subject { page }
 
-    shared_examples "renders buttons" do |expected_types:, upsell: []|
+    shared_examples "renders buttons" do |expected_types:|
       workspace_types.each do |workspace_type|
         if expected_types.include?(workspace_type)
           it "renders #{workspace_type} add button" do
@@ -64,14 +64,6 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
             href = send("new_#{workspace_type}_path")
 
             expect(subject).to have_link(label, href:)
-
-            link = subject.find_link(label)
-
-            if upsell.include?(workspace_type)
-              expect(link).to have_octicon "op-enterprise-addons"
-            else
-              expect(link).to have_no_octicon "op-enterprise-addons"
-            end
           end
         else
           it "doesn't render #{workspace_type} add button" do
@@ -84,22 +76,22 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
     shared_examples "renders no buttons" do
       it { is_expected.to have_no_button add_label }
 
-      include_examples "renders buttons", expected_types: [], upsell: []
+      include_examples "renders buttons", expected_types: []
     end
 
-    shared_examples "renders add button directly" do |expected_type, upsell:|
+    shared_examples "renders add button directly" do |expected_type|
       it { is_expected.to have_no_button add_label }
 
-      include_examples "renders buttons", expected_types: [expected_type], upsell: upsell ? [expected_type] : []
+      include_examples "renders buttons", expected_types: [expected_type]
     end
 
-    shared_examples "renders add buttons in a pulldown" do |expected_types, upsell:|
+    shared_examples "renders add buttons in a pulldown" do |expected_types|
       it { is_expected.to have_button add_label }
 
       context "within pulldown" do
         subject { page.find(:button, add_label).find(:xpath, "..//action-list") }
 
-        include_examples "renders buttons", expected_types:, upsell:
+        include_examples "renders buttons", expected_types:
       end
     end
 
@@ -117,13 +109,7 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
       end
 
       context "with feature flag", with_flag: { portfolio_models: true } do
-        context "without enterprise feature enabled", with_ee: [] do
-          include_examples "renders add button directly", :portfolio, upsell: true
-        end
-
-        context "with enterprise feature enabled", with_ee: :portfolio_management do
-          include_examples "renders add button directly", :portfolio, upsell: false
-        end
+        include_examples "renders add button directly", :portfolio
       end
     end
 
@@ -135,25 +121,17 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
       end
 
       context "with feature flag", with_flag: { portfolio_models: true } do
-        context "without enterprise feature enabled", with_ee: [] do
-          include_examples "renders add button directly", :program, upsell: true
-        end
-
-        context "with enterprise feature enabled", with_ee: :portfolio_management do
-          include_examples "renders add button directly", :program, upsell: false
-        end
+        include_examples "renders add button directly", :program
       end
     end
 
     context "when user has add_project permission" do
       let(:global_permissions) { %i[add_project] }
 
-      include_examples "renders add button directly", :project, upsell: false
+      include_examples "renders add button directly", :project
 
       context "with feature flag", with_flag: { portfolio_models: true } do
-        context "with enterprise feature enabled", with_ee: :portfolio_management do
-          include_examples "renders add button directly", :project, upsell: false
-        end
+        include_examples "renders add button directly", :project
       end
     end
 
@@ -161,17 +139,11 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
       let(:global_permissions) { %i[add_project add_programs] }
 
       context "without feature flag", with_flag: { portfolio_models: false } do
-        include_examples "renders add button directly", :project, upsell: false
+        include_examples "renders add button directly", :project
       end
 
       context "with feature flag", with_flag: { portfolio_models: true } do
-        context "without enterprise feature enabled", with_ee: [] do
-          include_examples "renders add buttons in a pulldown", %i[program project], upsell: %i[program]
-        end
-
-        context "with enterprise feature enabled", with_ee: :portfolio_management do
-          include_examples "renders add buttons in a pulldown", %i[program project], upsell: []
-        end
+        include_examples "renders add buttons in a pulldown", %i[program project]
       end
     end
 
@@ -179,17 +151,11 @@ RSpec.describe Projects::IndexSubHeaderComponent, type: :component do
       let(:global_permissions) { %i[add_project add_portfolios add_programs] }
 
       context "without feature flag", with_flag: { portfolio_models: false } do
-        include_examples "renders add button directly", :project, upsell: false
+        include_examples "renders add button directly", :project
       end
 
       context "with feature flag", with_flag: { portfolio_models: true } do
-        context "without enterprise feature enabled", with_ee: [] do
-          include_examples "renders add buttons in a pulldown", workspace_types, upsell: %i[portfolio program]
-        end
-
-        context "with enterprise feature enabled", with_ee: :portfolio_management do
-          include_examples "renders add buttons in a pulldown", workspace_types, upsell: []
-        end
+        include_examples "renders add buttons in a pulldown", workspace_types
       end
     end
   end

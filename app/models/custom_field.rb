@@ -122,10 +122,10 @@ class CustomField < ApplicationRecord
   end
 
   def validate_field_format_inclusion
-    available = OpenProject::CustomFieldFormat.available_formats
-    # When creating a new custom field, only the available formats are allowed.
+    enabled = OpenProject::CustomFieldFormat.enabled_formats
+    # When creating a new custom field, only the enabled formats are allowed.
     # But you can edit and update existing custom fields, even if they have a field format that is disabled.
-    allowed = new_record? ? available : (available + OpenProject::CustomFieldFormat.disabled_formats).uniq
+    allowed = new_record? ? enabled : (enabled + OpenProject::CustomFieldFormat.disabled_formats).uniq
 
     unless allowed.include?(field_format)
       errors.add(:field_format, :inclusion)

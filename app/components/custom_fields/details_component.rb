@@ -31,15 +31,8 @@
 module CustomFields
   class DetailsComponent < ApplicationComponent
     include ApplicationHelper
-    include EnterpriseHelper
     include OpPrimer::ComponentHelpers
     include OpTurbo::Streamable
-
-    ENTERPRISE_GUARDED = {
-      "calculated_value" => { key: :calculated_values, image: "enterprise/calculated-values.png" },
-      "hierarchy" => { key: :custom_field_hierarchies, image: "enterprise/hierarchies.png" },
-      "weighted_item_list" => { key: :weighted_item_lists, image: "enterprise/weighted_item_lists.png" }
-    }.freeze
 
     alias_method :custom_field, :model
 
@@ -53,18 +46,6 @@ module CustomFields
 
     def form_method
       model.new_record? ? :post : :put
-    end
-
-    def enterprise_addon_key
-      ENTERPRISE_GUARDED.dig(custom_field.field_format, :key)
-    end
-
-    def enterprise_addon_image
-      ENTERPRISE_GUARDED.dig(custom_field.field_format, :image)
-    end
-
-    def no_enterprise_feature?
-      ENTERPRISE_GUARDED[custom_field.field_format].nil?
     end
 
     def show_top_banner?

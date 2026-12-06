@@ -92,19 +92,12 @@ RSpec.shared_examples_for "custom_field contract" do
     end
   end
 
-  context "for a calculated field", with_ee: %i[calculated_values],
-                                    with_flag: { calculated_value_project_attribute: true } do
+  context "for a calculated field", with_flag: { calculated_value_project_attribute: true } do
     let(:custom_field_field_format) { "calculated_value" }
     let(:custom_field_is_required) { false }
     let(:custom_field_formula) { "1 + 1" }
 
-    context "without calculated_values enterprise feature", with_ee: %i[] do
-      it_behaves_like "contract is invalid", base: :error_enterprise_only
-    end
-
-    context "with calculated_values enterprise feature" do
-      it_behaves_like "contract is valid"
-    end
+    it_behaves_like "contract is valid"
 
     context "if required is true" do
       let(:custom_field_is_required) { true }

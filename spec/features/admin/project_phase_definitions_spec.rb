@@ -50,26 +50,7 @@ RSpec.describe "Projects phase definition settings", :js do
     end
   end
 
-  # Fork deviation: customizing the life cycle is not Enterprise-gated here. This guards
-  # against a future upstream merge silently restoring the gate.
-  context "as admin without activated enterprise token" do
-    current_user { create(:admin) }
-
-    it "allows managing definitions without an upsell banner" do
-      definitions_page.visit!
-
-      definitions_page.expect_listed(["Initiating", "Executing"])
-
-      expect(page).to have_no_test_selector("op-enterprise-banner")
-      within "#content-body" do
-        expect(page).to have_css(".DragHandle", count: 2)
-        expect(page).to have_css("action-menu", count: 2)
-        expect(page).to have_link("Add")
-      end
-    end
-  end
-
-  context "as admin with activated enterprise token", with_ee: %i[customize_life_cycle] do
+  context "as admin" do
     current_user { create(:admin) }
 
     before do

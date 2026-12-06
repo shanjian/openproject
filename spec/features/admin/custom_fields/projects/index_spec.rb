@@ -158,17 +158,11 @@ RSpec.describe "List project custom fields", :js do
 
     describe "managing project custom fields" do
       context "with calculated value feature flag active", with_flag: { calculated_value_project_attribute: true } do
-        it "offers the type for creation with enterprise icon" do
-          cf_index_page.expect_having_create_item(I18n.t("label_calculated_value"), enterprise_icon: true)
+        it "offers the type for creation" do
+          cf_index_page.expect_having_create_item(I18n.t("label_calculated_value"))
         end
 
-        context "with enterprise feature calculated_values", with_ee: %i[calculated_values] do
-          it "offers the type for creation without enterprise icon" do
-            cf_index_page.expect_having_create_item(I18n.t("label_calculated_value"), enterprise_icon: false)
-          end
-        end
-
-        context "with fields of type calculated value", with_ee: %i[calculated_values] do
+        context "with fields of type calculated value" do
           let!(:calculated_value_project_custom_field) do
             create(:calculated_value_project_custom_field,
                    name: "Calculated value field",

@@ -65,8 +65,6 @@ Rails.application.routes.draw do
           get :confirm_destroy
           delete :replace_oauth_application
         end
-
-        get :upsell, on: :collection
       end
     end
   end

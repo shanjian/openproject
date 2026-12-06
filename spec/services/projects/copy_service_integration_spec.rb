@@ -267,7 +267,6 @@ RSpec.describe(
         end
 
         context "with calculated custom fields",
-                with_ee: %i[calculated_values],
                 with_flag: { calculated_value_project_attribute: true } do
           using CustomFieldFormulaReferencing
           let(:integer_custom_field) { create(:integer_project_custom_field, projects: [source]) }
@@ -315,7 +314,6 @@ RSpec.describe(
           end
 
           context "with calculation errors",
-                  with_ee: %i[calculated_values],
                   with_flag: { calculated_value_project_attribute: true } do
             let(:calculated_custom_field) do
               create(:calculated_value_project_custom_field, :skip_validations,

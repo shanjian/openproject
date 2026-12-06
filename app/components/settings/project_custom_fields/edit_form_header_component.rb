@@ -98,10 +98,6 @@ module Settings
                                             @custom_field.attribute_in_database("name"))
         ]
       end
-
-      def hide_description?
-        @custom_field.field_format_calculated_value? && !EnterpriseToken.allows_to?(:calculated_values)
-      end
     end
   end
 end

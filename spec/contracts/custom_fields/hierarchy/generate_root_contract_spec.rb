@@ -30,7 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe CustomFields::Hierarchy::GenerateRootContract, with_ee: [:custom_field_hierarchies] do
+RSpec.describe CustomFields::Hierarchy::GenerateRootContract do
   subject { described_class.new }
 
   describe "#call" do
@@ -64,7 +64,7 @@ RSpec.describe CustomFields::Hierarchy::GenerateRootContract, with_ee: [:custom_
       end
     end
 
-    context "when inputs are valid", with_ee: %i[weighted_item_lists] do
+    context "when inputs are valid" do
       let(:custom_field) { create(:weighted_item_list_wp_custom_field, hierarchy_root: nil) }
 
       it "creates a success result" do

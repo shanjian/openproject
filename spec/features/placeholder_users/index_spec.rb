@@ -31,8 +31,7 @@
 require "spec_helper"
 
 RSpec.describe "index placeholder users",
-               :js,
-               with_ee: %i[placeholder_users] do
+               :js do
   let!(:current_user) { create(:admin) }
   let!(:anonymous) { create(:anonymous) }
   let!(:placeholder_user_1) do

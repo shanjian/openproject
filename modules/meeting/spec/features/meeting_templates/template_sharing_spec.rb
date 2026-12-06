@@ -110,7 +110,7 @@ RSpec.describe "Template sharing", :js do
   end
 
   # Happy path
-  context "when sharing level is changed", with_ee: [:meeting_templates] do
+  context "when sharing level is changed" do
     shared_let(:child_project) { create(:project, enabled_module_names: %i[meetings], parent: project) }
     shared_let(:user) do
       create(:user, member_with_permissions: {

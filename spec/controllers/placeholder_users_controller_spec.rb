@@ -102,73 +102,61 @@ RSpec.describe PlaceholderUsersController do
         post :create, params:
       end
 
-      context "without ee" do
-        it "returns with an error" do
-          expect { post :create, params: }.not_to change { PlaceholderUser.count }
-          expect(response).to have_http_status(:unprocessable_entity)
+      it "is assigned their new values" do
+        user_from_db = PlaceholderUser.last
+        expect(user_from_db.name).to eq("UX Developer")
+      end
 
-          expect(assigns(:placeholder_user).errors.details[:base])
-            .to eq([error: :error_enterprise_only, action: "Placeholder Users"])
+      it "shows a success notice" do
+        expect(flash[:notice]).to eql(I18n.t(:notice_successful_create))
+      end
+
+      it "does not send an email" do
+        expect(ActionMailer::Base.deliveries).to be_empty
+      end
+
+      context "when user chose to directly create the next placeholder user" do
+        let(:params) do
+          {
+            placeholder_user: {
+              name: "UX Developer"
+            },
+            continue: true
+          }
+        end
+
+        it "redirects to the new page" do
+          expect(response).to redirect_to(new_placeholder_user_url)
         end
       end
 
-      context "with ee", with_ee: %i[placeholder_users] do
-        it "is assigned their new values" do
+      context "when user chose to NOT directly create the next placeholder user" do
+        let(:params) do
+          {
+            placeholder_user: {
+              name: "UX Developer"
+            }
+          }
+        end
+
+        it "redirects to the edit page" do
           user_from_db = PlaceholderUser.last
-          expect(user_from_db.name).to eq("UX Developer")
+          expect(response).to redirect_to(edit_placeholder_user_url(user_from_db))
         end
+      end
 
-        it "shows a success notice" do
-          expect(flash[:notice]).to eql(I18n.t(:notice_successful_create))
-        end
-
-        it "does not send an email" do
-          expect(ActionMailer::Base.deliveries.empty?).to be_truthy
-        end
-
-        context "when user chose to directly create the next placeholder user" do
-          let(:params) do
-            {
-              placeholder_user: {
-                name: "UX Developer"
-              },
-              continue: true
+      context "with invalid params" do
+        let(:params) do
+          {
+            placeholder_user: {
+              name: "x" * 300 # Name is too long
             }
-          end
-
-          it "redirects to the new page" do
-            expect(response).to redirect_to(new_placeholder_user_url)
-          end
+          }
         end
 
-        context "when user chose to NOT directly create the next placeholder user" do
-          let(:params) do
-            {
-              placeholder_user: {
-                name: "UX Developer"
-              }
-            }
-          end
-
-          it "redirects to the edit page" do
-            user_from_db = PlaceholderUser.last
-            expect(response).to redirect_to(edit_placeholder_user_url(user_from_db))
-          end
-        end
-
-        context "invalid params" do
-          let(:params) do
-            {
-              placeholder_user: {
-                name: "x" * 300 # Name is too long
-              }
-            }
-          end
-
-          it "renders the edit form with a validation error message" do
-            expect(assigns(:placeholder_user).errors.messages[:name].first).to include("is too long")
-            expect(response).to render_template "placeholder_users/new"
-          end
+        it "renders the edit form with a validation error message" do
+          expect(assigns(:placeholder_user).errors.messages[:name].first).to include("is too long")
+          expect(response).to render_template "placeholder_users/new"
         end
       end
     end

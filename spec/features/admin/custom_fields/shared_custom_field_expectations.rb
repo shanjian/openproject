@@ -106,25 +106,8 @@ RSpec.shared_examples_for "hierarchy custom fields on index page" do |type|
     cf_page.visit_page type
   end
 
-  context "with an active enterprise token with custom_field_hierarchies feature", with_ee: [:custom_field_hierarchies] do
-    it "does not show the enterprise upsell banner and has the 'Hierarchy' option for creation" do
-      expect(page).to have_no_text(I18n.t("ee.upsell.custom_field_hierarchies.description"))
-      cf_page.expect_having_create_item "Hierarchy"
-    end
-  end
-
-  context "with an active enterprise token without custom_field_hierarchies feature", with_ee: [:another_feature] do
-    it "shows the enterprise upsell banner and lacks the 'Hierarchy' option for creation" do
-      expect(page).to have_text(I18n.t("ee.upsell.custom_field_hierarchies.description"))
-      cf_page.expect_not_having_create_item "Hierarchy"
-    end
-  end
-
-  context "with a trial enterprise token", :with_ee_trial, with_ee: [:custom_field_hierarchies] do
-    it "shows the enterprise upsell banner and has the 'Hierarchy' option for creation" do
-      expect(page).to have_text(I18n.t("ee.upsell.custom_field_hierarchies.description"))
-      cf_page.expect_having_create_item "Hierarchy"
-    end
+  it "has the 'Hierarchy' option for creation" do
+    cf_page.expect_having_create_item "Hierarchy"
   end
 end
 

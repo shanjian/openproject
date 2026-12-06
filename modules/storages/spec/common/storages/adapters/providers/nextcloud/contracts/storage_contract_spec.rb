@@ -164,19 +164,7 @@ module Storages
 
                 before { storage.storage_audience = "valid_audience" }
 
-                it { is_expected.not_to be_valid }
-
-                context "and there is a valid enterprise token", with_ee: [:nextcloud_sso] do
-                  it { is_expected.to be_valid }
-                end
-
-                context "and the authentication_method has been oauth2_sso before" do
-                  before do
-                    storage.save! # storage is already persisted with this auth method
-                  end
-
-                  it { is_expected.to be_valid }
-                end
+                it { is_expected.to be_valid }
               end
 
               context "when the authentication method is unknown" do
@@ -213,7 +201,7 @@ module Storages
                 end
               end
 
-              context "when authentication happens through a common IDP", with_ee: [:nextcloud_sso] do
+              context "when authentication happens through a common IDP" do
                 let(:authentication_method) { "oauth2_sso" }
 
                 context "and there is no storage_audience" do

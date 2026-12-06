@@ -42,10 +42,6 @@ module Storages
     store_attribute :provider_fields, :managed_drive_id, :string
     store_attribute :provider_fields, :managed_drive_name, :string
 
-    def self.allowed_by_enterprise_token?
-      EnterpriseToken.allows_to?(:one_drive_sharepoint_file_storage)
-    end
-
     def self.short_provider_name = :sharepoint
 
     def self.non_confidential_provider_fields

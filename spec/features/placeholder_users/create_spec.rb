@@ -34,31 +34,18 @@ RSpec.describe "create placeholder users", :selenium do
   let(:new_placeholder_user_page) { Pages::NewPlaceholderUser.new }
 
   shared_examples_for "placeholders creation flow" do
-    context "with enterprise", with_ee: %i[placeholder_users] do
-      it "creates the placeholder user" do
-        visit new_placeholder_user_path
+    it "creates the placeholder user" do
+      visit new_placeholder_user_path
 
-        new_placeholder_user_page.fill_in! name: "UX Designer"
+      new_placeholder_user_page.fill_in! name: "UX Designer"
 
-        new_placeholder_user_page.submit!
+      new_placeholder_user_page.submit!
 
-        expect_flash(message: "Successful creation.")
+      expect_flash(message: "Successful creation.")
 
-        new_placeholder_user = PlaceholderUser.order(Arel.sql("id DESC")).first
+      new_placeholder_user = PlaceholderUser.order(Arel.sql("id DESC")).first
 
-        expect(current_path).to eql(edit_placeholder_user_path(new_placeholder_user.id))
-      end
-    end
-
-    context "without enterprise" do
-      it "creates the placeholder user" do
-        visit new_placeholder_user_path
-
-        new_placeholder_user_page.fill_in! name: "UX Designer"
-        new_placeholder_user_page.submit!
-
-        expect(page).to have_text "is only available in the OpenProject Enterprise edition"
-      end
+      expect(page).to have_current_path(edit_placeholder_user_path(new_placeholder_user.id))
     end
   end
 

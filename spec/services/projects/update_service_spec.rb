@@ -83,7 +83,6 @@ RSpec.describe Projects::UpdateService, type: :model do
     end
 
     describe "calculated custom fields",
-             with_ee: %i[calculated_values],
              with_flag: { calculated_value_project_attribute: true } do
       let(:project) { create(:project) }
       let!(:model_instance) { project }

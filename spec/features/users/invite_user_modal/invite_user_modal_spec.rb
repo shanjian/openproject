@@ -167,7 +167,7 @@ RSpec.describe "Invite user modal", :js do
     end
   end
 
-  describe "inviting a placeholder on a WP create", with_ee: %i[placeholder_users] do
+  describe "inviting a placeholder on a WP create" do
     let!(:principal) { create(:placeholder_user, name: "EXISTING PLACEHOLDER") }
     let(:wp_page) { Pages::FullWorkPackageCreate.new(project:) }
     let(:assignee_field) { wp_page.edit_field :assignee }
@@ -368,47 +368,37 @@ RSpec.describe "Invite user modal", :js do
       describe "inviting placeholders" do
         let(:principal) { build(:placeholder_user, name: "MY NEW PLACEHOLDER") }
 
-        context "when in an enterprise system", with_ee: %i[placeholder_users] do
-          let(:permissions) { %i[view_work_packages edit_work_packages manage_members work_package_assigned] }
+        let(:permissions) { %i[view_work_packages edit_work_packages manage_members work_package_assigned] }
 
-          context "without permissions to manage placeholders" do
-            it "does not allow to invite a new placeholder" do
-              modal.project_step
+        context "without permissions to manage placeholders" do
+          it "does not allow to invite a new placeholder" do
+            modal.project_step
 
-              dropdown = modal.principal_search "SOME NEW PLACEHOLDER"
+            dropdown = modal.principal_search "SOME NEW PLACEHOLDER"
 
-              expect(dropdown).to have_text("No items found")
-              expect(dropdown).to have_no_text("SOME NEW PLACEHOLDER")
-            end
-          end
-
-          context "with permissions to manage placeholders" do
-            let(:global_permissions) { %i[manage_placeholder_user] }
-
-            it_behaves_like "invites the principal to the project" do
-              let(:added_principal) { PlaceholderUser.find_by!(name: "MY NEW PLACEHOLDER") }
-              # Placeholders get no invite mail
-              let(:mail_membership_recipients) { [] }
-            end
-          end
-
-          context "with an existing placeholder" do
-            let(:principal) { create(:placeholder_user, name: "EXISTING PLACEHOLDER") }
-            let(:global_permissions) { %i[view_all_principals] }
-
-            it_behaves_like "invites the principal to the project" do
-              let(:added_principal) { principal }
-              # Placeholders get no invite mail
-              let(:mail_membership_recipients) { [] }
-            end
+            expect(dropdown).to have_text("No items found")
+            expect(dropdown).to have_no_text("SOME NEW PLACEHOLDER")
           end
         end
 
-        context "non-enterprise system" do
-          it "shows the modal with placeholder option disabled" do
-            modal.within_modal do
-              expect(page).to have_field "Placeholder user", disabled: true
-            end
+        context "with permissions to manage placeholders" do
+          let(:global_permissions) { %i[manage_placeholder_user] }
+
+          it_behaves_like "invites the principal to the project" do
+            let(:added_principal) { PlaceholderUser.find_by!(name: "MY NEW PLACEHOLDER") }
+            # Placeholders get no invite mail
+            let(:mail_membership_recipients) { [] }
+          end
+        end
+
+        context "with an existing placeholder" do
+          let(:principal) { create(:placeholder_user, name: "EXISTING PLACEHOLDER") }
+          let(:global_permissions) { %i[view_all_principals] }
+
+          it_behaves_like "invites the principal to the project" do
+            let(:added_principal) { principal }
+            # Placeholders get no invite mail
+            let(:mail_membership_recipients) { [] }
           end
         end
       end

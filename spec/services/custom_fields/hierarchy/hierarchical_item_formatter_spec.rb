@@ -30,8 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe CustomFields::Hierarchy::HierarchicalItemFormatter,
-               with_ee: %i[custom_field_hierarchies weighted_item_lists] do
+RSpec.describe CustomFields::Hierarchy::HierarchicalItemFormatter do
   let(:service) { CustomFields::Hierarchy::HierarchicalItemService.new }
 
   # rubocop:disable Layout/LineLength

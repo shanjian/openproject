@@ -301,11 +301,5 @@ RSpec.describe "API v3 storage files", :storage_server_helpers, :webmock, conten
 
       it { expect(last_response).to have_http_status(:bad_request) }
     end
-
-    context "without ee token", with_ee: false do
-      let(:storage) { create(:one_drive_storage, creator: current_user) }
-
-      it { expect(last_response).to have_http_status(:internal_server_error) }
-    end
   end
 end

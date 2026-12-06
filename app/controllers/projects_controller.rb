@@ -196,7 +196,7 @@ class ProjectsController < ApplicationController
     params[:step] = params.fetch(:step, 1).to_i
     @new_project = @parent&.children&.build(params.permit(:workspace_type)) || Project.new(params.permit(:workspace_type))
 
-    render layout: layout_for_new
+    render layout: "no_menu"
   end
 
   def new_from_template
@@ -206,7 +206,7 @@ class ProjectsController < ApplicationController
       .call(target_project_params: params.permit(:parent_id).to_h, attributes_only: true)
       .result
 
-    render layout: layout_for_new
+    render layout: "no_menu"
   end
 
   def create_blank # rubocop:disable Metrics/AbcSize
@@ -360,14 +360,6 @@ class ProjectsController < ApplicationController
 
   def not_authorized_on_feature_flag_inactive
     render_403 unless OpenProject::FeatureDecisions.portfolio_models_active?
-  end
-
-  def layout_for_new
-    if portfolio_management_feature_missing?
-      "global"
-    else
-      "no_menu"
-    end
   end
 
   def login_back_url_params

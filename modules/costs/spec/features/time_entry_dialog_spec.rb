@@ -80,7 +80,6 @@ RSpec.describe "time entry dialog", :js do
     end
 
     context "when start and end time is enforced",
-            with_ee: %i[time_entry_time_restrictions],
             with_settings: {
               allow_tracking_start_and_end_times: true,
               enforce_tracking_start_and_end_times: true

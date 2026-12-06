@@ -108,7 +108,7 @@ RSpec.describe WorkPackages::Import::Resolver do
     end
   end
 
-  describe "#convert_custom_value for hierarchy", with_ee: [:custom_field_hierarchies] do
+  describe "#convert_custom_value for hierarchy" do
     let(:resolver) { described_class.new(project: build_stubbed(:project), user: build_stubbed(:user)) }
     let(:hierarchy_field) { create(:hierarchy_wp_custom_field) }
     let!(:marketing) { hierarchy_field.hierarchy_root.children.create!(label: "Marketing") }

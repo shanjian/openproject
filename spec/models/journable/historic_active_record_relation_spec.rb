@@ -258,8 +258,7 @@ RSpec.describe Journable::HistoricActiveRecordRelation do
           end
         end
 
-        context "with 'is empty' on list field and 'is not' on hierarchy field (Regression#70490)",
-                with_ee: [:custom_field_hierarchies] do
+        context "with 'is empty' on list field and 'is not' on hierarchy field (Regression#70490)" do
           let(:list_custom_field) do
             create(:list_wp_custom_field,
                    name: "List CF",

@@ -202,7 +202,7 @@ RSpec.describe "Meeting requests",
     end
   end
 
-  describe "GET new_dialog - template selector visibility", with_ee: [:meeting_templates] do
+  describe "GET new_dialog - template selector visibility" do
     shared_let(:ancestor_project) { create(:project, enabled_module_names: %i[meetings]) }
     shared_let(:current_project) { create(:project, enabled_module_names: %i[meetings], parent: ancestor_project) }
     shared_let(:descendant_project) { create(:project, enabled_module_names: %i[meetings], parent: current_project) }

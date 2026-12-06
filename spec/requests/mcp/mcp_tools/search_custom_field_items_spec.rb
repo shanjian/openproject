@@ -95,80 +95,71 @@ RSpec.describe McpTools::SearchCustomFieldItems, with_flag: { mcp_server: true }
     tool_config.save!
   end
 
-  context "when the mcp_server enterprise feature is enabled", with_ee: %i[mcp_server custom_field_hierarchies] do
-    it_behaves_like "MCP text tool"
+  it_behaves_like "MCP text tool"
 
-    it "finds all items of the custom field" do
-      mcp_request
-      expect(parsed_results.dig("structuredContent", "items").size).to eq(hierarchy_items.size + 1) # items plus root
-    end
+  it "finds all items of the custom field" do
+    mcp_request
+    expect(parsed_results.dig("structuredContent", "items").size).to eq(hierarchy_items.size + 1) # items plus root
+  end
 
-    it "finds no items from unrelated custom fields" do
-      mcp_request
-      expect(parsed_results.dig("structuredContent", "items").map { |i| i.fetch("label") }).not_to include(*unrelated_items)
-    end
+  it "finds no items from unrelated custom fields" do
+    mcp_request
+    expect(parsed_results.dig("structuredContent", "items").map { |i| i.fetch("label") }).not_to include(*unrelated_items)
+  end
 
-    it "responds with properly formatted items" do
-      mcp_request
-      parsed_results.dig("structuredContent", "items").each do |item|
-        expect(item.to_json).to match_json_schema.from_docs("hierarchy_item_read_model")
-      end
-    end
-
-    it "indicates the total number of results" do
-      mcp_request
-      expect(parsed_results.dig("structuredContent", "total")).to eq(hierarchy_items.size + 1) # items plus root
-    end
-
-    context "when not passing a custom_field_id" do
-      let(:call_args) { {} }
-
-      it_behaves_like "MCP tool execution error response"
-    end
-
-    context "when filtering by label" do
-      let(:call_args) { { custom_field_id: custom_field.id, label: "the green item" } }
-
-      it "finds the item" do
-        mcp_request
-        expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
-        expect(parsed_results.dig("structuredContent", "items").first.fetch("label")).to eq("the green item")
-      end
-    end
-
-    context "when filtering on a partial, wrongly-cased label" do
-      let(:call_args) { { custom_field_id: custom_field.id, label: "Green" } }
-
-      it "finds the item" do
-        mcp_request
-        expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
-        expect(parsed_results.dig("structuredContent", "items").first.fetch("label")).to eq("the green item")
-      end
-    end
-
-    context "when not allowed to see the custom field" do
-      let(:user) { create(:user) }
-
-      it "finds no items" do
-        mcp_request
-        expect(parsed_results.dig("structuredContent", "items").size).to eq(0)
-      end
-    end
-
-    context "when querying a custom field without a hierarchy" do
-      let!(:custom_field) { create(:wp_custom_field, :text) }
-
-      it "finds no items" do
-        mcp_request
-        expect(parsed_results.dig("structuredContent", "items").size).to eq(0)
-      end
+  it "responds with properly formatted items" do
+    mcp_request
+    parsed_results.dig("structuredContent", "items").each do |item|
+      expect(item.to_json).to match_json_schema.from_docs("hierarchy_item_read_model")
     end
   end
 
-  context "without an Enterprise token", with_ee: %i[custom_field_hierarchies] do
-    it "still responds successfully" do
+  it "indicates the total number of results" do
+    mcp_request
+    expect(parsed_results.dig("structuredContent", "total")).to eq(hierarchy_items.size + 1) # items plus root
+  end
+
+  context "when not passing a custom_field_id" do
+    let(:call_args) { {} }
+
+    it_behaves_like "MCP tool execution error response"
+  end
+
+  context "when filtering by label" do
+    let(:call_args) { { custom_field_id: custom_field.id, label: "the green item" } }
+
+    it "finds the item" do
       mcp_request
-      expect(last_response).to have_http_status(200)
+      expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
+      expect(parsed_results.dig("structuredContent", "items").first.fetch("label")).to eq("the green item")
+    end
+  end
+
+  context "when filtering on a partial, wrongly-cased label" do
+    let(:call_args) { { custom_field_id: custom_field.id, label: "Green" } }
+
+    it "finds the item" do
+      mcp_request
+      expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
+      expect(parsed_results.dig("structuredContent", "items").first.fetch("label")).to eq("the green item")
+    end
+  end
+
+  context "when not allowed to see the custom field" do
+    let(:user) { create(:user) }
+
+    it "finds no items" do
+      mcp_request
+      expect(parsed_results.dig("structuredContent", "items").size).to eq(0)
+    end
+  end
+
+  context "when querying a custom field without a hierarchy" do
+    let!(:custom_field) { create(:wp_custom_field, :text) }
+
+    it "finds no items" do
+      mcp_request
+      expect(parsed_results.dig("structuredContent", "items").size).to eq(0)
     end
   end
 end

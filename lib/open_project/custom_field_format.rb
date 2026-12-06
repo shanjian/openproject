@@ -42,7 +42,6 @@ module OpenProject
                    edit_as: name,
                    only: nil,
                    multi_value_possible: false,
-                   enterprise_feature: nil,
                    enabled: lambda { true },
                    formatter: "CustomValue::StringStrategy")
       @name = name
@@ -51,7 +50,6 @@ module OpenProject
       @edit_as = edit_as
       @class_names = only
       @multi_value_possible = multi_value_possible
-      @enterprise_feature = enterprise_feature
       @enabled = enabled
       @formatter = formatter
     end
@@ -65,20 +63,12 @@ module OpenProject
       Kernel.const_get(@formatter)
     end
 
-    def available?
-      enabled? && enterprise_feature_allowed?
-    end
-
     def enabled?
       @enabled.call
     end
 
     def disabled?
       !enabled?
-    end
-
-    def enterprise_feature_allowed?
-      !@enterprise_feature || EnterpriseToken.allows_to?(@enterprise_feature)
     end
 
     def for_class_name?(class_name)
@@ -99,16 +89,12 @@ module OpenProject
         registered_by_name[custom_field_format.name] = custom_field_format
       end
 
-      def available
-        registered.select(&:available?)
-      end
-
       def enabled
         registered.select(&:enabled?)
       end
 
-      def available_formats
-        available.map(&:name)
+      def enabled_formats
+        enabled.map(&:name)
       end
 
       def find_by(name:)
@@ -117,12 +103,6 @@ module OpenProject
 
       def enabled_for_class_name(class_name)
         enabled
-          .select { |format| format.for_class_name?(class_name) && !format.label.nil? }
-          .sort_by(&:order)
-      end
-
-      def available_for_class_name(class_name)
-        available
           .select { |format| format.for_class_name?(class_name) && !format.label.nil? }
           .sort_by(&:order)
       end

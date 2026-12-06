@@ -397,7 +397,7 @@ RSpec.describe OpenProject::JournalFormatter::CustomField do
     end
   end
 
-  context "for hierarchy custom field", with_ee: [:custom_field_hierarchies] do
+  context "for hierarchy custom field" do
     let!(:custom_field) { build_stubbed(:hierarchy_wp_custom_field) }
 
     let!(:service) { CustomFields::Hierarchy::HierarchicalItemService.new }

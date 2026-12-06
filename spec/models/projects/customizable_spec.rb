@@ -205,7 +205,6 @@ RSpec.describe Project, "customizable" do
     end
 
     describe "#valid?",
-             with_ee: %i[calculated_values],
              with_flag: { calculated_value_project_attribute: true } do
       let(:another_section) { create(:project_custom_field_section) }
       let(:project) do
@@ -378,7 +377,6 @@ RSpec.describe Project, "customizable" do
     end
 
     describe "#valid?",
-             with_ee: %i[calculated_values],
              with_flag: { calculated_value_project_attribute: true } do
       let!(:project) do
         create(:project, custom_field_values: {

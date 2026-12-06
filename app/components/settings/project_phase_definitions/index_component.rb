@@ -33,7 +33,6 @@ module Settings
     class IndexComponent < ApplicationComponent
       include OpPrimer::ComponentHelpers
       include OpTurbo::Streamable
-      include Projects::PhaseDefinitionHelper
 
       options :definitions
 
