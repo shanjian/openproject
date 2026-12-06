@@ -30,14 +30,6 @@ module API::V3::WorkPackages
   class ShowEndPoint < API::V3::Utilities::Endpoints::Show
     def render(request)
       timestamps = Timestamp.parse_multiple(request.params[:timestamps])
-      forbidden_timestamps = timestamps - Timestamp.allowed(timestamps)
-
-      if forbidden_timestamps.any?
-        message =
-          I18n.t(:"activerecord.errors.models.query.attributes.timestamps.forbidden",
-                 values: forbidden_timestamps.join(", "))
-        raise ::API::Errors::BadRequest.new(message)
-      end
 
       API::V3::WorkPackages::WorkPackageRepresenter
         .create(request.instance_exec(request.params, &instance_generator),

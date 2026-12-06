@@ -30,8 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe Journable::WithHistoricAttributes,
-               with_ee: %i[baseline_comparison] do
+RSpec.describe Journable::WithHistoricAttributes do
   create_shared_association_defaults_for_work_package_factory
 
   shared_let(:baseline_time) { "2022-01-01".to_time }

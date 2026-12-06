@@ -87,17 +87,15 @@ RSpec.describe "baseline with a work package moved to an invisible project", :js
 
   current_user { user }
 
-  describe "with EE active", with_ee: %i[baseline_comparison] do
-    it "shows the item with all values removed" do
-      wp_table.visit_query(query)
+  it "shows the item with all values removed" do
+    wp_table.visit_query(query)
 
-      baseline.expect_active
-      baseline.expect_removed wp_bug
+    baseline.expect_active
+    baseline.expect_removed wp_bug
 
-      baseline.expect_changed_attributes wp_bug,
-                                         subject: ["WP in public project", ""],
-                                         startDate: ["2023-05-01", ""],
-                                         dueDate: ["2023-05-02", ""]
-    end
+    baseline.expect_changed_attributes wp_bug,
+                                       subject: ["WP in public project", ""],
+                                       startDate: ["2023-05-01", ""],
+                                       dueDate: ["2023-05-02", ""]
   end
 end

@@ -30,8 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe Query,
-               with_ee: %i[baseline_comparison] do
+RSpec.describe Query do
   let(:query) { build(:query) }
   let(:project) { create(:project) }
   let(:project_member) { create(:user, member_with_permissions: { project => [:view_project] }) }
@@ -115,118 +114,30 @@ RSpec.describe Query,
   describe "timestamps" do
     subject { build(:query, timestamps:) }
 
-    context "with EE", with_ee: %i[baseline_comparison] do
-      Timestamp::ALLOWED_DATE_KEYWORDS.each do |timestamp_date_keyword|
-        context "when the '#{timestamp_date_keyword}' value is provided" do
-          let(:timestamps) { ["#{timestamp_date_keyword}@12:00+00:00"] }
-
-          it { is_expected.to be_valid }
-        end
-      end
-
-      context "when the shortcut value 'now' is provided" do
-        let(:timestamps) { ["now"] }
-
-        it { is_expected.to be_valid }
-      end
-
-      context "when a duration value is provided" do
-        let(:timestamps) { ["P-2D"] }
-
-        it { is_expected.to be_valid }
-      end
-
-      context "when an iso8601 datetime value is provided" do
-        let(:timestamps) { [1.week.ago.iso8601] }
+    Timestamp::ALLOWED_DATE_KEYWORDS.each do |timestamp_date_keyword|
+      context "when the '#{timestamp_date_keyword}' value is provided" do
+        let(:timestamps) { ["#{timestamp_date_keyword}@12:00+00:00"] }
 
         it { is_expected.to be_valid }
       end
     end
 
-    context "without EE", with_ee: false do
-      context "when the 'oneDayAgo' value is provided" do
-        let(:timestamps) { ["oneDayAgo@12:00+00:00"] }
+    context "when the shortcut value 'now' is provided" do
+      let(:timestamps) { ["now"] }
 
-        it { is_expected.to be_valid }
-      end
+      it { is_expected.to be_valid }
+    end
 
-      context "when the 'oneDayAgo' with a timezone is provided" do
-        let(:timestamps) { ["oneDayAgo@00:00+09:00"] }
+    context "when a duration value is provided" do
+      let(:timestamps) { ["P-2D"] }
 
-        it { is_expected.to be_valid }
-      end
+      it { is_expected.to be_valid }
+    end
 
-      context "when the shortcut value 'now' is provided" do
-        let(:timestamps) { ["now"] }
+    context "when an iso8601 datetime value is provided" do
+      let(:timestamps) { [1.week.ago.iso8601] }
 
-        it { is_expected.to be_valid }
-      end
-
-      context "when the 'PT0S' duration value is provided" do
-        let(:timestamps) { ["PT0S"] }
-
-        it { is_expected.to be_valid }
-      end
-
-      context "when the 'P-1D' duration value is provided" do
-        let(:timestamps) { ["P-1D"] }
-
-        it { is_expected.to be_valid }
-      end
-
-      context "when an iso8601 datetime value from yesterday is provided" do
-        let(:timestamps) { [1.day.ago.beginning_of_day.iso8601] }
-
-        it { is_expected.to be_valid }
-      end
-
-      context "when the 'lastWorkingDay' value is provided and it's yesterday" do
-        let(:timestamps) { "lastWorkingDay@00:00+00:00" }
-
-        it { is_expected.to be_valid }
-      end
-
-      Timestamp::ALLOWED_DATE_KEYWORDS[2..].each do |timestamp_date_keyword|
-        context "when the '#{timestamp_date_keyword}' value is provided" do
-          let(:timestamps) { ["#{timestamp_date_keyword}@12:00+00:00"] }
-
-          it "is invalid" do
-            expect(subject).not_to be_valid
-            expect(subject.errors.symbols_for(:timestamps)).to eq [:forbidden]
-          end
-        end
-      end
-
-      context "when the 'lastWorkingDay' value is provided and it's before yesterday" do
-        let(:timestamps) { "lastWorkingDay@00:00+00:00" }
-
-        before do
-          allow(Day).to receive(:last_working) { Day.new(date: 7.days.ago) }
-        end
-
-        it "is invalid" do
-          expect(subject).not_to be_valid
-          expect(subject.errors.symbols_for(:timestamps)).to eq [:forbidden]
-        end
-      end
-
-      context "when a duration value older than yesterday is provided" do
-        let(:timestamps) { ["P-2D"] }
-
-        it "is invalid" do
-          expect(subject).not_to be_valid
-          expect(subject.errors.symbols_for(:timestamps)).to eq [:forbidden]
-        end
-      end
-
-      context "when an iso8601 datetime value older than yesterday is provided" do
-        let(:timestamps) { [2.days.ago.end_of_day.iso8601] }
-
-        it "is invalid" do
-          expect(subject).not_to be_valid
-          expect(subject.errors.symbols_for(:timestamps)).to eq [:forbidden]
-        end
-      end
+      it { is_expected.to be_valid }
     end
   end
 
@@ -720,18 +631,9 @@ RSpec.describe Query,
         query.valid_subset!
       end
 
-      context "without EE", with_ee: false do
-        it "removes the forbidden values" do
-          expect(query.timestamps)
-            .to match_array %w{oneDayAgo@12:00+00:00 PT0S}
-        end
-      end
-
-      context "with EE", with_ee: %i[baseline_comparison] do
-        it "allows all valid values" do
-          expect(query.timestamps)
-            .to match_array timestamps
-        end
+      it "allows all valid values" do
+        expect(query.timestamps)
+          .to match_array timestamps
       end
     end
   end

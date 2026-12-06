@@ -255,7 +255,7 @@ RSpec.describe "API v3 Work package resource",
       end
     end
 
-    context "when providing timestamps", with_ee: %i[baseline_comparison] do
+    context "when providing timestamps" do
       subject do
         get path
         last_response

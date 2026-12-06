@@ -30,8 +30,7 @@
 require "spec_helper"
 require "rack/test"
 
-RSpec.describe "POST /api/v3/queries/form",
-               with_ee: %i[baseline_comparison] do
+RSpec.describe "POST /api/v3/queries/form" do
   include API::V3::Utilities::PathHelper
 
   let(:path) { api_v3_paths.create_query_form }
@@ -545,43 +544,20 @@ RSpec.describe "POST /api/v3/queries/form",
       end
     end
 
-    context "with EE token", with_ee: %i[baseline_comparison] do
-      describe "timestamps" do
-        context "with a value within 1 day" do
-          let(:timestamps) { "oneDayAgo@00:00+00:00" }
+    describe "timestamps" do
+      context "with a value within 1 day" do
+        let(:timestamps) { "oneDayAgo@00:00+00:00" }
 
-          it "has the timestamp set" do
-            expect(form.dig("_embedded", "payload", "timestamps")).to eq [timestamps]
-          end
-        end
-
-        context "with a value older than 1 day" do
-          let(:timestamps) { "P-2D" }
-
-          it "has the timestamp set" do
-            expect(form.dig("_embedded", "payload", "timestamps")).to eq [timestamps]
-          end
+        it "has the timestamp set" do
+          expect(form.dig("_embedded", "payload", "timestamps")).to eq [timestamps]
         end
       end
-    end
 
-    context "without EE token", with_ee: false do
-      describe "timestamps" do
-        context "with a value within 1 day" do
-          let(:timestamps) { "oneDayAgo@00:00+00:00" }
+      context "with a value older than 1 day" do
+        let(:timestamps) { "P-2D" }
 
-          it "has the timestamp set" do
-            expect(form.dig("_embedded", "payload", "timestamps")).to eq [timestamps]
-          end
-        end
-
-        context "with a value older than 1 day" do
-          let(:timestamps) { "P-2D" }
-
-          it "returns a validation error" do
-            expect(form.dig("_embedded", "validationErrors", "timestamps", "message"))
-              .to eq "Timestamps contain forbidden values: P-2D"
-          end
+        it "has the timestamp set" do
+          expect(form.dig("_embedded", "payload", "timestamps")).to eq [timestamps]
         end
       end
     end

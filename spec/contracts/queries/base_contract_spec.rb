@@ -37,100 +37,30 @@ RSpec.describe Queries::BaseContract do
   describe "timestamps" do
     let(:query) { build_stubbed(:query, timestamps:) }
 
-    context "with EE", with_ee: %i[baseline_comparison] do
-      Timestamp::ALLOWED_DATE_KEYWORDS.each do |timestamp_date_keyword|
-        context "when the '#{timestamp_date_keyword}' value is provided" do
-          let(:timestamps) { ["#{timestamp_date_keyword}@12:00+00:00"] }
-
-          it_behaves_like "contract is valid"
-        end
-      end
-
-      context "when the shortcut value 'now' is provided" do
-        let(:timestamps) { ["now"] }
-
-        it_behaves_like "contract is valid"
-      end
-
-      context "when a duration value is provided" do
-        let(:timestamps) { ["P-2D"] }
-
-        it_behaves_like "contract is valid"
-      end
-
-      context "when an iso8601 datetime value is provided" do
-        let(:timestamps) { [1.week.ago.iso8601] }
+    Timestamp::ALLOWED_DATE_KEYWORDS.each do |timestamp_date_keyword|
+      context "when the '#{timestamp_date_keyword}' value is provided" do
+        let(:timestamps) { ["#{timestamp_date_keyword}@12:00+00:00"] }
 
         it_behaves_like "contract is valid"
       end
     end
 
-    context "without EE", with_ee: false do
-      context "when the 'oneDayAgo' value is provided" do
-        let(:timestamps) { ["oneDayAgo@12:00+00:00"] }
+    context "when the shortcut value 'now' is provided" do
+      let(:timestamps) { ["now"] }
 
-        it_behaves_like "contract is valid"
-      end
+      it_behaves_like "contract is valid"
+    end
 
-      context "when the shortcut value 'now' is provided" do
-        let(:timestamps) { ["now"] }
+    context "when a duration value is provided" do
+      let(:timestamps) { ["P-2D"] }
 
-        it_behaves_like "contract is valid"
-      end
+      it_behaves_like "contract is valid"
+    end
 
-      context "when the 'PT0S' duration value is provided" do
-        let(:timestamps) { ["PT0S"] }
+    context "when an iso8601 datetime value is provided" do
+      let(:timestamps) { [1.week.ago.iso8601] }
 
-        it_behaves_like "contract is valid"
-      end
-
-      context "when the 'P-1D' duration value is provided" do
-        let(:timestamps) { ["P-1D"] }
-
-        it_behaves_like "contract is valid"
-      end
-
-      context "when an iso8601 datetime value from yesterday is provided" do
-        let(:timestamps) { [1.day.ago.beginning_of_day.iso8601] }
-
-        it_behaves_like "contract is valid"
-      end
-
-      context "when the 'lastWorkingDay' value is provided and it's yesterday" do
-        let(:timestamps) { "lastWorkingDay@00:00+00:00" }
-
-        it_behaves_like "contract is valid"
-      end
-
-      Timestamp::ALLOWED_DATE_KEYWORDS[2..].each do |timestamp_date_keyword|
-        context "when the '#{timestamp_date_keyword}' value is provided" do
-          let(:timestamps) { ["#{timestamp_date_keyword}@12:00+00:00"] }
-
-          it_behaves_like "contract is invalid", timestamps: :forbidden
-        end
-      end
-
-      context "when the 'lastWorkingDay' value is provided and it's before yesterday" do
-        let(:timestamps) { "lastWorkingDay@00:00+00:00" }
-
-        before do
-          allow(Day).to receive(:last_working) { Day.new(date: 7.days.ago) }
-        end
-
-        it_behaves_like "contract is invalid", timestamps: :forbidden
-      end
-
-      context "when a duration value older than yesterday is provided" do
-        let(:timestamps) { ["P-2D"] }
-
-        it_behaves_like "contract is invalid", timestamps: :forbidden
-      end
-
-      context "when an iso8601 datetime value older than yesterday is provided" do
-        let(:timestamps) { [2.days.ago.end_of_day.iso8601] }
-
-        it_behaves_like "contract is invalid", timestamps: :forbidden
-      end
+      it_behaves_like "contract is valid"
     end
   end
 end
