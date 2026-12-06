@@ -68,10 +68,6 @@ module WorkPackages
             User.current.allowed_in_project?(:add_internal_comments, work_package.project)
         end
 
-        def learn_more_static_link_url
-          ::OpenProject::Static::Links.url_for(:enterprise_features, :internal_comments)
-        end
-
         def confirm_dialog_data_attributes
           {
             internal_comment_stimulus_controller("-target") => "confirmationDialog"

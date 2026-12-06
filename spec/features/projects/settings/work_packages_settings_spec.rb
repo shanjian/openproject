@@ -72,7 +72,7 @@ RSpec.describe "Projects", "work packages settings menu", :js do
       end
     end
 
-    context "when the user has access to the internal comments tab", with_ee: %i[internal_comments] do
+    context "when the user has access to the internal comments tab" do
       let(:permissions) { %i(edit_project view_work_packages) }
 
       current_user { create(:user, member_with_permissions: { project => permissions }) }
@@ -81,17 +81,6 @@ RSpec.describe "Projects", "work packages settings menu", :js do
         work_packages_settings_page.visit!
         expect(page).to have_css(".tabnav-tab", text: "Internal Comments")
         expect(page).to have_css("#internal-comments-form")
-      end
-    end
-
-    context "when the user has access to internal comments tab but not to enterprise" do
-      let(:permissions) { %i(edit_project view_work_packages) }
-
-      current_user { create(:user, member_with_permissions: { project => permissions }) }
-
-      it "shows the enterprise banner" do
-        work_packages_settings_page.visit!
-        expect(page).to have_enterprise_banner(:professional)
       end
     end
 
