@@ -35,7 +35,7 @@ RSpec.describe Projects::Settings::CreationWizardController do
 
   current_user { admin }
 
-  describe "POST toggle", with_ee: %i[project_creation_wizard] do
+  describe "POST toggle" do
     context "when project has no active work package types" do
       let(:project) { create(:project, no_types: true, project_creation_wizard_enabled: false) }
 
