@@ -1,14 +1,9 @@
 module ::TeamPlanner
   class TeamPlannerController < BaseController
-    include EnterpriseHelper
     include Layout
     before_action :load_and_authorize_in_optional_project
     before_action :build_plan_view, only: %i[new]
     before_action :find_plan_view, only: %i[destroy]
-
-    guard_enterprise_feature(:team_planner_view, except: %i[index overview]) do
-      redirect_to action: :index
-    end
 
     menu_item :team_planner_view
 
@@ -40,8 +35,6 @@ module ::TeamPlanner
     def show
       render layout: "angular/angular"
     end
-
-    def upsell; end
 
     def destroy
       if @view.destroy

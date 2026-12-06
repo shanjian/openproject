@@ -32,7 +32,7 @@ require "spec_helper"
 
 # Concern is included into AccountController and depends on methods available there
 RSpec.describe OmniAuthLoginController, :skip_2fa_stage do
-  let!(:auth_provider) { create(:oidc_provider_google, slug: "google") }
+  let!(:auth_provider) { create(:oidc_provider_google, slug: "google", limit_self_registration: false) }
   let(:omniauth_strategy) { double("Google Strategy", name: "google") } # rubocop:disable RSpec/VerifiedDoubles
   let(:omniauth_hash) do
     OmniAuth::AuthHash.new(

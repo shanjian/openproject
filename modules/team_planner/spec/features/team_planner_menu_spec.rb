@@ -60,10 +60,8 @@ RSpec.describe "Team planner Menu Item",
       end
     end
 
-    context "when EE enabled", with_ee: %i[team_planner_view] do
-      it "navigates to the global index page" do
-        expect(page).to have_current_path(team_planners_path)
-      end
+    it "navigates to the global index page" do
+      expect(page).to have_current_path(team_planners_path)
     end
   end
 
@@ -71,56 +69,28 @@ RSpec.describe "Team planner Menu Item",
     context "as a user that does not have create rights" do
       current_user { user_without_rights }
 
-      context "when EE disabled" do
-        it "does not show the create team planner option" do
-          visit project_path(project)
+      it "does not show the create team planner option" do
+        visit project_path(project)
 
-          within "#main-menu" do
-            click_link "Team planners"
-          end
-
-          expect(page).not_to have_test_selector("team_planner--create-button")
+        within "#main-menu" do
+          click_link "Team planners"
         end
-      end
 
-      context "when EE enabled", with_ee: %i[team_planner_view] do
-        it "does not show the create team planner option" do
-          visit project_path(project)
-
-          within "#main-menu" do
-            click_link "Team planners"
-          end
-
-          expect(page).not_to have_test_selector("team_planner--create-button")
-        end
+        expect(page).not_to have_test_selector("team_planner--create-button")
       end
     end
 
     context "as a user that has create rights" do
       current_user { user_with_rights }
 
-      context "when EE disabled" do
-        it "does not show the create team planner option" do
-          visit project_path(project)
+      it "shows the create team planner option" do
+        visit project_path(project)
 
-          within "#main-menu" do
-            click_link "Team planners"
-          end
-
-          expect(page).not_to have_test_selector("team_planner--create-button")
+        within "#main-menu" do
+          click_link "Team planners"
         end
-      end
 
-      context "when EE enabled", with_ee: %i[team_planner_view] do
-        it "shows the create team planner option" do
-          visit project_path(project)
-
-          within "#main-menu" do
-            click_link "Team planners"
-          end
-
-          expect(page).to have_test_selector("team_planner--create-button")
-        end
+        expect(page).to have_test_selector("team_planner--create-button")
       end
     end
   end

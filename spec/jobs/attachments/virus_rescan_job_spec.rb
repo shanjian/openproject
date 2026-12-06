@@ -3,7 +3,6 @@
 require "rails_helper"
 
 RSpec.describe Attachments::VirusRescanJob,
-               with_ee: %i[virus_scanning],
                with_settings: { antivirus_scan_mode: :clamav_socket } do
   let!(:attachment1) { create(:attachment, status: :uploaded) }
   let!(:attachment2) { create(:attachment, status: :rescan) }

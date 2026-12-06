@@ -67,23 +67,48 @@ RSpec.describe McpTools::SearchVersions, with_flag: { mcp_server: true } do
     tool_config.save!
   end
 
-  context "when the mcp_server enterprise feature is enabled", with_ee: %i[mcp_server] do
-    it_behaves_like "MCP text tool"
+  it_behaves_like "MCP text tool"
 
-    it "finds all versions without filters" do
+  it "finds all versions without filters" do
+    subject
+    expect(parsed_results.dig("structuredContent", "items").size).to eq(2)
+  end
+
+  it "responds with properly formatted versions" do
+    subject
+    parsed_results.dig("structuredContent", "items").each do |version|
+      expect(version.to_json).to match_json_schema.from_docs("version_read_model")
+    end
+  end
+
+  context "when passing an exact name" do
+    let(:call_args) { { name: "v1.0.1-alpha" } }
+
+    it "finds the version" do
       subject
-      expect(parsed_results.dig("structuredContent", "items").size).to eq(2)
+      expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
     end
+  end
 
-    it "responds with properly formatted versions" do
+  context "when passing a non-exact name" do
+    let(:call_args) { { name: "alpha" } }
+
+    it "finds the version" do
       subject
-      parsed_results.dig("structuredContent", "items").each do |version|
-        expect(version.to_json).to match_json_schema.from_docs("version_read_model")
-      end
+      expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
+    end
+  end
+
+  context "when passing a version sharing strategy" do
+    let(:call_args) { { sharing: "system" } }
+
+    it "finds the version" do
+      subject
+      expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
     end
 
-    context "when passing an exact name" do
-      let(:call_args) { { name: "v1.0.1-alpha" } }
+    context "and when passing a version name" do
+      let(:call_args) { { sharing: "system", name: "v1" } }
 
       it "finds the version" do
         subject
@@ -91,86 +116,52 @@ RSpec.describe McpTools::SearchVersions, with_flag: { mcp_server: true } do
       end
     end
 
-    context "when passing a non-exact name" do
-      let(:call_args) { { name: "alpha" } }
+    context "and when passing a version name of a version with a different sharing strategy" do
+      let(:call_args) { { sharing: "system", name: "alpha" } }
 
-      it "finds the version" do
+      it "does not find the version" do
         subject
-        expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
-      end
-    end
-
-    context "when passing a version sharing strategy" do
-      let(:call_args) { { sharing: "system" } }
-
-      it "finds the version" do
-        subject
-        expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
-      end
-
-      context "and when passing a version name" do
-        let(:call_args) { { sharing: "system", name: "v1" } }
-
-        it "finds the version" do
-          subject
-          expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
-        end
-      end
-
-      context "and when passing a version name of a version with a different sharing strategy" do
-        let(:call_args) { { sharing: "system", name: "alpha" } }
-
-        it "does not find the version" do
-          subject
-          expect(parsed_results.dig("structuredContent", "items")).to be_empty
-        end
-      end
-    end
-
-    describe "pagination" do
-      let(:page_size) { 10 }
-      let(:overspilling_versions) { 5 }
-      let(:version_count) { page_size + overspilling_versions }
-      let(:call_args) { { name: "beta" } }
-
-      before do
-        allow(described_class).to receive(:page_size).and_return(page_size)
-
-        version_count.times do |idx|
-          create(:version, sharing: :none, name: "v1.2.#{idx}-beta")
-        end
-      end
-
-      it "returns only results up to the page size" do
-        subject
-        expect(parsed_results.dig("structuredContent", "items").count).to eq(page_size)
-      end
-
-      it "reports the total number of matches" do
-        subject
-        expect(parsed_results.dig("structuredContent", "total")).to eq(version_count)
-      end
-
-      context "if another page is requested" do
-        let(:call_args) { { name: "beta", page: 2 } }
-
-        it "returns the requested page" do
-          subject
-          expect(parsed_results.dig("structuredContent", "items").count).to eq(overspilling_versions)
-        end
-
-        it "still reports the total number of matches, not the size of the page" do
-          subject
-          expect(parsed_results.dig("structuredContent", "total")).to eq(version_count)
-        end
+        expect(parsed_results.dig("structuredContent", "items")).to be_empty
       end
     end
   end
 
-  context "without an Enterprise token" do
-    it "still responds successfully" do
+  describe "pagination" do
+    let(:page_size) { 10 }
+    let(:overspilling_versions) { 5 }
+    let(:version_count) { page_size + overspilling_versions }
+    let(:call_args) { { name: "beta" } }
+
+    before do
+      allow(described_class).to receive(:page_size).and_return(page_size)
+
+      version_count.times do |idx|
+        create(:version, sharing: :none, name: "v1.2.#{idx}-beta")
+      end
+    end
+
+    it "returns only results up to the page size" do
       subject
-      expect(last_response).to have_http_status(200)
+      expect(parsed_results.dig("structuredContent", "items").count).to eq(page_size)
+    end
+
+    it "reports the total number of matches" do
+      subject
+      expect(parsed_results.dig("structuredContent", "total")).to eq(version_count)
+    end
+
+    context "if another page is requested" do
+      let(:call_args) { { name: "beta", page: 2 } }
+
+      it "returns the requested page" do
+        subject
+        expect(parsed_results.dig("structuredContent", "items").count).to eq(overspilling_versions)
+      end
+
+      it "still reports the total number of matches, not the size of the page" do
+        subject
+        expect(parsed_results.dig("structuredContent", "total")).to eq(version_count)
+      end
     end
   end
 end

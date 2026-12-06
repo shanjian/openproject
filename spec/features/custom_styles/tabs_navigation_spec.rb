@@ -33,71 +33,58 @@ require "spec_helper"
 RSpec.describe "Tabs navigation and content switching on the admin/design page" do
   shared_let(:admin) { create(:admin) }
 
-  context "without EE token", with_ee: false do
-    before do
-      login_as(admin)
-      visit custom_style_path(tab: "interface")
-    end
+  let(:custom_style) { create (:custom_style_with_logo) }
+  let(:image) { "logo" }
+  let!(:file_path) { custom_style.send(image).file.path }
 
-    it "redirects to upsell page" do
-      expect(page).to have_enterprise_banner(:basic)
-    end
+  before do
+    login_as(admin)
+    visit custom_style_path
   end
 
-  context "with EE token", with_ee: %i[define_custom_style] do
-    let(:custom_style) { create (:custom_style_with_logo) }
-    let(:image) { "logo" }
-    let!(:file_path) { custom_style.send(image).file.path }
+  it "shows interface tab" do
+    expect(page).to have_current_path custom_style_path(tab: "interface")
+    expect(page).to have_text I18n.t(:label_interface_colors)
+  end
 
-    before do
-      login_as(admin)
-      visit custom_style_path
-    end
+  it "selects a color theme and redirect to the interface tab" do
+    select("OpenProject Gray", from: "theme")
+    find("[data-test-selector='color-theme-button']").click
+    expect_flash(message: I18n.t(:notice_successful_update))
+    expect(page).to have_current_path custom_style_path(tab: "interface")
+  end
 
-    it "shows interface tab" do
-      expect(page).to have_current_path custom_style_path(tab: "interface")
-      expect(page).to have_text I18n.t(:label_interface_colors)
-    end
+  it "changes accent color and redirects to interface tab" do
+    fill_in "design_colors[]accent-color", with: "#333333"
+    find("[data-test-selector='interface-colors-button']").click
+    expect(page).to have_css("#design_colors_accent-color", value: "#333333")
+    expect(page).to have_current_path custom_style_path(tab: "interface")
+  end
 
-    it "selects a color theme and redirect to the interface tab" do
-      select("OpenProject Gray", from: "theme")
-      find("[data-test-selector='color-theme-button']").click
-      expect_flash(message: I18n.t(:notice_successful_update))
-      expect(page).to have_current_path custom_style_path(tab: "interface")
-    end
+  it "redirects to branding tab" do
+    click_on "Branding"
+    expect(page).to have_current_path custom_style_path(tab: "branding")
 
-    it "changes accent color and redirects to interface tab" do
-      fill_in "design_colors[]accent-color", with: "#333333"
-      find("[data-test-selector='interface-colors-button']").click
-      expect(page).to have_css("#design_colors_accent-color", value: "#333333")
-      expect(page).to have_current_path custom_style_path(tab: "interface")
-    end
+    # select a color theme and redirect to the branding tab
+    select("OpenProject Navy Blue", from: "theme")
+    find("[data-test-selector='color-theme-button']").click
+    expect_flash(message: I18n.t(:notice_successful_update))
+    expect(page).to have_current_path custom_style_path(tab: "branding")
 
-    it "redirects to branding tab" do
-      click_on "Branding"
-      expect(page).to have_current_path custom_style_path(tab: "branding")
+    # remove the logo and redirect to the branding tab
+    custom_style.send :remove_logo!
+    expect(File.exist?(file_path)).to be false
+    expect(page).to have_current_path custom_style_path(tab: "branding")
+  end
 
-      # select a color theme and redirect to the branding tab
-      select("OpenProject Navy Blue", from: "theme")
-      find("[data-test-selector='color-theme-button']").click
-      expect_flash(message: I18n.t(:notice_successful_update))
-      expect(page).to have_current_path custom_style_path(tab: "branding")
+  it "redirects to pdf export styles tab" do
+    click_on "PDF export styles"
+    expect(page).to have_current_path custom_style_path(tab: "pdf_export_styles")
 
-      # remove the logo and redirect to the branding tab
-      custom_style.send :remove_logo!
-      expect(File.exist?(file_path)).to be false
-      expect(page).to have_current_path custom_style_path(tab: "branding")
-    end
-
-    it "redirects to pdf export styles tab" do
-      click_on "PDF export styles"
-      expect(page).to have_current_path custom_style_path(tab: "pdf_export_styles")
-
-      # change export cover text color and redirect to the PDF export styles tab
-      fill_in "export_cover_text_color", with: "#333"
-      find("[data-test-selector='text-color-change']").click
-      expect(page).to have_css("#export_cover_text_color", value: "#333")
-      expect(page).to have_current_path custom_style_path(tab: "pdf_export_styles")
-    end
+    # change export cover text color and redirect to the PDF export styles tab
+    fill_in "export_cover_text_color", with: "#333"
+    find("[data-test-selector='text-color-change']").click
+    expect(page).to have_css("#export_cover_text_color", value: "#333")
+    expect(page).to have_current_path custom_style_path(tab: "pdf_export_styles")
   end
 end

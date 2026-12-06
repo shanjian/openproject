@@ -77,7 +77,6 @@ RSpec.describe Exports::PDF::Common::Attachments, "selecting embedded attachment
   end
 
   context "with an image awaiting a scan",
-          with_ee: %i[virus_scanning],
           with_settings: { antivirus_scan_mode: :clamav_socket } do
     let(:attachment) { create_attachment(content: png_bytes, status: :uploaded) }
 

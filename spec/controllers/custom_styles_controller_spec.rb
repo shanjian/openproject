@@ -41,24 +41,12 @@ RSpec.describe CustomStylesController do
     describe "#show" do
       subject { get :show }
 
-      context "when active token exists", with_ee: %i[define_custom_style] do
-        it "renders show" do
-          expect(subject).to redirect_to action: :show, tab: "interface"
-        end
-      end
-
-      context "when no active token exists" do
-        before do
-          allow(EnterpriseToken).to receive(:active_tokens).and_return([])
-        end
-
-        it "renders show" do
-          expect(subject).to redirect_to action: :show, tab: "interface"
-        end
+      it "renders show" do
+        expect(subject).to redirect_to action: :show, tab: "interface"
       end
     end
 
-    describe "#create", with_ee: %i[define_custom_style] do
+    describe "#create" do
       let(:custom_style) { CustomStyle.new }
       let(:params) do
         {
@@ -92,25 +80,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#create", with_ee: false do
-      let(:custom_style) { CustomStyle.new }
-      let(:params) do
-        {
-          custom_style: { logo: "foo", favicon: "bar", icon_touch: "yay" }
-        }
-      end
-
-      before do
-        post :create, params:
-      end
-
-      it "renders a 403" do
-        expect(response).to have_http_status(:forbidden)
-        expect(flash[:error][:message]).to match /You need the basic enterprise plan to perform this action/
-      end
-    end
-
-    describe "#update", with_ee: %i[define_custom_style] do
+    describe "#update" do
       let(:custom_style) { build(:custom_style_with_logo) }
       let(:params) do
         {
@@ -205,7 +175,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#logo_delete", with_ee: %i[define_custom_style] do
+    describe "#logo_delete" do
       let(:custom_style) { create(:custom_style_with_logo) }
 
       context "if it exists" do
@@ -271,7 +241,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#logo_mobile_delete", with_ee: %i[define_custom_style] do
+    describe "#logo_mobile_delete" do
       let(:custom_style) { create(:custom_style_with_logo_mobile) }
 
       context "if it exists" do
@@ -300,7 +270,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#export_logo_download", with_ee: %i[define_custom_style] do
+    describe "#export_logo_download" do
       before do
         allow(CustomStyle).to receive(:current).and_return(custom_style)
         allow(controller).to receive(:send_file) { controller.head 200 }
@@ -334,7 +304,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#export_logo_delete", with_ee: %i[define_custom_style] do
+    describe "#export_logo_delete" do
       let(:custom_style) { create(:custom_style_with_export_logo) }
 
       context "if it exists" do
@@ -361,7 +331,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#export_cover_download", with_ee: %i[define_custom_style] do
+    describe "#export_cover_download" do
       before do
         allow(CustomStyle).to receive(:current).and_return(custom_style)
         allow(controller).to receive(:send_file) { controller.head 200 }
@@ -395,7 +365,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#export_cover_delete", with_ee: %i[define_custom_style] do
+    describe "#export_cover_delete" do
       let(:custom_style) { create(:custom_style_with_export_cover) }
 
       context "if it exists" do
@@ -421,7 +391,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#export_footer_download", with_ee: %i[define_custom_style] do
+    describe "#export_footer_download" do
       before do
         allow(CustomStyle).to receive(:current).and_return(custom_style)
         allow(controller).to receive(:send_file) { controller.head 200 }
@@ -455,7 +425,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#export_footer_delete", with_ee: %i[define_custom_style] do
+    describe "#export_footer_delete" do
       let(:custom_style) { create(:custom_style_with_export_footer) }
 
       context "if it exists" do
@@ -515,7 +485,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#favicon_delete", with_ee: %i[define_custom_style] do
+    describe "#favicon_delete" do
       let(:custom_style) { create(:custom_style_with_favicon) }
 
       context "if it exists" do
@@ -576,7 +546,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#touch_icon_delete", with_ee: %i[define_custom_style] do
+    describe "#touch_icon_delete" do
       let(:custom_style) { create(:custom_style_with_touch_icon) }
 
       context "if it exists" do
@@ -603,7 +573,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#update_export_cover_text_color", with_ee: %i[define_custom_style] do
+    describe "#update_export_cover_text_color" do
       let(:params) do
         { export_cover_text_color: "#990000" }
       end
@@ -672,7 +642,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "#update_colors", with_ee: %i[define_custom_style] do
+    describe "#update_colors" do
       let(:params) do
         {
           design_colors: [{ "primary-button-color" => "#990000" }]
@@ -713,7 +683,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "update with export font uploads", with_ee: %i[define_custom_style] do
+    describe "update with export font uploads" do
       let(:custom_style) { create(:custom_style) }
       let(:font_file) { Rack::Test::UploadedFile.new(Rails.public_path.join("fonts/noto-emoji/NotoEmoji.ttf"), "font/ttf") }
 
@@ -749,7 +719,7 @@ RSpec.describe CustomStylesController do
         expect(File.basename(custom_style.reload.export_font_bold_italic.file.path)).to eq("NotoEmoji.ttf")
       end
 
-      describe "update with invalid file", with_ee: %i[define_custom_style] do
+      describe "update with invalid file" do
         let(:font_file) { Rack::Test::UploadedFile.new(Rails.public_path.join("favicon.ico"), "font/ttf") }
 
         it "does respect the file size limit" do
@@ -770,7 +740,7 @@ RSpec.describe CustomStylesController do
       end
     end
 
-    describe "export font deletions", with_ee: %i[define_custom_style] do
+    describe "export font deletions" do
       context "when style exists" do
         it "deletes regular font" do
           style = create(:custom_style_with_export_font_regular)

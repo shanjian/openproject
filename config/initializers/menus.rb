@@ -621,8 +621,7 @@ Redmine::MenuManager.map :admin_menu do |menu|
             { controller: "/admin/scim_clients", action: "index" },
             if: ->(_) { User.current.admin? },
             parent: :authentication,
-            caption: ScimClient.model_name.human(count: 2),
-            enterprise_feature: "scim_api"
+            caption: ScimClient.model_name.human(count: 2)
 
   menu.push :announcements,
             { controller: "/announcements", action: "edit" },
@@ -654,8 +653,7 @@ Redmine::MenuManager.map :admin_menu do |menu|
             { controller: "/custom_styles", action: :show },
             if: ->(_) { User.current.admin? },
             caption: :label_custom_style,
-            icon: "paintbrush",
-            enterprise_feature: "define_custom_style"
+            icon: "paintbrush"
 
   menu.push :colors,
             { controller: "/colors", action: "index" },

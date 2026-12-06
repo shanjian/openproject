@@ -29,7 +29,7 @@
 require "spec_helper"
 require "open_project/auth_plugins"
 
-RSpec.describe OpenProject::Plugins::AuthPlugin, with_ee: %i[sso_auth_providers] do # rubocop:disable RSpec/SpecFilePathFormat
+RSpec.describe OpenProject::Plugins::AuthPlugin do # rubocop:disable RSpec/SpecFilePathFormat
   let(:dummy_engine_klass) do
     Class.new { extend OpenProject::Plugins::AuthPlugin }
   end

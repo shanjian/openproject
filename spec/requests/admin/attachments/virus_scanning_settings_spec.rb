@@ -45,8 +45,7 @@ RSpec.describe "Attachments virus scanning",
     allow(service).to receive(:ping)
   end
 
-  describe "enabling virus scanning",
-           with_ee: %i[virus_scanning] do
+  describe "enabling virus scanning" do
     subject do
       patch "/admin/settings/virus_scanning",
             params: {
@@ -74,8 +73,7 @@ RSpec.describe "Attachments virus scanning",
     end
   end
 
-  describe "rescanning uploaded files",
-           with_ee: %i[virus_scanning] do
+  describe "rescanning uploaded files" do
     shared_let(:attachment) { create(:attachment, status: :uploaded) }
 
     it "triggers rescanning of the uploaded files" do
@@ -97,8 +95,7 @@ RSpec.describe "Attachments virus scanning",
     end
   end
 
-  describe "disabling virus scanning",
-           with_ee: %i[virus_scanning] do
+  describe "disabling virus scanning" do
     shared_let(:attachment) { create(:attachment, status: :quarantined) }
 
     it "shows no warning if there are no quarantined files" do
@@ -128,14 +125,6 @@ RSpec.describe "Attachments virus scanning",
       follow_redirect!
       expect(response.body).to have_text "1 file remain in quarantine."
       expect(Setting.antivirus_scan_mode).to eq(:disabled)
-    end
-  end
-
-  describe "without ee" do
-    it "renders upsell" do
-      get "/admin/settings/virus_scanning"
-      expect(response.body).to have_text "Virus scanning"
-      expect(response.body).to have_text "Available starting with the Corporate enterprise plan."
     end
   end
 end

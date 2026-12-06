@@ -77,7 +77,6 @@ RSpec.describe ExternalLinkWarningController do
     end
 
     context "when capture is enabled and login is required",
-            with_ee: %i[capture_external_links],
             with_settings: { capture_external_links: true,
                              capture_external_links_require_login: true } do
       context "when logged in" do

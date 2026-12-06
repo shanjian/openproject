@@ -31,7 +31,7 @@
 require "spec_helper"
 require "rack/test"
 
-RSpec.describe "SAML metadata endpoint", with_ee: %i[sso_auth_providers] do
+RSpec.describe "SAML metadata endpoint" do
   include Rack::Test::Methods
   include API::V3::Utilities::PathHelper
 

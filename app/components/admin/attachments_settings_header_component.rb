@@ -50,14 +50,11 @@ module Admin
         tabs << {
           name: "virus",
           path: admin_settings_virus_scanning_path,
-          label: t(:"settings.antivirus.title"),
-          enterprise_feature: :virus_scanning
+          label: t(:"settings.antivirus.title")
         }
       end
 
-      if Setting.antivirus_scan_available? &&
-        User.current.admin? &&
-        (EnterpriseToken.allows_to?(:virus_scanning) || Attachment.status_quarantined.any?)
+      if Setting.antivirus_scan_available? && User.current.admin?
         tabs << {
           name: "quarantined",
           path: admin_quarantined_attachments_path,

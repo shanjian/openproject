@@ -31,8 +31,7 @@
 require "spec_helper"
 
 RSpec.describe "OpenID Connect end_session_redirect",
-               :js,
-               with_ee: %i[sso_auth_providers] do
+               :js do
   let!(:provider) do
     create(:oidc_provider,
            slug: "keycloak",

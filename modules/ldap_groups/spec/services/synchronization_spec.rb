@@ -3,7 +3,7 @@
 require_relative "../spec_helper"
 require "ladle"
 
-RSpec.describe LdapGroups::SynchronizeGroupsService, with_ee: %i[ldap_groups] do
+RSpec.describe LdapGroups::SynchronizeGroupsService do # rubocop:disable RSpec/SpecFilePathFormat
   include_context "with temporary LDAP"
 
   let(:plugin_settings) do

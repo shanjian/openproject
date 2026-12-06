@@ -32,8 +32,7 @@ require "spec_helper"
 require "rack/test"
 
 RSpec.describe "SAML provider callback",
-               type: :rails_request,
-               with_ee: %i[sso_auth_providers] do
+               type: :rails_request do
   include Rack::Test::Methods
   include API::V3::Utilities::PathHelper
 

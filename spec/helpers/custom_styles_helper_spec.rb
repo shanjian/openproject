@@ -32,11 +32,9 @@ require "spec_helper"
 
 RSpec.describe CustomStylesHelper do
   let(:current_theme) { nil }
-  let(:bim_edition?) { false }
 
   before do
     allow(CustomStyle).to receive(:current).and_return(current_theme)
-    allow(OpenProject::Configuration).to receive(:bim?).and_return(bim_edition?)
   end
 
   describe ".apply_custom_styles?" do
@@ -51,41 +49,13 @@ RSpec.describe CustomStylesHelper do
     context "CustomStyle present" do
       let(:current_theme) { build_stubbed(:custom_style) }
 
-      context "without EE", with_ee: false do
-        context "no BIM edition" do
-          it "is falsey" do
-            expect(subject).to be_falsey
-          end
-        end
-
-        context "BIM edition" do
-          let(:bim_edition?) { true }
-
-          it "is truthy" do
-            expect(subject).to be_truthy
-          end
-        end
-      end
-
-      context "with EE", with_ee: %i[define_custom_style] do
-        context "no BIM edition" do
-          it "is truthy" do
-            expect(subject).to be_truthy
-          end
-        end
-
-        context "BIM edition" do
-          let(:bim_edition?) { true }
-
-          it "is truthy" do
-            expect(subject).to be_truthy
-          end
-        end
+      it "is truthy" do
+        expect(subject).to be_truthy
       end
     end
   end
 
-  shared_examples("apply when ee present") do
+  shared_examples("apply when custom style present") do
     context "no CustomStyle present" do
       it "is falsey" do
         expect(subject).to be_falsey
@@ -100,16 +70,8 @@ RSpec.describe CustomStylesHelper do
         allow(current_theme).to receive(:touch_icon).and_return(true)
       end
 
-      context "without EE", with_ee: false do
-        it "is falsey" do
-          expect(subject).to be_falsey
-        end
-      end
-
-      context "with EE", with_ee: %i[define_custom_style] do
-        it "is truthy" do
-          expect(subject).to be_truthy
-        end
+      it "is truthy" do
+        expect(subject).to be_truthy
       end
     end
   end
@@ -117,13 +79,13 @@ RSpec.describe CustomStylesHelper do
   describe ".apply_custom_favicon?" do
     subject { helper.apply_custom_favicon? }
 
-    it_behaves_like "apply when ee present"
+    it_behaves_like "apply when custom style present"
   end
 
   describe ".apply_custom_touch_icon?" do
     subject { helper.apply_custom_touch_icon? }
 
-    it_behaves_like "apply when ee present"
+    it_behaves_like "apply when custom style present"
   end
 
   describe ".export_fonts_fields" do

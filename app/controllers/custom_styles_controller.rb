@@ -29,7 +29,6 @@
 #++
 
 class CustomStylesController < ApplicationController
-  include EnterpriseHelper
   include CustomStylesControllerHelper
 
   layout "admin"
@@ -46,8 +45,6 @@ class CustomStylesController < ApplicationController
                      only: UNGUARDED_ACTIONS
   no_authorization_required! *UNGUARDED_ACTIONS
 
-  guard_enterprise_feature(:define_custom_style, except: UNGUARDED_ACTIONS + %i[show])
-
   def default_url_options
     super.merge(tab: params[:tab])
   end
@@ -61,8 +58,6 @@ class CustomStylesController < ApplicationController
       redirect_to tab: "interface"
     end
   end
-
-  def upsell; end
 
   def create
     @custom_style = CustomStyle.create(custom_style_params)
