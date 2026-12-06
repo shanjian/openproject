@@ -89,17 +89,6 @@ RSpec.describe "LDAP authentication",
       end
     end
 
-    context "with user limit reached" do
-      before do
-        allow(OpenProject::Enterprise).to receive(:user_limit_reached?).and_return(true)
-      end
-
-      it "shows the user limit error" do
-        expect(subject.body).to have_text "User limit reached"
-        expect(subject.body).to include "/account/register"
-      end
-    end
-
     context "with password login disabled" do
       before do
         allow(OpenProject::Configuration).to receive(:disable_password_login?).and_return(true)

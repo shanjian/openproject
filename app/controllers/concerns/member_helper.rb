@@ -67,7 +67,7 @@ module MemberHelper
   # Otherwise, send an invitation and return the newly created invited user
   # Users with create_user permission or invite_members_by_email permission can add users.
   def invite_existing_or_new_users(email:, send_notification:)
-    return unless user_allowed_to_invite?(current_user) && enterprise_allow_new_users?
+    return unless user_allowed_to_invite?(current_user)
 
     user = User.find_by_mail(email) || UserInvitation.invite_new_user(email:, send_notification:)
     user&.id
@@ -81,10 +81,6 @@ module MemberHelper
     user_ids.filter_map do |id|
       invite_new_user(id, send_notification:)
     end
-  end
-
-  def enterprise_allow_new_users?
-    !OpenProject::Enterprise.user_limit_reached? || !OpenProject::Enterprise.fail_fast?
   end
 
   def each_comma_separated(array, &)

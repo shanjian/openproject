@@ -81,7 +81,6 @@ DELETE FROM sessions;
 DELETE FROM user_passwords;
 DELETE FROM two_factor_authentication_devices;
 DELETE FROM tokens;
-DELETE FROM enterprise_tokens;
 DELETE FROM recaptcha_entries;
 DELETE FROM job_statuses;
 DELETE FROM good_jobs;

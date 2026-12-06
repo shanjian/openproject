@@ -34,7 +34,6 @@ module Shares
         name: :user_id,
         label: I18n.t("sharing.label_search"),
         visually_hide_label: true,
-        data: { "shares--user-limit-target": "autocompleter" },
         autocomplete_options: {
           appendTo: "##{Shares::ShareDialogComponent::DIALOG_ID}",
           component: "opce-user-autocompleter",

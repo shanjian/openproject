@@ -365,7 +365,7 @@ RSpec.describe Query do
                  relation2: { name: :label_duplicates, sym_name: :label_duplicated_by, order: 2, sym: :relation2 })
     end
 
-    context "with the enterprise token allowing relation columns" do
+    context "with relation columns" do
       current_user { project_member }
 
       it "has all static columns, cf columns and relation columns" do

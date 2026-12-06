@@ -53,7 +53,7 @@ module Projects::Settings::WorkPackages::Activities
     def caption_text
       link = render(
         Primer::Beta::Link.new(
-          href: OpenProject::Static::Links.url_for(:enterprise_features, :internal_comments),
+          href: OpenProject::Static::Links.url_for(:internal_comments_docs),
           underline: true
         )
       ) do

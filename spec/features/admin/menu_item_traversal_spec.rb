@@ -33,7 +33,7 @@ require "spec_helper"
 RSpec.describe "Menu item traversal" do
   shared_let(:admin) { create(:admin) }
 
-  describe "EnterpriseToken management" do
+  describe "admin menu" do
     before do
       login_as(admin)
       visit admin_index_path

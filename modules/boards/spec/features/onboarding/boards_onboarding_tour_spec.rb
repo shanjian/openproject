@@ -76,38 +76,19 @@ RSpec.describe "boards onboarding tour",
   end
 
   context "as a new user" do
-    context "with an EE token", with_ee: %i[board_view] do
-      before do
-        login_as user
-      end
-
-      it "I see the board onboarding tour in the demo project" do
-        # Set the tour parameter so that we can start on the wp page
-        visit "/projects/#{demo_project.identifier}/work_packages?start_onboarding_tour=true"
-
-        step_through_onboarding_wp_tour demo_project, wp_1
-
-        step_through_onboarding_board_tour
-
-        step_through_onboarding_main_menu_tour has_full_capabilities: true
-      end
+    before do
+      login_as user
     end
 
-    context "without an EE token" do
-      before do
-        login_as user
-      end
+    it "I see the board onboarding tour in the demo project" do
+      # Set the tour parameter so that we can start on the wp page
+      visit "/projects/#{demo_project.identifier}/work_packages?start_onboarding_tour=true"
 
-      it "I see the board onboarding tour in the demo project" do
-        # Set the tour parameter so that we can start on the wp page
-        visit "/projects/#{demo_project.identifier}/work_packages?start_onboarding_tour=true"
+      step_through_onboarding_wp_tour demo_project, wp_1
 
-        step_through_onboarding_wp_tour demo_project, wp_1
+      step_through_onboarding_board_tour
 
-        step_through_onboarding_board_tour with_ee_token: false
-
-        step_through_onboarding_main_menu_tour has_full_capabilities: true
-      end
+      step_through_onboarding_main_menu_tour has_full_capabilities: true
     end
   end
 end

@@ -31,14 +31,10 @@
 require "spec_helper"
 
 RSpec.describe "users/index" do
-  include EnterpriseTokenFactory
-
   shared_let(:admin) { create(:admin) }
   let!(:user) { create(:user, firstname: "Scarlet", lastname: "Scallywag") }
 
   before do
-    User.system # create system user which is active but should not count towards limit
-
     assign(:users, User.where(id: [admin.id, user.id]))
     assign(:status, "all")
     assign(:groups, Group.visible)
@@ -55,26 +51,5 @@ RSpec.describe "users/index" do
 
     expect(subject).to have_text("#{admin.firstname}   #{admin.lastname}")
     expect(subject).to have_text("Scarlet   Scallywag")
-  end
-
-  context "with an Enterprise token" do
-    before do
-      create_enterprise_token("token_5_users", restrictions: { active_user_count: 5 })
-    end
-
-    it "shows the current number of active and allowed users" do
-      render
-
-      # expected active users: admin and user from above
-      expect(subject).to have_text("2/5 booked active users")
-    end
-  end
-
-  context "without an Enterprise token" do
-    it "does not show the current number of active and allowed users" do
-      render
-
-      expect(subject).to have_no_text("booked active users")
-    end
   end
 end

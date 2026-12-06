@@ -1116,48 +1116,6 @@ RSpec.describe AccountController, :skip_2fa_stage do
             expect(user.mail).to eq "register@example.com"
           end
         end
-
-        context "with user limit reached" do
-          let!(:admin) { create(:admin) }
-
-          let(:params) do
-            {
-              user: {
-                login: "register@example.com",
-                password: "adminADMIN!",
-                password_confirmation: "adminADMIN!",
-                firstname: "John",
-                lastname: "Doe",
-                mail: "register@example.com"
-              }
-            }
-          end
-
-          before do
-            allow(OpenProject::Enterprise).to receive(:user_limit_reached?).and_return(true)
-
-            post :register, params:
-          end
-
-          it "fails" do
-            expect(subject).to redirect_to(signin_path)
-
-            expect(flash[:error]).to match /user limit reached/
-          end
-
-          it "notifies the admins about the issue" do
-            perform_enqueued_jobs
-
-            mail = ActionMailer::Base.deliveries.detect { |m| m.to.first == admin.mail }
-            expect(mail).to be_present
-            expect(mail.subject).to match /limit reached/
-            expect(mail.body.parts.first.to_s).to match /new user \(#{params[:user][:mail]}\)/
-          end
-
-          it "does not call the user_registered callback" do
-            expect(hook.registered_user).to be_nil
-          end
-        end
       end
 
       context "with password login disabled" do
@@ -1381,51 +1339,6 @@ RSpec.describe AccountController, :skip_2fa_stage do
         it_behaves_like "account activation" do
           let(:user) { create(:user, status: 2) }
         end
-      end
-    end
-
-    describe "user limit" do
-      let!(:admin) { create(:admin) }
-      let(:user) { create(:user, status:) }
-      let(:status) { -1 }
-
-      let(:token) { Token::Invitation.create!(user_id: user.id) }
-
-      before do
-        allow(OpenProject::Enterprise).to receive(:user_limit_reached?).and_return(true)
-
-        post :activate, params: { token: token.value }
-      end
-
-      shared_examples "activation is blocked due to user limit" do
-        it "does not activate the user" do
-          expect(user.reload).not_to be_active
-        end
-
-        it "redirects back to the login page and shows the user limit error" do
-          expect(response).to redirect_to(signin_path)
-          expect(flash[:error]).to match /user limit reached.*contact.*admin/i
-        end
-
-        it "notifies the admins about the issue" do
-          perform_enqueued_jobs
-
-          mail = ActionMailer::Base.deliveries.detect { |m| m.to.first == admin.mail }
-          expect(mail).to be_present
-          expect(mail.subject).to match /limit reached/
-        end
-      end
-
-      context "with an invited user" do
-        let(:status) { User.statuses[:invited] }
-
-        it_behaves_like "activation is blocked due to user limit"
-      end
-
-      context "with a registered user" do
-        let(:status) { User.statuses[:registered] }
-
-        it_behaves_like "activation is blocked due to user limit"
       end
     end
   end

@@ -84,7 +84,7 @@ module Settings
         tabs << {
           name: "internal_comments",
           path: project_settings_work_packages_internal_comments_path,
-          label: t("ee.features.internal_comments")
+          label: t("label_internal_comments")
         }
 
         tabs

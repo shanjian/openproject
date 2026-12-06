@@ -29,7 +29,7 @@ RSpec.describe "Work Package table child relations",
     login_as(user)
   end
 
-  describe "with relation columns allowed by the enterprise token" do
+  describe "with relation columns" do
     it "displays expandable relation columns for the children of a work package" do
       # Now visiting the query for category
       wp_table.visit_query(query)

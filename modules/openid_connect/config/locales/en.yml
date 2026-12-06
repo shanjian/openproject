@@ -122,9 +122,6 @@ en:
         name: Microsoft Entra
       custom:
         name: Custom
-      upsell:
-        title: "Single Sign-On (SSO) with OpenID connect"
-        description: Connect OpenProject to an OpenID connect identity provider
       label_add_new: Add a new OpenID provider
       label_edit: Edit OpenID provider %{name}
       label_empty_title: No OpenID providers configured yet.

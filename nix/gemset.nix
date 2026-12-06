@@ -2206,17 +2206,6 @@
     };
     version = "1.0.0";
   };
-  openproject-token = {
-    dependencies = ["activemodel"];
-    groups = ["default"];
-    platforms = [];
-    source = {
-      remotes = ["https://rubygems.org"];
-      sha256 = "0r7ma24g4phw1wc97nkvmx5syvi4xipkw8mv10mvri7lp9b6wzdk";
-      type = "gem";
-    };
-    version = "2.1.3";
-  };
   openproject-translations = {
     dependencies = ["crowdin-api" "mixlib-shellout" "rubyzip"];
     groups = ["default"];

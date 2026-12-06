@@ -36,7 +36,6 @@ RSpec.describe "Attribute help texts", :js do
   let(:instance) { AttributeHelpText.last }
   let(:editor) { Components::WysiwygEditor.new }
   let(:image_fixture) { UploadedFile.load_from("spec/fixtures/files/image.png") }
-  let(:enterprise_token) { true }
 
   describe "Work package help texts" do
     before do
@@ -69,105 +68,103 @@ RSpec.describe "Attribute help texts", :js do
       end
     end
 
-    context "with help texts allowed by the enterprise token" do
-      it "allows CRUD to attribute help texts" do
-        expect(page).to have_css(".generic-table--no-results-container")
+    it "allows CRUD to attribute help texts" do
+      expect(page).to have_css(".generic-table--no-results-container")
 
-        # Create help text
-        # -> new
-        page.find_test_selector("attribute-help-texts--create-button").click
+      # Create help text
+      # -> new
+      page.find_test_selector("attribute-help-texts--create-button").click
 
-        # Set attributes
-        # -> create
-        select "Status", from: "attribute_help_text_attribute_name"
-        editor.set_markdown("My attribute help text")
+      # Set attributes
+      # -> create
+      select "Status", from: "attribute_help_text_attribute_name"
+      editor.set_markdown("My attribute help text")
 
-        # Add an image
-        # adding an image
-        editor.drag_attachment image_fixture.path, "Image uploaded on creation"
-        editor.attachments_list.expect_attached("image.png")
-        click_button "Save"
+      # Add an image
+      # adding an image
+      editor.drag_attachment image_fixture.path, "Image uploaded on creation"
+      editor.attachments_list.expect_attached("image.png")
+      click_button "Save"
 
-        # Should now show on index for editing
-        expect(page).to have_css(".attribute-help-text--entry td", text: "Status")
-        expect(instance.attribute_scope).to eq "WorkPackage"
-        expect(instance.attribute_name).to eq "status"
-        expect(instance.help_text).to include "My attribute help text"
-        expect(instance.help_text).to match /\/api\/v3\/attachments\/\d+\/content/
+      # Should now show on index for editing
+      expect(page).to have_css(".attribute-help-text--entry td", text: "Status")
+      expect(instance.attribute_scope).to eq "WorkPackage"
+      expect(instance.attribute_name).to eq "status"
+      expect(instance.help_text).to include "My attribute help text"
+      expect(instance.help_text).to match /\/api\/v3\/attachments\/\d+\/content/
 
-        # Open help text modal
-        click_on "Preview text"
+      # Open help text modal
+      click_on "Preview text"
 
-        expect(page).to have_modal "Status"
-        within_modal "Status" do
-          expect(page).to have_text "My attribute help text"
-          expect(page).to have_css "img"
+      expect(page).to have_modal "Status"
+      within_modal "Status" do
+        expect(page).to have_text "My attribute help text"
+        expect(page).to have_css "img"
 
-          expect(page).to have_link "Edit"
+        expect(page).to have_link "Edit"
 
-          # Expect files section to be present
-          expect(page).to have_heading "Attachments"
-          expect(page).to have_test_selector("op-files-tab--file-list-item-title")
+        # Expect files section to be present
+        expect(page).to have_heading "Attachments"
+        expect(page).to have_test_selector("op-files-tab--file-list-item-title")
 
-          click_on "Close"
-        end
-
-        # -> edit
-        SeleniumHubWaiter.wait
-        find(".attribute-help-text--entry td a", text: "Status").click
-        SeleniumHubWaiter.wait
-        expect(page).to have_css("#attribute_help_text_attribute_name[disabled]")
-        editor.set_markdown(" ")
-        click_button "Save"
-
-        # Handle errors
-        expect_flash(type: :error, message: "Help text can't be blank.")
-        SeleniumHubWaiter.wait
-        editor.set_markdown("New**help**text")
-        click_button "Save"
-
-        # On index again
-        expect(page).to have_css(".attribute-help-text--entry td", text: "Status")
-        instance.reload
-        expect(instance.help_text).to eq "New**help**text"
-
-        # Open help text modal
-        click_on "Preview text"
-
-        within_modal "Status" do
-          expect(page).to have_css "strong", text: "help"
-
-          expect(page).to have_link "Edit"
-
-          click_on "Close"
-        end
-
-        expect(page).to have_css(".attribute-help-text--entry td", text: "Status")
-
-        # Open again and edit this time
-        click_on "Preview text"
-
-        within_modal "Status" do
-          click_on "Edit"
-        end
-
-        expect(page).to have_css("#attribute_help_text_attribute_name[disabled]")
-        visit attribute_help_texts_path
-
-        # Create new, status is now blocked
-        page.find_test_selector("attribute-help-texts--create-button").click
-        expect(page).to have_css("#attribute_help_text_attribute_name option", text: "Assignee")
-        expect(page).to have_no_css("#attribute_help_text_attribute_name option", text: "Status")
-        visit attribute_help_texts_path
-
-        # Destroy
-        accept_alert do
-          find(".attribute-help-text--entry .icon-delete").click
-        end
-
-        expect(page).to have_css(".generic-table--no-results-container")
-        expect(AttributeHelpText.count).to be_zero
+        click_on "Close"
       end
+
+      # -> edit
+      SeleniumHubWaiter.wait
+      find(".attribute-help-text--entry td a", text: "Status").click
+      SeleniumHubWaiter.wait
+      expect(page).to have_css("#attribute_help_text_attribute_name[disabled]")
+      editor.set_markdown(" ")
+      click_button "Save"
+
+      # Handle errors
+      expect_flash(type: :error, message: "Help text can't be blank.")
+      SeleniumHubWaiter.wait
+      editor.set_markdown("New**help**text")
+      click_button "Save"
+
+      # On index again
+      expect(page).to have_css(".attribute-help-text--entry td", text: "Status")
+      instance.reload
+      expect(instance.help_text).to eq "New**help**text"
+
+      # Open help text modal
+      click_on "Preview text"
+
+      within_modal "Status" do
+        expect(page).to have_css "strong", text: "help"
+
+        expect(page).to have_link "Edit"
+
+        click_on "Close"
+      end
+
+      expect(page).to have_css(".attribute-help-text--entry td", text: "Status")
+
+      # Open again and edit this time
+      click_on "Preview text"
+
+      within_modal "Status" do
+        click_on "Edit"
+      end
+
+      expect(page).to have_css("#attribute_help_text_attribute_name[disabled]")
+      visit attribute_help_texts_path
+
+      # Create new, status is now blocked
+      page.find_test_selector("attribute-help-texts--create-button").click
+      expect(page).to have_css("#attribute_help_text_attribute_name option", text: "Assignee")
+      expect(page).to have_no_css("#attribute_help_text_attribute_name option", text: "Status")
+      visit attribute_help_texts_path
+
+      # Destroy
+      accept_alert do
+        find(".attribute-help-text--entry .icon-delete").click
+      end
+
+      expect(page).to have_css(".generic-table--no-results-container")
+      expect(AttributeHelpText.count).to be_zero
     end
   end
 end

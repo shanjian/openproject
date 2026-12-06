@@ -85,11 +85,7 @@ RSpec.describe Boards::BoardsController do
     let(:service_result) { instance_double(ServiceResult, success?: true, result: board) }
     let(:service_instance) { instance_double(Boards::StatusBoardCreateService, call: service_result) }
 
-    before do
-      allow(EnterpriseToken).to receive(:allows_to?).with(:board_view).and_return(false)
-    end
-
-    context "when creating a status board in Community Edition" do
+    context "when creating a status board" do
       before do
         allow(Boards::StatusBoardCreateService).to receive(:new).with(user: user).and_return(service_instance)
       end
@@ -109,7 +105,7 @@ RSpec.describe Boards::BoardsController do
       end
     end
 
-    context "when creating an assignee board in Community Edition" do
+    context "when creating an assignee board" do
       let(:assignee_service_instance) { instance_double(Boards::AssigneeBoardCreateService, call: service_result) }
 
       before do

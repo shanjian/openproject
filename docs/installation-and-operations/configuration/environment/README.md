@@ -86,16 +86,16 @@ Here an Example:
 Configured in the `/etc/openproject/conf.d/env` like this:
 
 ```yaml
-OPENPROJECT_ENTERPRISE_FAIL__FAST=true
+OPENPROJECT_WEB_WORKERS=4
 
 # is the same as
 
-OPENPROJECT_ENTERPRISE="{ fail_fast: true }"
+OPENPROJECT_WEB="{ workers: 4 }"
 
 # in the old configration.yml it looked like this
 
-enterprise:
-  fail_fast: true
+web:
+  workers: 4
 ```
 
 ## Supported environment variables
@@ -205,8 +205,6 @@ OPENPROJECT_DROP__OLD__SESSIONS__ON__LOGIN (default=false) Destroy all sessions 
 OPENPROJECT_DROP__OLD__SESSIONS__ON__LOGOUT (default=true) Destroy all sessions for current_user on logout
 OPENPROJECT_DURATION__FORMAT (default="hours_only") Format for displaying durations
 OPENPROJECT_EDITION (default="standard") OpenProject edition mode
-OPENPROJECT_EE__HIDE__BANNERS (default=false) Hide the Enterprise enterprise banners
-OPENPROJECT_EE__MANAGER__VISIBLE (default=true) Show the Enterprise configuration page
 OPENPROJECT_EMAIL__DELIVERY__CONFIGURATION (default="inapp")
 OPENPROJECT_EMAIL__DELIVERY__METHOD (default=nil) Email delivery method
 OPENPROJECT_EMAIL__LOGIN (default=false) Use email as login
@@ -217,9 +215,6 @@ OPENPROJECT_ENABLE__INTERNAL__ASSETS__SERVER (default=false) Serve assets throug
 OPENPROJECT_ENABLED__PROJECTS__COLUMNS (default=["favorited", "name", "project_status", "public", "created_at", "latest_activity_at", "required_disk_space"]) Columns in a projects list displayed by default
 OPENPROJECT_ENABLED__SCM (default=["subversion", "git"]) Enabled SCM
 OPENPROJECT_ENFORCE__TRACKING__START__AND__END__TIMES (default=false) Require start and finish times
-OPENPROJECT_ENTERPRISE__CHARGEBEE__SITE (default="openproject-enterprise") Site name for EE trial service
-OPENPROJECT_ENTERPRISE__PLAN (default="enterprise-on-premises---basic---euro---1-year") Default EE selected plan
-OPENPROJECT_ENTERPRISE__TRIAL__CREATION__HOST (default="https://start.openproject.com") Host for EE trial service
 OPENPROJECT_FEATURE__BLOCK__NOTE__EDITOR__ACTIVE (default=false) Enables the block note editor for rich text fields where available.
 OPENPROJECT_FEATURE__BUILT__IN__OAUTH__APPLICATIONS__ACTIVE (default=false) Allows the display and use of built-in OAuth applications.
 OPENPROJECT_FEATURE__CALCULATED__VALUE__PROJECT__ATTRIBUTE__ACTIVE (default=true) Allows the use of calculated values as a project attribute.
@@ -352,8 +347,7 @@ OPENPROJECT_SEED__ADMIN__USER__MAIL (default="admin@example.net") E-mail to set 
 OPENPROJECT_SEED__ADMIN__USER__NAME (default="OpenProject Admin") Name to set for the initially created admin user.
 OPENPROJECT_SEED__ADMIN__USER__PASSWORD (default="admin") Password to set for the initially created admin user (Login remains "admin").
 OPENPROJECT_SEED__ADMIN__USER__PASSWORD__RESET (default=true) Whether to force a password reset for the initially created admin user.
-OPENPROJECT_SEED__DESIGN (default=nil) Seed enterprise-edition theme colors and logos through ENV
-OPENPROJECT_SEED__ENTERPRISE__TOKEN (default=nil) Seed enterprise-edition token through ENV
+OPENPROJECT_SEED__DESIGN (default=nil) Seed theme colors and logos through ENV
 OPENPROJECT_SEED__LDAP (default=nil) Provide an LDAP connection and sync settings through ENV
 OPENPROJECT_SELF__REGISTRATION (default=2) Self-registration
 OPENPROJECT_SENDMAIL__ARGUMENTS (default="-i") Arguments to call sendmail with in case it is configured as outgoing email setup

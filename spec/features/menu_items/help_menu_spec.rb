@@ -70,27 +70,12 @@ RSpec.describe "Help menu items", :js do
   describe "Enterprise Support Link" do
     include_context "support links"
 
-    def fake_an_enterprise_token
-      allow(EnterpriseToken).to receive(:active?).and_return(true)
-    end
-
-    it "sets the link based on being in a Community version or Enterprise Edition" do
-      # Starting with no Enterprise Token
+    it "links to the support page" do
       visit home_path
       help_item.click
       within help_menu_dropdown_selector do
         expect(page).to have_link(I18n.t(:label_enterprise_support),
                                   href: support_link_as_community)
-      end
-
-      fake_an_enterprise_token
-
-      # Now with an Enterprise Token
-      visit home_path
-      help_item.click
-      within help_menu_dropdown_selector do
-        expect(page).to have_link(I18n.t(:label_enterprise_support),
-                                  href: support_link_as_enterprise)
       end
     end
   end

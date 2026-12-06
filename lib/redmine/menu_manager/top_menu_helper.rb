@@ -95,14 +95,6 @@ module Redmine::MenuManager::TopMenuHelper
     end
   end
 
-  def render_top_menu_teaser
-    if User.current.admin? && EnterpriseToken.trial_only?
-      render(Primer::BaseComponent.new(tag: :div, classes: "op-app-menu--item hidden-for-mobile")) do
-        render(EnterpriseEdition::BuyNowButtonComponent.new)
-      end
-    end
-  end
-
   def render_global_search_input
     angular_component_tag "opce-global-search",
                           inputs: {
@@ -112,7 +104,6 @@ module Redmine::MenuManager::TopMenuHelper
 
   def render_top_menu_right
     capture do
-      concat render_top_menu_teaser
       concat render_quick_add_menu
       concat render_notification_top_menu_node
       concat render_help_top_menu_node

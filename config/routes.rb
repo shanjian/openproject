@@ -565,26 +565,6 @@ Rails.application.routes.draw do
   scope "admin" do
     resource :announcements, only: %i[edit update]
 
-    get "/enterprise", to: redirect("#{rails_relative_url_root}/admin/enterprise_tokens")
-
-    constraints(Constraints::Enterprise) do
-      resources :enterprise_tokens, only: %i[index new create destroy] do
-        member do
-          get :destroy_dialog
-        end
-
-        collection do
-          post :save_trial_key
-          delete :delete_trial_key
-        end
-      end
-
-      resource :enterprise_trial, only: %i[show create destroy] do
-        get :trial_dialog
-        post :request_resend, on: :collection
-      end
-    end
-
     delete "design/logo" => "custom_styles#logo_delete", as: "custom_style_logo_delete"
     delete "design/logo_mobile" => "custom_styles#logo_mobile_delete", as: "custom_style_logo_mobile_delete"
     delete "design/export_logo" => "custom_styles#export_logo_delete", as: "custom_style_export_logo_delete"
@@ -1037,9 +1017,6 @@ Rails.application.routes.draw do
 
     resources :sessions, controller: "my/sessions", as: "my_sessions", only: %i[index destroy]
     resources :auto_login_tokens, controller: "my/auto_login_tokens", as: "my_auto_login_tokens", only: %i[destroy]
-
-    get "/banner" => "my/enterprise_banners#show", as: "show_enterprise_banner"
-    post "/dismiss_banner" => "my/enterprise_banners#dismiss", as: "dismiss_enterprise_banner"
   end
 
   namespace :my do

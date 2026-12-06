@@ -67,9 +67,6 @@ en:
         are used to provide user attributes in OpenProject
       metadata:
         dialog: "This is the URL where the OpenProject SAML metadata is available. Optionally use it to configure your identity provider:"
-      upsell:
-        title: "Single Sign-On (SSO) with SAML"
-        description: Connect OpenProject to a SAML identity provider
       request_attributes:
         title: 'Requested attributes'
         legend: >

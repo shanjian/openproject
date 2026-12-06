@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# -- copyright
+#-- copyright
 # OpenProject is an open source project management software.
 # Copyright (C) the OpenProject GmbH
 #
@@ -26,52 +26,34 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #
 # See COPYRIGHT and LICENSE files for more details.
-# ++
+#++
 
-module EnterpriseEdition
-  class TrialTeaserComponent < ApplicationComponent
-    include OpPrimer::ComponentHelpers
+# This fork runs every Enterprise feature unconditionally and no longer ships the Enterprise
+# token machinery, so the data that only that machinery used is dropped:
+#
+# * the installed Enterprise tokens,
+# * the stored Enterprise trial keys (rows of the generic tokens table), and
+# * each user's record of which Enterprise banners they dismissed.
+#
+# Reversible in structure only: rolling back recreates the empty table and column, the dropped
+# rows are not restored.
+class RemoveEnterpriseTokenInfrastructure < ActiveRecord::Migration[8.1]
+  def up
+    drop_table :enterprise_tokens
+    execute "DELETE FROM tokens WHERE type = 'Token::EnterpriseTrialKey'"
+    remove_column :user_preferences, :dismissed_enterprise_banners
+  end
 
-    def initialize(**system_arguments)
-      set_system_arguments(system_arguments)
+  def down
+    add_column :user_preferences, :dismissed_enterprise_banners, :jsonb, null: false, default: {}
 
-      super
-    end
+    create_table :enterprise_tokens do |t|
+      t.text :encoded_token
+      t.timestamps precision: nil
+      t.date :valid_from
+      t.date :valid_until
 
-    private
-
-    def set_system_arguments(system_arguments)
-      @system_arguments = system_arguments
-      @system_arguments[:tag] = :div
-      @system_arguments[:my] = 2
-      @system_arguments[:id] = "op-enterprise-banner-teaser"
-      @system_arguments[:test_selector] = "op-enterprise-banner"
-      @system_arguments[:classes] = class_names(
-        @system_arguments[:classes],
-        "op-enterprise-banner"
-      )
-    end
-
-    def render?
-      User.current.admin? && EnterpriseToken.trial_only?
-    end
-
-    def token
-      @token ||= EnterpriseToken.active_trial_token
-    end
-
-    def title
-      I18n.t("ee.teaser.title", count: token.days_left, trial_plan: token.plan)
-    end
-
-    def description
-      I18n.t("ee.teaser.description", trial_plan: plan_name).html_safe
-    end
-
-    def plan_name
-      render(Primer::Beta::Text.new(font_weight: :bold, classes: "upsell-colored-text")) do
-        I18n.t("ee.upsell.plan_name", plan: token.plan.capitalize)
-      end
+      t.index %i[valid_from valid_until]
     end
   end
 end

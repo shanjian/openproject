@@ -81,7 +81,7 @@ module WorkPackageTypes
 
     def pattern_input_caption
       link_translate("types.edit.subject_configuration.pattern.caption", links: {
-                       attributes_url: %i[enterprise_features work_package_subject_generation]
+                       attributes_url: %i[automatic_subjects_docs]
                      })
     end
   end

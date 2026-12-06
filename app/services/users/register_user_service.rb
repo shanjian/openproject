@@ -38,7 +38,6 @@ module Users
 
     def call
       %i[
-        ensure_user_limit_not_reached!
         register_invited_user
         register_ldap_user
         ensure_provider_not_limited!
@@ -87,15 +86,6 @@ module Users
 
       user.errors.add(:login, :must_be_email)
       ServiceResult.failure(result: user, message: user.errors.full_messages.to_sentence)
-    end
-
-    ##
-    # Ensure the user limit is not reached
-    def ensure_user_limit_not_reached!
-      if OpenProject::Enterprise.user_limit_reached?
-        OpenProject::Enterprise.send_activation_limit_notification_about user
-        ServiceResult.failure(result: user, message: I18n.t(:error_enterprise_activation_user_limit))
-      end
     end
 
     ##

@@ -286,7 +286,7 @@ Rails.application.reloader.to_prepare do
       map.permission :edit_attribute_help_texts,
                      {
                        admin: %i[index],
-                       attribute_help_texts: %i[index new edit upsell create update destroy]
+                       attribute_help_texts: %i[index new edit create update destroy]
                      },
                      permissible_on: :global,
                      require: :loggedin,

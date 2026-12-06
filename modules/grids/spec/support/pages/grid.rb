@@ -54,13 +54,6 @@ module Pages
       end
     end
 
-    def expect_add_widget_enterprise_edition_notice(row_number, column_number, location)
-      within_add_widget_modal(row_number, column_number, location) do
-        expect(page).to have_content(I18n.t("js.grid.add_widget"))
-        expect(page).to have_text "Available starting with the Basic enterprise plan"
-      end
-    end
-
     def area_of(row_number, column_number, location = :within)
       real_row, real_column = case location
                               when :within

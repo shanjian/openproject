@@ -52,67 +52,25 @@ RSpec.describe UsersController do
   end
 
   describe "GET new" do
-    context "without user limit reached" do
-      before do
-        as_logged_in_user admin do
-          get :new
-        end
-      end
-
-      it "is success" do
-        expect(response)
-          .to have_http_status(:ok)
-      end
-
-      it "renders the template" do
-        expect(response)
-          .to have_rendered("new")
-      end
-
-      it "have a user object initialized" do
-        expect(assigns(:user))
-          .to be_a(User)
+    before do
+      as_logged_in_user admin do
+        get :new
       end
     end
 
-    context "with user limit reached" do
-      before do
-        allow(OpenProject::Enterprise).to receive(:user_limit_reached?).and_return(true)
-      end
+    it "is success" do
+      expect(response)
+        .to have_http_status(:ok)
+    end
 
-      context "with fail fast" do
-        before do
-          allow(OpenProject::Enterprise).to receive(:fail_fast?).and_return(true)
+    it "renders the template" do
+      expect(response)
+        .to have_rendered("new")
+    end
 
-          as_logged_in_user admin do
-            get :new
-          end
-        end
-
-        it "shows a user limit error" do
-          expect(flash[:error]).to match /Adding additional users will exceed the current limit/i
-        end
-
-        it "redirects back to the user index" do
-          expect(response).to redirect_to users_path
-        end
-      end
-
-      context "without fail fast" do
-        before do
-          as_logged_in_user admin do
-            get :new
-          end
-        end
-
-        it "shows a user limit warning" do
-          expect(flash[:warning]).to match /Adding additional users will exceed the current limit/i
-        end
-
-        it "shows the new user page" do
-          expect(response).to render_template("users/new")
-        end
-      end
+    it "have a user object initialized" do
+      expect(assigns(:user))
+        .to be_a(User)
     end
   end
 
@@ -861,12 +819,6 @@ RSpec.describe UsersController do
         { activate: "1" }
       end
 
-      let(:user_limit_reached) { false }
-
-      before do
-        allow(OpenProject::Enterprise).to receive(:user_limit_reached?).and_return(user_limit_reached)
-      end
-
       it "activates the user" do
         subject
 
@@ -938,20 +890,6 @@ RSpec.describe UsersController do
           expect(flash[:error]).to eq(I18n.t("user.error_status_change_failed",
                                              errors: I18n.t(:notice_user_missing_authentication_method)))
           expect(response).to redirect_to(action: :edit)
-        end
-      end
-
-      context "with user limit reached" do
-        let(:user_limit_reached) { true }
-
-        it "shows the user limit reached error and recommends to upgrade" do
-          subject
-          expect(flash[:error]).to match(/Adding additional users will exceed the current limit./i)
-        end
-
-        it "does not activate the user" do
-          subject
-          expect(registered_user.reload).not_to be_active
         end
       end
     end
