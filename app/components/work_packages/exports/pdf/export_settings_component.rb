@@ -36,23 +36,6 @@ module WorkPackages
           "table"
         end
 
-        def gantt_chart_allowed?
-          EnterpriseToken.allows_to?(:gantt_pdf_export)
-        end
-
-        def enterprise_icon
-          render(Primer::Beta::Octicon.new(
-                   icon: "op-enterprise-addons",
-                   "aria-label": I18n.t(:label_enterprise_edition),
-                   classes: "upsell-colored", ml: 2
-                 ))
-        end
-
-        def gantt_chart_label
-          label = I18n.t("export.dialog.pdf.export_type.options.gantt.label")
-          gantt_chart_allowed? ? label : (label + enterprise_icon).html_safe # rubocop:disable Rails/OutputSafety
-        end
-
         def pdf_export_types
           [
             { value: "table",
@@ -64,9 +47,8 @@ module WorkPackages
               caption: I18n.t("export.dialog.pdf.export_type.options.report.caption"),
               component: WorkPackages::Exports::PDF::Report::ExportSettingsComponent },
             { value: "gantt",
-              label: gantt_chart_label,
+              label: I18n.t("export.dialog.pdf.export_type.options.gantt.label"),
               caption: I18n.t("export.dialog.pdf.export_type.options.gantt.caption"),
-              disabled: !gantt_chart_allowed?,
               component: WorkPackages::Exports::PDF::Gantt::ExportSettingsComponent }
           ]
         end

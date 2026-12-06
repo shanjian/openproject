@@ -42,8 +42,7 @@ class WorkPackagesController < ApplicationController
   before_action :authorize_export_on_work_package, only: %i[generate_pdf_dialog generate_pdf]
   before_action :redirect_to_canonical_project, only: :show, if: -> { request.format.html? }
   before_action :redirect_split_view_to_canonical_project, only: :index, if: -> { request.format.html? }
-  before_action :check_allowed_export,
-                :protect_from_unauthorized_export, only: %i[index export_dialog]
+  before_action :protect_from_unauthorized_export, only: %i[index export_dialog]
 
   before_action :load_and_authorize_in_optional_project, only: %i[index new show copy export_dialog]
   before_action :authorize, only: %i[show_conflict_flash_message]

@@ -536,48 +536,40 @@ RSpec.describe "work package export", :js, :selenium do
       let(:export_type) { I18n.t("export.dialog.format.options.pdf.label") }
       let(:export_sub_type) { I18n.t("export.dialog.pdf.export_type.options.gantt.label") }
 
-      context "with EE not active" do
-        it "gantt is disabled" do
-          expect(page).to have_field("pdf_export_type_gantt", type: "radio", disabled: true)
+      let(:expected_params) { default_expected_params.merge({ pdf_export_type: "gantt" }) }
+
+      before do
+        choose export_sub_type
+      end
+
+      it "exports a gantt chart pdf" do
+        export!
+      end
+
+      context "with zoom level" do
+        let(:expected_params) { default_expected_params.merge({ pdf_export_type: "gantt", gantt_mode: "week" }) }
+
+        it "exports a pdf gantt chart by weeks" do
+          select I18n.t("export.dialog.pdf.gantt_zoom_levels.options.weeks"), from: "gantt_mode", wait: 2
+          export!
         end
       end
 
-      context "with EE active", with_ee: %i[gantt_pdf_export] do
-        let(:expected_params) { default_expected_params.merge({ pdf_export_type: "gantt" }) }
+      context "with column width" do
+        let(:expected_params) { default_expected_params.merge({ pdf_export_type: "gantt", gantt_width: "very_wide" }) }
 
-        before do
-          choose export_sub_type
-        end
-
-        it "exports a gantt chart pdf" do
+        it "exports a pdf gantt chart by column width" do
+          select I18n.t("export.dialog.pdf.column_width.options.very_wide"), from: "gantt_width", wait: 2
           export!
         end
+      end
 
-        context "with zoom level" do
-          let(:expected_params) { default_expected_params.merge({ pdf_export_type: "gantt", gantt_mode: "week" }) }
+      context "with paper size" do
+        let(:expected_params) { default_expected_params.merge({ pdf_export_type: "gantt", paper_size: "A1" }) }
 
-          it "exports a pdf gantt chart by weeks" do
-            select I18n.t("export.dialog.pdf.gantt_zoom_levels.options.weeks"), from: "gantt_mode", wait: 2
-            export!
-          end
-        end
-
-        context "with column width" do
-          let(:expected_params) { default_expected_params.merge({ pdf_export_type: "gantt", gantt_width: "very_wide" }) }
-
-          it "exports a pdf gantt chart by column width" do
-            select I18n.t("export.dialog.pdf.column_width.options.very_wide"), from: "gantt_width", wait: 2
-            export!
-          end
-        end
-
-        context "with paper size" do
-          let(:expected_params) { default_expected_params.merge({ pdf_export_type: "gantt", paper_size: "A1" }) }
-
-          it "exports a pdf gantt chart in A1" do
-            select "A1", from: "paper_size"
-            export!
-          end
+        it "exports a pdf gantt chart in A1" do
+          select "A1", from: "paper_size"
+          export!
         end
       end
     end
