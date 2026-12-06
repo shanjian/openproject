@@ -3,12 +3,10 @@ import {
 } from 'core-app/core/setup/globals/onboarding/helpers';
 import { OnboardingStep } from 'core-app/core/setup/globals/onboarding/onboarding_tour';
 
-export function boardTourSteps(edition:'basic'|'enterprise'):OnboardingStep[] {
-  const listExplanation = edition === 'basic' ? 'basic' : 'kanban';
-
+export function boardTourSteps():OnboardingStep[] {
   return [
     {
-      'next [data-tour-selector="op-board-list"]': I18n.t(`js.onboarding.steps.boards.lists_${listExplanation}`),
+      'next [data-tour-selector="op-board-list"]': I18n.t('js.onboarding.steps.boards.lists_kanban'),
       showSkip: false,
       nextButton: { text: I18n.t('js.onboarding.buttons.next') },
       containerClass: '-dark -hidden-arrow',
@@ -36,14 +34,7 @@ export function boardTourSteps(edition:'basic'|'enterprise'):OnboardingStep[] {
   ];
 }
 
-export function navigateToBoardStep(edition:'basic'|'enterprise'):OnboardingStep {
-  let boardName:string;
-  if (edition === 'basic') {
-    boardName = 'Basic board';
-  } else {
-    boardName = 'Kanban';
-  }
-
+export function navigateToBoardStep():OnboardingStep {
   return {
     'next #boards-wrapper>.boards-menu-item': I18n.t('js.onboarding.steps.boards.overview'),
     showSkip: false,
@@ -54,7 +45,7 @@ export function navigateToBoardStep(edition:'basic'|'enterprise'):OnboardingStep
         '.op-submenu--item-action',
         '#main-menu',
         (match) => match.click(),
-        (match) => !!match.textContent?.includes(boardName),
+        (match) => !!match.textContent?.includes('Kanban'),
       );
     },
   };

@@ -15,7 +15,6 @@ import { DragulaService, DrakeWithModels } from 'ng2-dragula';
 import { UntilDestroyedMixin } from 'core-app/shared/helpers/angular/until-destroyed.mixin';
 import { installMenuLogic } from 'core-app/core/setup/globals/global-listeners/action-menu';
 import { ConfirmDialogService } from 'core-app/shared/components/modals/confirm-dialog/confirm-dialog.service';
-import { TypeBannerService } from 'core-app/features/admin/types/type-banner.service';
 
 export type TypeGroupType = 'attribute'|'query';
 
@@ -42,7 +41,6 @@ export const emptyTypeGroup = '__empty';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './type-form-configuration.html',
   providers: [
-    TypeBannerService,
     DragulaService
   ],
   standalone: false,
@@ -89,7 +87,6 @@ export class TypeFormConfigurationComponent extends UntilDestroyedMixin implemen
     private dragula:DragulaService,
     private confirmDialog:ConfirmDialogService,
     private externalRelationQuery:ExternalRelationQueryConfigurationService,
-    readonly typeBanner:TypeBannerService,
   ) {
     super();
   }
@@ -175,23 +172,17 @@ export class TypeFormConfigurationComponent extends UntilDestroyedMixin implemen
   }
 
   editQuery(group:TypeGroup):void {
-    void this.typeBanner.conditional(
-      'edit_attribute_groups',
-      () => this.typeBanner.showEEOnlyHint(),
-      () => {
-        // Disable display mode and timeline for now since we don't want users to enable it
-        const disabledTabs = {
-          'display-settings': I18n.t('js.work_packages.table_configuration.embedded_tab_disabled'),
-          timelines: I18n.t('js.work_packages.table_configuration.embedded_tab_disabled'),
-        };
+    // Disable display mode and timeline for now since we don't want users to enable it
+    const disabledTabs = {
+      'display-settings': I18n.t('js.work_packages.table_configuration.embedded_tab_disabled'),
+      timelines: I18n.t('js.work_packages.table_configuration.embedded_tab_disabled'),
+    };
 
-        this.externalRelationQuery.show({
-          currentQuery: JSON.parse(group.query),
-          callback: (queryProps:any) => (group.query = JSON.stringify(queryProps)),
-          disabledTabs,
-        });
-      },
-    );
+    this.externalRelationQuery.show({
+      currentQuery: JSON.parse(group.query),
+      callback: (queryProps:any) => (group.query = JSON.stringify(queryProps)),
+      disabledTabs,
+    });
   }
 
   deleteGroup(group:TypeGroup):void {

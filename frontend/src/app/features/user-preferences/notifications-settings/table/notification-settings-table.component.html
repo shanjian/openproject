@@ -102,95 +102,87 @@
             </td>
           }
         </tr>
-        @if (eeAvailable) {
-          <tr>
-            <th class="op-table--cell op-table--cell_soft-heading">
-              <h5>{{ text.dateAlerts.title }}</h5>
-              <p>{{ text.dateAlerts.description }}</p>
-            </th>
-            @for (item of settings.controls; track item) {
-              <td class="op-table--cell"></td>
-            }
-          </tr>
-        }
-        @if (eeAvailable) {
-          <tr>
-            <th class="op-table--cell op-table--cell_soft-heading">
-              {{ text.startDate }}
-            </th>
-            @for (item of settings.controls; track item) {
-              <td class="op-table--cell--date-alerts" [formGroup]="item">
-                <select
-                  formControlName="startDate"
-                  class="op-reminder-settings-table-date-alerts--time form--select"
-                  data-qa-project-notification-type="op-reminder-settings-start-date-alerts"
-                  [attr.data-qa-project]="item.controls.project.value.title"
-                  required="true"
-                  >
-                  @for (availableTime of availableTimes; track availableTime) {
-                    <option
-                      [ngValue]="availableTime.value"
-                      >
-                      {{availableTime.title}}
-                    </option>
-                  }
-                </select>
-              </td>
-            }
-          </tr>
-        }
-        @if (eeAvailable) {
-          <tr>
-            <th class="op-table--cell op-table--cell_soft-heading">
-              {{ text.dueDate }}
-            </th>
-            @for (item of settings.controls; track item) {
-              <td class="op-table--cell--date-alerts" [formGroup]="item">
-                <select
-                  formControlName="dueDate"
-                  class="op-reminder-settings-table-date-alerts--time form--select"
-                  data-qa-project-notification-type="op-reminder-settings-due-date-alerts"
-                  [attr.data-qa-project]="item.controls.project.value.title"
-                  required="true"
-                  >
-                  @for (availableTime of availableTimes; track availableTime) {
-                    <option
-                      [ngValue]="availableTime.value"
-                      >
-                      {{availableTime.title}}
-                    </option>
-                  }
-                </select>
-              </td>
-            }
-          </tr>
-        }
-        @if (eeAvailable) {
-          <tr>
-            <th class="op-table--cell op-table--cell_soft-heading">
-              {{ text.overdue }}
-            </th>
-            @for (item of settings.controls; track item) {
-              <td class="op-table--cell--date-alerts" [formGroup]="item">
-                <select
-                  formControlName="overdue"
-                  class="op-reminder-settings-table-date-alerts--time form--select"
-                  data-qa-project-notification-type="op-reminder-settings-overdue-alerts"
-                  [attr.data-qa-project]="item.controls.project.value.title"
-                  required="true"
-                  >
-                  @for (availableTime of availableTimesOverdue; track availableTime) {
-                    <option
-                      [ngValue]="availableTime.value"
-                      >
-                      {{availableTime.title}}
-                    </option>
-                  }
-                </select>
-              </td>
-            }
-          </tr>
-        }
+        <tr>
+          <th class="op-table--cell op-table--cell_soft-heading">
+            <h5>{{ text.dateAlerts.title }}</h5>
+            <p>{{ text.dateAlerts.description }}</p>
+          </th>
+          @for (item of settings.controls; track item) {
+            <td class="op-table--cell"></td>
+          }
+        </tr>
+        <tr>
+          <th class="op-table--cell op-table--cell_soft-heading">
+            {{ text.startDate }}
+          </th>
+          @for (item of settings.controls; track item) {
+            <td class="op-table--cell--date-alerts" [formGroup]="item">
+              <select
+                formControlName="startDate"
+                class="op-reminder-settings-table-date-alerts--time form--select"
+                data-qa-project-notification-type="op-reminder-settings-start-date-alerts"
+                [attr.data-qa-project]="item.controls.project.value.title"
+                required="true"
+                >
+                @for (availableTime of availableTimes; track availableTime) {
+                  <option
+                    [ngValue]="availableTime.value"
+                    >
+                    {{availableTime.title}}
+                  </option>
+                }
+              </select>
+            </td>
+          }
+        </tr>
+        <tr>
+          <th class="op-table--cell op-table--cell_soft-heading">
+            {{ text.dueDate }}
+          </th>
+          @for (item of settings.controls; track item) {
+            <td class="op-table--cell--date-alerts" [formGroup]="item">
+              <select
+                formControlName="dueDate"
+                class="op-reminder-settings-table-date-alerts--time form--select"
+                data-qa-project-notification-type="op-reminder-settings-due-date-alerts"
+                [attr.data-qa-project]="item.controls.project.value.title"
+                required="true"
+                >
+                @for (availableTime of availableTimes; track availableTime) {
+                  <option
+                    [ngValue]="availableTime.value"
+                    >
+                    {{availableTime.title}}
+                  </option>
+                }
+              </select>
+            </td>
+          }
+        </tr>
+        <tr>
+          <th class="op-table--cell op-table--cell_soft-heading">
+            {{ text.overdue }}
+          </th>
+          @for (item of settings.controls; track item) {
+            <td class="op-table--cell--date-alerts" [formGroup]="item">
+              <select
+                formControlName="overdue"
+                class="op-reminder-settings-table-date-alerts--time form--select"
+                data-qa-project-notification-type="op-reminder-settings-overdue-alerts"
+                [attr.data-qa-project]="item.controls.project.value.title"
+                required="true"
+                >
+                @for (availableTime of availableTimesOverdue; track availableTime) {
+                  <option
+                    [ngValue]="availableTime.value"
+                    >
+                    {{availableTime.title}}
+                  </option>
+                }
+              </select>
+            </td>
+          }
+        </tr>
         <tr>
           <th class="op-table--cell op-table--cell_soft-heading">
             <h5>{{ text.alsoNotifyFor.title }}</h5>

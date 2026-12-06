@@ -11,7 +11,6 @@ import {
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { BannersService } from 'core-app/core/enterprise/banners.service';
 import { I18nService } from 'core-app/core/i18n/i18n.service';
 import { OpModalService } from '../modal/modal.service';
 import { PathHelperService } from 'core-app/core/path-helper/path-helper.service';
@@ -122,7 +121,6 @@ export class OpNonWorkingDaysListComponent implements OnInit, AfterViewInit {
   constructor(
     readonly elementRef:ElementRef<HTMLElement>,
     protected I18n:I18nService,
-    readonly bannersService:BannersService,
     readonly opModalService:OpModalService,
     readonly injector:Injector,
     readonly pathHelper:PathHelperService,

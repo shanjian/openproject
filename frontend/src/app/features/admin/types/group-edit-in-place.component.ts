@@ -35,7 +35,6 @@ import {
   OnInit,
   Output,
 } from '@angular/core';
-import { TypeBannerService } from 'core-app/features/admin/types/type-banner.service';
 
 @Component({
   selector: 'op-group-edit-in-place',
@@ -54,8 +53,7 @@ export class GroupEditInPlaceComponent implements OnInit {
 
   public editedName:string;
 
-  constructor(private bannerService:TypeBannerService,
-    protected readonly cdRef:ChangeDetectorRef) {
+  constructor(protected readonly cdRef:ChangeDetectorRef) {
   }
 
   ngOnInit():void {
@@ -68,14 +66,8 @@ export class GroupEditInPlaceComponent implements OnInit {
   }
 
   startEditing():void {
-    void this.bannerService.conditional(
-      'edit_attribute_groups',
-      () => this.bannerService.showEEOnlyHint(),
-      () => {
-        this.editing = true;
-        this.cdRef.detectChanges();
-      },
-    );
+    this.editing = true;
+    this.cdRef.detectChanges();
   }
 
   saveEdition(event:FocusEvent):boolean {

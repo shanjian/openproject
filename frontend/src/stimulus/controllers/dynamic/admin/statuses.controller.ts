@@ -40,12 +40,6 @@ export default class StatusesController extends Controller {
   declare readonly isReadonlyCheckboxTarget:HTMLInputElement;
 
   updateReadonlyCheckboxDisabledState() {
-    // do nothing if the readonly checkbox is restricted due to enterprise
-    // edition not being available
-    if (this.isReadonlyCheckboxTarget.dataset.restricted === 'true') {
-      return;
-    }
-
     if (this.isDefaultCheckboxTarget.checked) {
       this.isReadonlyCheckboxTarget.checked = false;
       this.isReadonlyCheckboxTarget.disabled = true;
