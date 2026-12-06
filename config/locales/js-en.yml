@@ -771,10 +771,6 @@ en:
         confirm_reset: >
           Warning: Are you sure you want to reset the form configuration?
           This will reset the attributes to their default group and disable ALL custom fields.
-        upgrade_to_ee: "Upgrade to Enterprise on-premises edition"
-        upgrade_to_ee_text: "Wow! If you need this add-on you are a super pro! Would you mind supporting us OpenSource developers by becoming an Enterprise edition client?"
-        more_information: "More information"
-        nevermind: "Nevermind"
 
     time_entry:
       work_package_required: "Requires selecting a work package first."
@@ -883,8 +879,6 @@ en:
     tl_toolbar:
       zooms: "Zoom level"
       outlines: "Hierarchy level"
-    upsell:
-      ee_only: "Enterprise edition add-on"
     wiki_formatting:
       strong: "Strong"
       italic: "Italic"

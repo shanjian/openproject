@@ -119,7 +119,7 @@ module Costs
            { controller: "/admin/costs_settings", action: :show },
            if: Proc.new { User.current.admin? },
            caption: :project_module_costs,
-           after: :enterprise,
+           after: :colors,
            icon: "op-cost-reports"
 
       menu :admin_menu,

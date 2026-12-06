@@ -55,9 +55,4 @@ RSpec.describe "GET work packages sidebar menu", type: :rails_request do
       expect(href).to include("query_props=")
     end
   end
-
-  it "does not render any enterprise icon" do
-    expect(menu).to have_no_css(".upsell-colored")
-    expect(menu).to have_no_css("[aria-label='#{I18n.t(:label_enterprise_edition)}']")
-  end
 end

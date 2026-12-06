@@ -112,34 +112,6 @@ en:
         accent-color: "Color for links and other decently highlighted elements."
         main-menu-bg-color: "Left side menu's background color."
       theme_warning: Changing the theme will overwrite you custom style. The design will then be lost. Are you sure you want to continue?
-    enterprise:
-      delete_dialog:
-        title: "Delete enterprise token"
-        heading: "Delete this enterprise token?"
-        confirmation: "Are you sure you want to delete this Enterprise edition support token?"
-      create_dialog:
-        title: "Add Enterprise token"
-        type_token_text: "Type support token text"
-        token_placeholder: "Paste your Enterprise edition support token here"
-      add_token: "Upload an Enterprise edition support token"
-      replace_token: "Replace your current support token"
-      order: "Order Enterprise on-premises edition"
-      paste: "Paste your Enterprise edition support token"
-      required_for_feature: "This add-on is only available with an active Enterprise edition support token."
-      enterprise_link: "For more information, click here."
-      start_trial: "Start free trial"
-      book_now: "Book now"
-      get_quote: "Get a quote"
-      buttons:
-        upgrade: "Upgrade now"
-        contact: "Contact us for a demo"
-      status:
-        expired: "Expired"
-        expiring_soon: "Expiring soon"
-        in_grace_period: "In grace period"
-        invalid_domain: "Invalid domain"
-        not_active: "Not active"
-        trial: "Trial"
     jemalloc_allocator: Jemalloc memory allocator
     journal_aggregation:
       explanation:
@@ -985,7 +957,6 @@ en:
           description: "Permissions based on the assigned role in the selected project"
         placeholder_user:
           title: "Add placeholder user to %{project_name}"
-          title_no_ee: "Placeholder user (Enterprise edition only add-on)"
           description: "Has no access to the project and no emails are sent out."
 
         already_member_message: "Already a member of %{project}"
@@ -1496,15 +1467,6 @@ en:
         confidential: "Confidential"
       emoji_reaction:
         reactable: "Reacted on"
-      enterprise_token:
-        starts_at: "Valid since"
-        subscriber: "Subscriber"
-        subscription: "Subscription"
-        plan: "Plan"
-        encoded_token: "Enterprise support token"
-        active_user_count_restriction: "Active users"
-      enterprise_trial:
-        company: "Company"
       favorite:
         favorited: "Item"
       grids/grid:
@@ -1705,7 +1667,6 @@ en:
         disable_keyboard_shortcuts: "Disable keyboard shortcuts"
         disable_keyboard_shortcuts_caption_html: |-
           You can choose to disable default <a href="%{href}">keyboard shortcuts</a> if you use a screen  reader or want to avoid accidentally triggering an action with a shortcut.
-        dismissed_enterprise_banners: "Hidden enterprise banners"
         impaired: "Accessibility mode"
         auto_hide_popups: "Automatically hide success banners"
         auto_hide_popups_caption: "When enabled, the green success banners will automatically disappear after 5 seconds."
@@ -1799,14 +1760,12 @@ en:
         could_not_be_copied: "%{dependency} could not be (fully) copied."
         does_not_exist: "does not exist."
         user_already_in_department: "User %{user_id} is already a member of department %{department_id}."
-        error_enterprise_only: "%{action} is only available in the OpenProject Enterprise edition."
         error_unauthorized: "may not be accessed."
         error_readonly: "was attempted to be written but is not writable."
         error_conflict: "Information has been updated by at least one other user in the meantime."
         error_not_found: "not found."
         email: "is not a valid email address."
         empty: "can't be empty."
-        enterprise_plan_required: "requires at least the %{plan_name}."
         even: "must be even."
         exclusion: "is reserved."
         feature_disabled: is not available.
@@ -1939,14 +1898,6 @@ en:
               forbidden_uri: "is forbidden by the server."
             scopes:
               not_match_configured: "doesn't match available scopes."
-        enterprise_trial:
-          already_used: "was already used to create a trial."
-          failed_to_create: "Trial could not be created (%{status})"
-          general_consent: "Please accept the terms and conditions."
-        enterprise_token:
-          only_one_trial: "Only one trial token can be active. Please delete the previous trial token before adding another."
-          unreadable: "can't be read. Are you sure it is a support token?"
-          already_added: "This token has already been added."
         favorite:
           already_favorited: "has already been favorited."
         grids/grid:
@@ -2193,7 +2144,6 @@ en:
         user:
           attributes:
             base:
-              user_limit_reached: "User limit reached. No more accounts can be created on the current plan."
               one_must_be_active: "Admin User cannot be locked/removed. At least one admin must be active."
             login:
               must_be_email: "must be an email address, as users log in with their email address."
@@ -2252,9 +2202,6 @@ en:
       custom_action: "Custom action"
       custom_field: "Custom field"
       "doorkeeper/application": "OAuth application"
-      enterprise_token:
-        one: "Enterprise token"
-        other: "Enterprise tokens"
       forum: "Forum"
       global_role: "Global role"
       group: "Group"
@@ -2575,8 +2522,6 @@ en:
   button_unfavorite: "Remove from favorites"
   button_unwatch: "Unwatch"
   button_update: "Update"
-  button_upgrade: "Upgrade"
-  button_buy_now: "Buy now"
   button_upload: "Upload"
   button_view: "View"
   button_watch: "Watch"
@@ -2814,160 +2759,6 @@ en:
   # Text direction: Left-to-Right (ltr) or Right-to-Left (rtl)
   direction: ltr
 
-  ee:
-    features:
-      baseline_comparison: Baseline Comparisons
-      board_view: Advanced Boards
-      calculated_values: Calculated values
-      capture_external_links: Capture External Links
-      internal_comments: Internal Comments
-      custom_actions: Custom Actions
-      custom_field_hierarchies: Hierarchies
-      customize_life_cycle: Customize Life Cycle
-      date_alerts: Date Alerts
-      define_custom_style: Custom theme and logo
-      edit_attribute_groups: Edit Attribute Groups
-      gantt_pdf_export: Gantt PDF Export
-      ldap_groups: LDAP users and group sync
-      mcp_server: MCP Server
-      meeting_templates: Meeting Templates
-      nextcloud_sso: Single Sign-On for Nextcloud Storage
-      one_drive_sharepoint_file_storage: OneDrive/SharePoint File Storage
-      placeholder_users: Placeholder Users
-      portfolio_management: Portfolio management
-      project_creation_wizard: Project initiation request
-      project_list_sharing: Project List Sharing
-      readonly_work_packages: Readonly Work Packages
-      scim_api: SCIM server API
-      sso_auth_providers: Single Sign-On
-      team_planner_view: Team Planner View
-      virus_scanning: Antivirus Scanning
-      weighted_item_lists: Weighted item lists
-      work_package_query_relation_columns: Work Package Query Relation Columns
-      work_package_sharing: Share work packages with external users
-      work_package_subject_generation: Work Package Subject Generation
-    upsell:
-      buy_now_button: "Buy now"
-      plans_title: "Enterprise plans"
-      title: "Enterprise add-on"
-      plan_title: "Enterprise %{plan} add-on"
-      plan_name: "%{plan} enterprise plan"
-      plan_text_html: "Available starting with the %{plan_name}."
-      unlimited: "Unlimited"
-      already_have_token: >
-        Already have a token? Add it using the button below to upgrade to the booked Enterprise plan.
-      hide_banner: "Hide this banner"
-      homescreen_description: >
-        Enterprise plans extend the Community edition of OpenProject with additional [Enterprise add-ons](enterprise_url) and professional support, ideal for organizations running OpenProject in a mission-critical environment.
-      homescreen_subline: By upgrading, you will also be supporting an open source project.
-      baseline_comparison:
-        description: Highlight changes made to this list since any point in the past.
-      benefits:
-        description: "What are the benefits of the Enterprise on-premises edition?"
-        high_security: "Security features"
-        high_security_text: "Single sign on (SAML, OpenID Connect, CAS), LDAP groups."
-        installation: "Installation support"
-        installation_text: "Experienced software engineers guide you through the complete installation and setup process in your own infrastructure."
-        premium_features: "Enterprise add-ons"
-        premium_features_text: "Agile boards, custom theme and logo, graphs, intelligent workflows with custom actions, full text search for work package attachments and multi-select custom fields."
-        professional_support: "Professional support"
-        professional_support_text: "Get reliable, high-touch support from senior support engineers with expert knowledge about running OpenProject in business-critical environments."
-
-      meeting_templates:
-        description: "Save meetings as reusable templates and share them across projects to set up recurring formats faster."
-      work_package_subject_generation:
-        description: "Create automatically generated subjects using referenced attributes and text."
-      customize_life_cycle:
-        description: "Create and organize different project phases than the ones provided by PM2 project cycle planning."
-      capture_external_links:
-        description: "Prevent social engineering attacks by capturing and warning about external links before users visit them."
-      work_package_query_relation_columns:
-        description: "Need to see relations or child elements in the work package list?"
-      edit_attribute_groups:
-        description: "Customize form configuration with these additional add-ons:"
-        features:
-          groups: "Add new attribute groups"
-          rename: "Rename attribute groups"
-          related: "Add a table of related work packages"
-      readonly_work_packages:
-        description: "Mark work packages as read-only for specific statuses."
-      custom_field_hierarchies:
-        description: "Hierarchy custom fields allow organizing hierarchical structures in work packages and projects by making use of multi-level select lists."
-      date_alerts:
-        description: "With date alerts, you will be notified of upcoming start or due dates so that you never miss or forget an important deadline."
-      weighted_item_lists:
-        description: "Weighted item lists allow you to create a list with underlying numeric values associated."
-      work_package_sharing:
-        description: "Share work packages with users who are not members of the project."
-      project_list_sharing:
-        description: "Share project lists with individual users."
-      calculated_values:
-        description: "Calculated values allow you to create a mathematical formula based attribute using numeric values and other project attributes and custom fields."
-      define_custom_style:
-        title: "Custom color theme and logo"
-        more_info: "Note: the used logo will be publicly accessible."
-        description: Customize your OpenProject installation with your own logo and colors.
-      custom_actions:
-        title: "Custom actions"
-        description: "Custom actions are one-click shortcuts to a set of pre-defined actions that you can make available on certain work packages based on status, role, type or project."
-      mcp_server:
-        description: "Integrate AI agents with your OpenProject instance through MCP."
-      nextcloud_sso:
-        title: "Single Sign-On for Nextcloud Storage"
-        description: "Enable seamless and secure authentication for your Nextcloud storage with Single Sign-On. Simplify access management and enhance user convenience."
-      scim_api:
-        title: "SCIM clients"
-        description: "Automate user management in OpenProject by seamlessly integrating external identity services like Microsoft Entra or Keycloak through our SCIM Server API. Available starting with the Enterprise corporate plan."
-      sso_auth_providers:
-        title: "Single Sign-On (SSO)"
-        description: "Enable users to log in via external SSO providers using SAML or OpenID Connect for seamless access and integration with existing identity systems."
-      virus_scanning:
-        description: "Ensure uploaded files in OpenProject are scanned for viruses before being accessible by other users."
-      project_creation_wizard:
-        description: "Generate a step-by-step wizard to help project managers fill out a project initiation request."
-      placeholder_users:
-        title: Placeholder users
-        description: >
-          Placeholder users are a way to assign work packages to users who are not part of your project.
-          They can be useful in a range of scenarios; for example, if you need to track tasks for a resource that is not yet named or available,
-          or if you don’t want to give that person access to OpenProject but still want to track tasks assigned to them.
-      internal_comments:
-        title: Internal comments
-        description: "Internal comments allow an internal team to communicate amongst themselves privately. These are only visible to certain project roles and will never be visible publicly."
-      internal_comments_inline:
-        title: "Write internal comments only a small group can see"
-        description: " "
-      portfolio_management:
-        description: Align your projects to your strategic goals by organizing them into portfolios and programs.
-    teaser:
-      title:
-        one: "One day left of %{trial_plan} trial token"
-        other: "%{count} days left of %{trial_plan} trial token"
-      description: "You have access to all %{trial_plan} features."
-    trial:
-      not_found: "You have requested a trial token, but that request is no longer available. Please try again."
-      wait_for_confirmation: "We sent you an email to confirm your address in order to retrieve a trial token."
-      already_retrieved: >
-        Your trial enterprise token was already retrieved. Please check your emails for the token being attached.
-        Please reach out to our support team if you need a new one.
-      successfully_saved: "Your trial enterprise token has been successfully retrieved."
-      token_sent: "Trial token requested"
-      request_again: "Request again"
-      resend_action: "Resend confirmation email"
-      welcome_title: "Quick feature overview"
-      welcome_description: "Get a quick overview of project management and team collaboration with OpenProject Enterprise edition."
-      confirmation_info: >
-        We sent you an email on %{date} to %{email} with all the information to start the free trial of OpenProject Enterprise.
-        Please check your inbox and click the confirmation link provided to start your 14-day free trial.
-      confirmation_subline: >
-        Please, check your inbox and follow the steps to start your 14-day free trial.
-      domain_caption: The token will be valid for your currently configured host name.
-      receive_newsletter_html: >
-        I want to receive the OpenProject <a target="_blank" href="https://www.openproject.org/newsletter/">newsletter</a>.
-      consent_html: >
-        I agree with the <a target="_blank" href="https://www.openproject.org/terms-of-service/">terms of service</a>
-        and the <a target="_blank" href="https://www.openproject.org/data-privacy-and-security/">privacy policy</a>.
-
   email_calendar_updates:
     state:
       disabled: "Disabled."
@@ -2981,10 +2772,6 @@ en:
   enumeration_reported_project_statuses: "Reported status"
   enumeration_caption_order_changed: "Order successfully changed."
   enumeration_could_not_be_moved: "Enumeration could not be moved."
-
-  enterprise_trials:
-    dialog_component:
-      title: Enterprise Trial
 
   error_auth_source_sso_failed: "Single Sign-On (SSO) for user '%{value}' failed"
   error_can_not_archive_project: "This project cannot be archived: %{errors}"
@@ -3009,9 +2796,6 @@ en:
   error_color_could_not_be_saved: "Color could not be saved"
   error_cookie_missing: "The OpenProject cookie is missing. Please ensure that cookies are enabled, as this application will not properly function without."
   error_custom_option_not_found: "Option does not exist."
-  error_enterprise_plan_needed: "You need the %{plan} enterprise plan to perform this action."
-  error_enterprise_activation_user_limit: "Your account could not be activated (user limit reached). Please contact your administrator to gain access."
-  error_enterprise_token_invalid_domain: "The Enterprise edition is not active. Your Enterprise token's domain (%{actual}) does not match the system's host name (%{expected})."
   error_failed_to_delete_entry: "Failed to delete this entry."
   error_in_dependent: "Error attempting to alter dependent object: %{dependent_class} #%{related_id} - %{related_subject}: %{error}"
   error_in_new_dependent: "Error attempting to create dependent object: %{dependent_class} - %{related_subject}: %{error}"
@@ -3237,8 +3021,6 @@ en:
       users: "Newest registered users in this instance."
     blocks:
       community: "OpenProject community"
-      upsell:
-        title: "Upgrade to Enterprise edition"
       new_features:
         header: "Read about new features and product updates."
         learn_about: "Learn more about all new features"
@@ -3256,7 +3038,6 @@ en:
             line_5: Warning before opening external links in user-provided content (Enterprise add-on).
             line_6: Improved performance and user experience, including the Activity tab and Documents module.
     links:
-      upgrade_enterprise_edition: "Upgrade to Enterprise edition"
       postgres_migration: "Migrating your installation to PostgreSQL"
       user_guides: "User guides"
       faq: "FAQ"
@@ -3591,7 +3372,6 @@ en:
   label_dashboard: "Dashboard"
   label_database_version: "PostgreSQL version"
   label_date: "Date"
-  label_dates: "Dates"
   label_scheduled_dates: "Scheduled dates"
   label_date_and_time: "Date and time"
   label_date_format: "Date format"
@@ -3642,9 +3422,6 @@ en:
   label_enumeration_new: "New enumeration value"
   label_enumeration_value: "Enumeration value"
   label_enumerations: "Enumerations"
-  label_enterprise: "Enterprise"
-  label_enterprise_active_users: "%{current}/%{limit} booked active users"
-  label_enterprise_edition: "Enterprise edition"
   label_enterprise_support: "Enterprise support"
   label_environment: "Environment"
   label_estimates_and_progress: "Estimates and progress"
@@ -3719,6 +3496,7 @@ en:
   label_integer: "Integer"
   label_interface: "Interface"
   label_internal: "Internal"
+  label_internal_comments: "Internal Comments"
   label_introduction_video: "Getting started video"
   label_invite_user: "Invite user"
   label_item: "Item"
@@ -4047,7 +3825,6 @@ en:
   label_title: "Title"
   label_projects_menu: "Projects"
   label_today: "today"
-  label_token_version: "Token Version"
   label_today_as_start_date: "Select today as start date."
   label_today_as_due_date: "Select today as due date."
   label_today_as_date: "Select today as date."
@@ -4239,7 +4016,6 @@ en:
         create_account: "To access this work package, you will need to create and activate an account on %{instance}."
         open_work_package: "Open work package"
         subject: "Work package #%{id} was shared with you"
-        enterprise_text: "Share work packages with users who are not members of the project."
         summary:
           user: "%{user} shared a work package with you with %{role_rights} rights"
           group: "%{user} shared a work package with the group %{group} you are a member of"
@@ -4336,16 +4112,6 @@ en:
         with_message: "%{user} updated the roles you have globally writing:"
       roles: "You now have the following roles:"
 
-  mail_user_activation_limit_reached:
-    subject: User activation limit reached
-    message: |
-      A new user (%{email}) tried to create an account on an OpenProject environment that you manage (%{host}).
-      The user cannot activate their account since the user limit has been reached.
-    steps:
-      label: "To allow the user to sign in you can either: "
-      a: "Upgrade your payment plan ([here](upgrade_url))" # here turned into a link
-      b: "Lock or delete an existing user ([here](users_url))" # here turned into a link
-
   more_actions: "More functions"
 
   noscript_description: "You need to activate JavaScript in order to use OpenProject!"
@@ -4402,7 +4168,6 @@ en:
   notice_bad_request: "Bad Request."
   notice_not_authorized: "You are not authorized to access this page."
   notice_not_authorized_archived_project: "The project you're trying to access has been archived."
-  notice_requires_enterprise_token: "Enterprise token missing or doesn't allow access to this page."
   notice_password_confirmation_failed: "The entered password is not correct."
   notice_principals_found_multiple: "There are %{number} results found. \n Tab to focus the first result."
   notice_principals_found_single: "There is one result. \n Tab to focus it."
@@ -5260,26 +5025,15 @@ en:
   text_are_you_sure_with_project_custom_fields: "Deleting this attribute will also delete its values in all projects. Are you sure you want to do this?"
   text_are_you_sure_with_project_life_cycle_step: "Deleting this phase will also delete its usages in all projects. Are you sure you want to do this?"
   text_assign_to_project: "Assign to the project"
-  text_form_configuration: >
-    You can customize which fields will be displayed in work package forms.
-    You can freely group the fields to reflect the needs for your domain.
   text_form_configuration_required_attribute: "Attribute is marked required and thus always shown"
   text_caracters_maximum: "%{count} characters maximum."
   text_caracters_minimum: "Must be at least %{count} characters long."
   text_comma_separated: "Multiple values allowed (comma separated)."
   text_comment_wiki_page: "Comment to wiki page: %{page}"
   text_custom_field_possible_values_info: "One line for each value"
-  text_custom_field_hint_activate_per_project: >
-    When using custom fields: Keep in mind that custom fields need to be
-    activated per project, too.
   text_custom_field_hint_activate_per_project_and_type: >
     Custom fields need to be activated per work
     package type and per project.
-  text_project_custom_field_html: >
-    The Enterprise edition will add these additional add-ons for projects' custom fields: <br>
-    <ul>
-      <li><b>Add custom fields for projects to your Project list to create a project portfolio view</b></li>
-    </ul>
   text_custom_logo_instructions: >
     The logo automatically scales to fit the header.
     For best results, upload a white logo on a transparent 130×47px image.
@@ -5433,8 +5187,6 @@ en:
     start: "from"
 
   title_remove_and_delete_user: Remove the invited user from the project and delete him/her.
-  title_enterprise_upgrade: "Upgrade to unlock more users."
-
   tooltip_user_default_timezone: >
     The default time zone for new users. Can be changed in a user's settings.
   tooltip_resend_invitation: >
@@ -5531,21 +5283,9 @@ en:
   note_password_login_disabled: "Password login has been disabled by %{configuration}."
   warning: Warning
   warning_attachments_not_saved: "%{count} file(s) could not be saved."
-  warning_imminent_user_limit: >
-    You invited more users than are supported by your current plan.
-    Invited users may not be able to join your OpenProject environment.
-    Please <a href="%{upgrade_url}">upgrade your plan</a> or block existing
-    users in order to allow invited and registered users to join.
   warning_registration_token_expired: |
     The activation email has expired. We sent you a new one to %{email}.
     Please click the link inside of it to activate your account.
-  warning_user_limit_reached: >
-    Adding additional users will exceed the current limit. Please contact an administrator to increase the user limit to ensure external users are able to access this instance.
-  warning_user_limit_reached_admin: >
-    Adding additional users will exceed the current limit. Please <a href="%{upgrade_url}">upgrade your plan</a> to be able to ensure external users are able to access this instance.
-  warning_user_limit_reached_instructions: >
-    You reached your user limit (%{current}/%{max} active users).
-    Please contact sales@openproject.com to upgrade your Enterprise edition plan and add additional users.
   warning_protocol_mismatch_html: >
 
   warning_bar:
@@ -5638,12 +5378,6 @@ en:
     text_empty_search_header: "We couldn't find any matching results."
     text_empty_state_description: "The %{entity} has not been shared with anyone yet."
     text_empty_state_header: "Not shared"
-    text_user_limit_reached: "Adding additional users will exceed the current limit. Please contact an administrator to increase the user limit to ensure external users are able to access this %{entity}."
-    text_user_limit_reached_admins: 'Adding additional users will exceed the current limit. Please <a href="%{upgrade_url}">upgrade your plan</a> to be able to add more users.'
-    warning_user_limit_reached: >
-      Adding additional users will exceed the current limit. Please contact an administrator to increase the user limit to ensure external users are able to access this %{entity}.
-    warning_user_limit_reached_admin: >
-      Adding additional users will exceed the current limit. Please <a href="%{upgrade_url}">upgrade your plan</a> to be able to ensure external users are able to access this %{entity}.
     warning_no_selected_user: "Please select users to share this %{entity} with"
     warning_locked_user: "The user %{user} is locked and cannot be shared with"
     user_details:
@@ -5679,8 +5413,6 @@ en:
         view_description: "Can view this project list."
         edit: "Edit"
         edit_description: "Can view, share and edit this project list."
-      upsell:
-        message: "Sharing project lists with individual users is an enterprise add-on."
   working_days:
     info: >
       Days that are not selected are skipped when scheduling work packages and project life cycles (and not included in the day count).
@@ -5714,7 +5446,6 @@ en:
       code_429: "Too many requests. Please try again later."
       code_500: "An internal error has occurred."
       code_500_outbound_request_failure: "An outbound request to another resource has failed with status code %{status_code}."
-      code_500_missing_enterprise_token: "The request can not be handled due to invalid or missing Enterprise token."
       bad_request:
         emoji_reactions_activity_type_not_supported: "This activity type does not support emoji reactions."
         invalid_link: "The link under key '%{key}' is not valid."
@@ -5954,9 +5685,6 @@ en:
   plugin_openproject_auth_saml:
     name: "OmniAuth SAML / Single-Sign On"
     description: "Adds the OmniAuth SAML provider to OpenProject"
-
-  enterprise_plans:
-    legacy_enterprise: "Enterprise Plan"
 
   token:
     hashed_token:

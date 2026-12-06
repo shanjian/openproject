@@ -81,7 +81,6 @@ search:
   exclude:
     - app/assets/images
     - app/assets/fonts
-    - app/assets/videos
     - app/assets/builds
 
   ## Alternatively, the only files or `File.fnmatch patterns` to search in `paths`:
@@ -152,7 +151,6 @@ ignore_unused:
   - 'permission_*'
   - '{devise,kaminari,will_paginate}.*'
   - '*.permission_header_explanation'
-  - 'storages.upsell.*'
   - 'services.*'
   - 'storages.health.connection_validation.{one_drive,nextcloud}.*'
 

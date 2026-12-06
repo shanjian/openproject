@@ -235,10 +235,6 @@ module ApplicationHelper
       css << "action-#{action_name}"
     end
 
-    if EnterpriseToken.hide_banners?
-      css << "ee-banners-hidden"
-    end
-
     css << "env-#{Rails.env}"
 
     # Add browser specific classes to aid css fixes

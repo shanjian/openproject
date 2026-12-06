@@ -283,9 +283,9 @@ OPENPROJECT_SEED_LDAP_EXAMPLE_GROUPFILTER_EXAMPLEFILTER_SYNC__USERS="true"
 OPENPROJECT_SEED_LDAP_EXAMPLE_GROUPFILTER_EXAMPLEFILTER_GROUP__ATTRIBUTE="cn"
 ```
 
-When a filter is defined, synchronization happens directly during seeding for enterprise editions. Be aware of that when you create the connection that e.g., the LDAP connection needs to be reachable.
+When a filter is defined, synchronization happens directly during seeding. Be aware of that when you create the connection that e.g., the LDAP connection needs to be reachable.
 
-### Seeding custom theme and design (Enterprise add-on)
+### Seeding custom theme and design
 
 In an automated deployment setup, such as installing OpenProject using our Helm chart, you might want to provide the custom design through environment variables.
 
@@ -342,7 +342,6 @@ OPENPROJECT_SEED_DESIGN_EXPORT__COVER="..."
 * [`blacklisted_routes`](#blacklisted-routes) (default: [])
 * [`global_basic_auth`](#global-basic-auth)
 * [`apiv3_enable_basic_auth`](#apiv3-enable-basic-auth)
-* [`enterprise_fail_fast`](#enterprise-fail-fast)
 * [`backup_enabled`](#enable-backups)
 * [`show_community_links`](#show-or-hide-community-links)
 * [`web`](#web-worker-configuration) (nested configuration)
@@ -753,33 +752,6 @@ OPENPROJECT_AFTER__LOGIN__DEFAULT__REDIRECT__URL="/my/page"
 
 `onboarding_video_url`: A URL for the video displayed on the onboarding modal.
 This video URL is whitelisted in the content security policy.
-
-### Enterprise fail fast
-
-If using an Enterprise token there are certain limits that apply. You can configure how these limits are enforced.
-
-If you set `fail_fast` to true, new users cannot be invited or registered if the user limit has been reached.
-If it is false then you can still invite and register new users but their activation will fail until the
-user limit has been increased (or the number of active users decreased).
-
-*default: false*
-
-```yaml
-OPENPROJECT_ENTERPRISE="{ fail_fast: true }"
-```
-
-Which is the same as:
-
-```yaml
-OPENPROJECT_ENTERPRISE_FAIL__FAST=true
-```
-
-This example in the old `configuration.yml` looked like this:
-
-```yaml
-enterprise:
-  fail_fast: true
-```
 
 ### Show or hide community links
 

@@ -8,14 +8,6 @@ en:
   permission_manage_team_planner: "Manage team planner"
   project_module_team_planner_view: "Team planners"
 
-  ee:
-    feature_names:
-      team_planner_view: "Team planner"
-    upsell:
-      team_planner_view:
-        title: "Team planner"
-        description: "Get a complete overview of your team’s planning with Team Planner. Stretch, shorten and drag-and-drop work packages to modify dates, move them or change assignees."
-
   team_planner:
     label_team_planner: "Team planner"
     label_new_team_planner: "New team planner"

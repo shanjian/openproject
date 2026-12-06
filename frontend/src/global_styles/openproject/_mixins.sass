@@ -352,29 +352,6 @@ $scrollbar-size: 10px
   border-color: var(--borderColor-default)
   background-color: var(--bgColor-muted)
 
-@mixin upsell-image
-  position: absolute
-  left: 0
-  right: 0
-  top: 0
-  bottom: 0
-  background-repeat: no-repeat
-  background-position: center right
-  background-size: contain
-
-  &:after
-    content: ""
-    position: absolute
-    bottom: 0
-    left: 0
-    right: 0
-    height: 100%
-    background: linear-gradient(to left, rgba(255,255,255,0) 0%,rgba(255,255,255,1) 100%)
-
-  body[data-color-mode="dark"] &
-    filter: invert(100%)
-    -webkit-filter: invert(100%)
-
 // Shared mixin for hover input styling across components
 @mixin hover-input-base
   border: 1px solid transparent !important

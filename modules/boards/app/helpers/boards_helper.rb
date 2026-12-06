@@ -4,8 +4,7 @@ module BoardsHelper
   BoardTypeAttributes = Struct.new(:radio_button_value,
                                    :title,
                                    :description,
-                                   :image_path,
-                                   :disabled?)
+                                   :image_path)
 
   def board_types
     [
@@ -18,12 +17,11 @@ module BoardsHelper
     ]
   end
 
-  def build_board_type_attributes(type_name, image_name, disabled: false)
+  def build_board_type_attributes(type_name, image_name)
     BoardTypeAttributes.new(type_name,
                             I18n.t("boards.board_type_attributes.#{type_name}"),
                             I18n.t("boards.board_type_descriptions.#{type_name}"),
-                            "assets/images/board_creation_modal/#{image_name}.svg",
-                            disabled)
+                            "assets/images/board_creation_modal/#{image_name}.svg")
   end
 
   def global_board_create_context?

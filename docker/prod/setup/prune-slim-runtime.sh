@@ -11,11 +11,6 @@ rm -rf \
   "$APP_PATH/lookbook" \
   "$APP_PATH/frontend"
 
-# Keep precompiled enterprise media in public/assets and remove duplicate source videos.
-if [ -d "$APP_PATH/public/assets/enterprise" ]; then
-  rm -rf "$APP_PATH/app/assets/videos/enterprise"
-fi
-
 # Source maps are useful during development, but unnecessary in slim runtime images.
 find "$APP_PATH/public/assets" -type f -name '*.map' -delete
 

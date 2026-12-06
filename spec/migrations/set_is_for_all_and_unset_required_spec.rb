@@ -51,7 +51,7 @@ RSpec.describe SetIsForAllAndUnsetRequired, type: :model,
   shared_let(:required_boolean_group_cf) { create(:group_custom_field, :boolean, is_required: true, is_for_all: false) }
   shared_let(:required_int_group_cf) { create(:group_custom_field, :integer, is_required: true, is_for_all: false) }
 
-  # Cannot be done as a shared_let as with_ee and with_flag haven't taken hold when shared_let is run
+  # Cannot be done as a shared_let as with_flag hasn't taken hold when shared_let is run
   let!(:required_calculated_project_cf) { create(:project_custom_field, :calculated_value, is_required: true) }
 
   it "updates required project custom fields as well as boolean and calculated values" do # rubocop:disable RSpec/MultipleExpectations

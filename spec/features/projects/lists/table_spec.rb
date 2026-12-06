@@ -368,7 +368,7 @@ RSpec.describe "Projects lists table display and actions", :js, with_settings: {
     end
   end
 
-  context "with valid Enterprise token" do
+  context "with project custom fields" do
     shared_let(:long_text_custom_field) { create(:text_project_custom_field) }
 
     specify "CF columns and filters are not visible by default" do

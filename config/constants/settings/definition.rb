@@ -457,10 +457,6 @@ module Settings
         writable: false,
         allowed: %w[standard bim]
       },
-      ee_hide_banners: {
-        description: "Hide the Enterprise enterprise banners",
-        default: false
-      },
       enable_internal_assets_server: {
         description: "Serve assets through the Rails internal asset server",
         default: false,
@@ -502,22 +498,6 @@ module Settings
       },
       enabled_scm: {
         default: %w[subversion git]
-      },
-      # Allow connections for trial creation and booking
-      enterprise_trial_creation_host: {
-        description: "Host for EE trial service",
-        default: "https://start.openproject.com",
-        writable: false
-      },
-      enterprise_chargebee_site: {
-        description: "Site name for EE trial service",
-        default: "openproject-enterprise",
-        writable: false
-      },
-      enterprise_plan: {
-        description: "Default EE selected plan",
-        default: "enterprise-on-premises---basic---euro---1-year",
-        writable: false
       },
       feeds_enabled: {
         default: true
@@ -1062,7 +1042,7 @@ module Settings
         string_values: true
       },
       seed_design: {
-        description: "Seed enterprise-edition theme colors and logos through ENV",
+        description: "Seed theme colors and logos through ENV",
         writable: false,
         default: nil,
         format: :hash,

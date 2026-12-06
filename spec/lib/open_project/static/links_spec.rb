@@ -33,12 +33,12 @@ RSpec.describe OpenProject::Static::Links do
   describe ".url_for" do
     subject { described_class.url_for(*args) }
 
-    let(:args) { %i[enterprise_features board_view] }
+    let(:args) { %i[api authentication_basic_auth] }
     let(:locale_param) { "?go_to_locale=#{I18n.locale}" }
 
     it "resolves the URL stored in the href with a locale" do
       expect(subject)
-        .to eq("https://www.openproject.org/docs/user-guide/agile-boards/#{locale_param}#action-boards-enterprise-add-on")
+        .to eq("https://www.openproject.org/docs/api/introduction/#{locale_param}#api-key-through-basic-auth")
     end
 
     context "with german locale" do
@@ -48,7 +48,7 @@ RSpec.describe OpenProject::Static::Links do
 
       it "resolves the URL stored in the href with a locale" do
         expect(subject)
-          .to eq("https://www.openproject.org/docs/user-guide/agile-boards/#{locale_param}#action-boards-enterprise-add-on")
+          .to eq("https://www.openproject.org/docs/api/introduction/#{locale_param}#api-key-through-basic-auth")
       end
     end
 
@@ -97,12 +97,12 @@ RSpec.describe OpenProject::Static::Links do
     end
 
     context "with localize_url disabled" do
-      let(:args) { %i[enterprise_features board_view] }
+      let(:args) { %i[api authentication_basic_auth] }
 
       it "does not add locale parameter when localize_url is false" do
         result = described_class.url_for(*args, localize_url: false)
         expect(result).not_to include("go_to_locale=")
-        expect(result).to eq("https://www.openproject.org/docs/user-guide/agile-boards/#action-boards-enterprise-add-on")
+        expect(result).to eq("https://www.openproject.org/docs/api/introduction/#api-key-through-basic-auth")
       end
     end
   end

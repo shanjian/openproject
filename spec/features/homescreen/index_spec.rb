@@ -88,30 +88,11 @@ RSpec.describe "Homescreen", "index" do
   describe "Enterprise Support Link" do
     include_context "support links"
 
-    context "on an Enterprise Edition" do
-      before do
-        allow(EnterpriseToken).to receive(:active?).and_return(true)
-      end
-
-      it "renders the correct link" do
-        login_as user
-        visit root_url
-        expect(page).to have_link(I18n.t(:label_enterprise_support),
-                                  href: support_link_as_enterprise)
-      end
-    end
-
-    context "on a Community Edition" do
-      before do
-        allow(EnterpriseToken).to receive(:active?).and_return(false)
-      end
-
-      it "renders the correct link" do
-        login_as user
-        visit root_url
-        expect(page).to have_link(I18n.t(:label_enterprise_support),
-                                  href: support_link_as_community)
-      end
+    it "renders the correct link" do
+      login_as user
+      visit root_url
+      expect(page).to have_link(I18n.t(:label_enterprise_support),
+                                href: support_link_as_community)
     end
   end
 

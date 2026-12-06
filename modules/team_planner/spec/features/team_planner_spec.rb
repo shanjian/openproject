@@ -340,7 +340,7 @@ RSpec.describe "Team planner",
              subject: "A blocked task")
     end
 
-    it "disables editing on readonly tasks", with_ee: %i[readonly_work_packages] do
+    it "disables editing on readonly tasks" do
       team_planner.visit!
 
       team_planner.wait_for_loaded
