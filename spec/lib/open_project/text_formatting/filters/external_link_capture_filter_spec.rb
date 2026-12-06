@@ -51,7 +51,6 @@ RSpec.describe OpenProject::TextFormatting::Filters::ExternalLinkCaptureFilter d
     end
 
     context "when capture_external_links is enabled",
-            with_ee: %i[capture_external_links],
             with_settings: {
               capture_external_links: true,
               host_name: "localhost:3000",
