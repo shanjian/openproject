@@ -30,7 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe "Work Package table child relations", :js, with_ee: %i[work_package_query_relation_columns] do
+RSpec.describe "Work Package table child relations", :js do
   let(:user) { create(:admin) }
 
   let(:type) { create(:type) }
@@ -84,15 +84,6 @@ RSpec.describe "Work Package table child relations", :js, with_ee: %i[work_packa
       # Collapse
       parent_row.find(".relationChild .wp-table--relation-indicator").click
       expect(page).to have_no_css(".__relations-expanded-from-#{parent.id}")
-    end
-  end
-
-  describe "with child relation columns disallowed by the enterprise token", with_ee: false do
-    it "has no child relation columns available for selection" do
-      # Now visiting the query for category
-      wp_table.visit_query(query)
-
-      columns.expect_column_not_available "Children"
     end
   end
 end

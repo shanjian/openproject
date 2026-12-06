@@ -31,7 +31,7 @@
 require "spec_helper"
 
 RSpec.describe Query,
-               with_ee: %i[baseline_comparison work_package_query_relation_columns] do
+               with_ee: %i[baseline_comparison] do
   let(:query) { build(:query) }
   let(:project) { create(:project) }
   let(:project_member) { create(:user, member_with_permissions: { project => [:view_project] }) }
@@ -396,12 +396,6 @@ RSpec.describe Query,
         it "does not include the relation columns for types not in project" do
           expect(query.displayable_columns.map(&:name)).not_to include :"relations_to_type_#{type_not_in_project.id}"
         end
-
-        context "with the enterprise token disallowing relation columns", with_ee: false do
-          it "excludes the relation columns" do
-            expect(query.displayable_columns.map(&:name)).not_to include :"relations_to_type_#{type_in_project.id}"
-          end
-        end
       end
 
       context "when global" do
@@ -412,13 +406,6 @@ RSpec.describe Query,
         it "includes the relation columns for all types" do
           expect(query.displayable_columns.map(&:name)).to include(:"relations_to_type_#{type_in_project.id}",
                                                                    :"relations_to_type_#{type_not_in_project.id}")
-        end
-
-        context "with the enterprise token disallowing relation columns", with_ee: false do
-          it "excludes the relation columns" do
-            expect(query.displayable_columns.map(&:name)).not_to include(:"relations_to_type_#{type_in_project.id}",
-                                                                         :"relations_to_type_#{type_not_in_project.id}")
-          end
         end
       end
     end
@@ -433,13 +420,6 @@ RSpec.describe Query,
       it "includes the relation columns for every relation type" do
         expect(query.displayable_columns.map(&:name)).to include(:relations_of_type_relation1,
                                                                  :relations_of_type_relation2)
-      end
-
-      context "with the enterprise token disallowing relation columns", with_ee: false do
-        it "excludes the relation columns" do
-          expect(query.displayable_columns.map(&:name)).not_to include(:relations_of_type_relation1,
-                                                                       :relations_of_type_relation2)
-        end
       end
     end
   end
@@ -502,25 +482,6 @@ RSpec.describe Query,
           # This is the important assertion:
           expect(columns).not_to include custom_field.column_name.to_sym
         end
-      end
-    end
-
-    context "with the enterprise token disallowing relation columns", with_ee: false do
-      current_user { project_member }
-
-      it "has all static columns, cf columns but no relation columns" do
-        expected_columns = %i(id project assigned_to author
-                              category created_at due_date estimated_hours
-                              parent done_ratio priority responsible
-                              spent_hours start_date status subject type
-                              updated_at version) +
-                           [custom_field.column_name.to_sym]
-
-        unexpected_columns = [:"relations_to_type_#{type.id}"] +
-                             %i(relations_of_type_relation1 relations_of_type_relation2)
-
-        expect(described_class.available_columns.map(&:name)).to include *expected_columns
-        expect(described_class.available_columns.map(&:name)).not_to include *unexpected_columns
       end
     end
   end
