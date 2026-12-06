@@ -2,10 +2,10 @@
  * Returns an absolute asset path from the assets/videos/ folder
  *
  * e.g., to access:
- * frontend/src/assets/videos/enterprise/date-alert-notification-settings.mp4
+ * frontend/src/assets/videos/example/demo.mp4
  *
  * use
- * imagePath('enterprise/date-alert-notification-settings.mp4')
+ * videoPath('example/demo.mp4')
  *
  *
  * @param video Path to the video starting from frontend/src/assets/videos

@@ -63,7 +63,6 @@ import { OpenprojectModalModule } from 'core-app/shared/components/modal/modal.m
 import {
   RevitAddInSettingsButtonService,
 } from 'core-app/features/bim/revit_add_in/revit-add-in-settings-button.service';
-import { OpenprojectEnterpriseModule } from 'core-app/features/enterprise/openproject-enterprise.module';
 import { ConfirmDialogService } from 'core-app/shared/components/modals/confirm-dialog/confirm-dialog.service';
 import { ConfirmDialogModalComponent } from 'core-app/shared/components/modals/confirm-dialog/confirm-dialog.modal';
 import { DynamicContentModalComponent } from 'core-app/shared/components/modals/modal-wrapper/dynamic-content.modal';
@@ -308,7 +307,6 @@ export function runBootstrap(appRef:ApplicationRef) {
 
     // Admin module
     OpenprojectAdminModule,
-    OpenprojectEnterpriseModule,
 
     // Plugin hooks and modules
     OpenprojectPluginsModule,
