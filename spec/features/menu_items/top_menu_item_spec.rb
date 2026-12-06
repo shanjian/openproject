@@ -117,7 +117,7 @@ RSpec.describe "Top menu items", :js do
         has_menu_items?(*all_items)
       end
 
-      it "visits all module pages", :aggregate_failures, with_ee: %i[team_planner_view] do
+      it "visits all module pages", :aggregate_failures do
         all_items.each do |item|
           click_link_in_open_menu item.label
           expect(page).to have_current_path(item.path)
