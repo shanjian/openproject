@@ -72,8 +72,6 @@ module Storages::Peripherals
         raise API::Errors::BadRequest.new(error.code)
       when :forbidden
         raise API::Errors::OutboundRequestForbidden.new
-      when :missing_ee_token_for_one_drive
-        raise API::Errors::EnterpriseTokenMissing.new
       else
         raise API::Errors::SafeInternalError.new(error.code)
       end

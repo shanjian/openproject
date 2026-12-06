@@ -37,10 +37,6 @@ module API::V3::StorageFiles
 
     helpers do
       def validate_upload_request(body)
-        if @storage.provider_type.constantize.disallowed_by_enterprise_token?
-          raise API::Errors::EnterpriseTokenMissing.new
-        end
-
         case body.transform_keys(&:to_sym)
         in { projectId: project_id, fileName: file_name, parent: parent }
           authorize_in_project(:manage_file_links, project: Project.find(project_id))

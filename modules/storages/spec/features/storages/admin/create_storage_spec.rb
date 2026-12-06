@@ -91,9 +91,6 @@ RSpec.describe "Admin Create a new file storage",
 
       aggregate_failures "General information" do
         within_test_selector("storage-general-info-form") do
-          expect(page).to have_enterprise_banner(:corporate)
-          expect(page).to have_css("option:disabled[value=oauth2_sso]") # expect SSO option to be disabled
-
           fill_in "Name", with: "My Nextcloud", fill_options: { clear: :backspace }
           click_on "Save and continue"
 
@@ -192,7 +189,7 @@ RSpec.describe "Admin Create a new file storage",
       end
     end
 
-    it "renders a Nextcloud specific multi-step form when using OAuth 2.0 SSO", :webmock, with_ee: [:nextcloud_sso] do
+    it "renders a Nextcloud specific multi-step form when using OAuth 2.0 SSO", :webmock do
       # Same setup as in default case, but without expectations
       visit admin_settings_storages_path
 
@@ -204,8 +201,6 @@ RSpec.describe "Admin Create a new file storage",
       wait_for { page }.to have_current_path(new_admin_settings_storage_path(provider: "nextcloud"))
 
       within_test_selector("storage-general-info-form") do
-        expect(page).not_to have_enterprise_banner
-
         fill_in "Name", with: "My Nextcloud", fill_options: { clear: :backspace }
 
         mock_server_capabilities_response("https://example.com")
@@ -272,24 +267,7 @@ RSpec.describe "Admin Create a new file storage",
     end
   end
 
-  context "with OneDrive Storage and enterprise token missing", with_ee: false do
-    it "renders enterprise icon and redirects to upsell", :webmock do
-      visit admin_settings_storages_path
-
-      within(".SubHeader") do
-        page.find_test_selector("storages-create-new-provider-button").click
-        within_test_selector("storages-select-provider-action-menu") do
-          expect(page).to have_css(".octicon-op-enterprise-addons")
-          click_on("OneDrive")
-        end
-      end
-
-      wait_for { page }.to have_current_path(upsell_admin_settings_storages_path(provider: "one_drive"))
-      expect(page).to have_text("OneDrive integration")
-    end
-  end
-
-  context "with OneDrive Storage", with_ee: %i[one_drive_sharepoint_file_storage] do
+  context "with OneDrive Storage" do
     it "renders a One Drive specific multi-step form", :webmock do
       visit admin_settings_storages_path
 

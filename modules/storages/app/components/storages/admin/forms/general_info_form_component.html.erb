@@ -29,16 +29,6 @@
             general_info_row.with_row(mb: 3) do
               render(Storages::Admin::NextcloudAuthenticationMethodInputForm.new(form))
             end
-
-            general_info_row.with_row(mb: 3) do
-              render(
-                EnterpriseEdition::BannerComponent.new(
-                  :nextcloud_sso,
-                  variant: :medium,
-                  image: "enterprise/nextcloud-sso-authentication.png"
-                )
-              )
-            end
           end
 
           if storage.provider_type_one_drive?

@@ -32,7 +32,7 @@ require "spec_helper"
 require_module_spec_helper
 require_relative "shared_contract_examples"
 
-RSpec.describe Storages::Storages::CreateContract, with_ee: %i[one_drive_sharepoint_file_storage] do
+RSpec.describe Storages::Storages::CreateContract do # rubocop:disable RSpec/SpecFilePathFormat
   let(:storage) do
     build_stubbed(:one_drive_storage, creator: storage_creator, name: storage_name, provider_type: storage_provider_type)
   end
@@ -44,10 +44,6 @@ RSpec.describe Storages::Storages::CreateContract, with_ee: %i[one_drive_sharepo
       let(:storage_creator) { build_stubbed(:user) }
 
       include_examples "contract is invalid", creator: :invalid
-    end
-
-    context "without ee token", with_ee: false do
-      include_examples "contract is invalid", base: I18n.t("api_v3.errors.code_500_missing_enterprise_token")
     end
   end
 end

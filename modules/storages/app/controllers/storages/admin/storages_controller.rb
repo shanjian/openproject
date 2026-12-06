@@ -35,7 +35,6 @@ module Storages
 
       include FlashMessagesOutputSafetyHelper
       include OpTurbo::ComponentStream
-      include EnterpriseHelper
       include TaggedLogging
 
       # See https://guides.rubyonrails.org/layouts_and_rendering.html for reference on layout
@@ -48,7 +47,6 @@ module Storages
                     only: %i[show_oauth_application destroy edit edit_host edit_storage_audience confirm_destroy update
                              change_health_notifications_enabled replace_oauth_application]
       before_action :ensure_valid_wizard_parameters, only: [:new]
-      before_action :require_ee_token, only: [:new]
 
       menu_item :external_file_storages
 
@@ -75,10 +73,6 @@ module Storages
 
         @wizard = storage_wizard(@storage)
         @target_step = @wizard.prepare_next_step
-      end
-
-      def upsell
-        @provider_type = Storage.provider_types[params.fetch(:provider, "one_drive")]
       end
 
       def edit
@@ -272,12 +266,6 @@ module Storages
           :storages_sharepoint_storage
         else
           :storages_storage
-        end
-      end
-
-      def require_ee_token
-        if (@provider_type || @storage).disallowed_by_enterprise_token?
-          redirect_to action: :upsell, provider: @provider_type.short_provider_name
         end
       end
 
