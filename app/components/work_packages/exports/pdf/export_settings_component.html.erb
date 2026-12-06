@@ -18,7 +18,6 @@
               label: entry[:label],
               value: entry[:value],
               checked: current_pdf_export_type == entry[:value],
-              disabled: entry[:disabled] ? true : nil,
               data: {
                 "work-packages--export--pdf--settings-name-param": entry[:value],
                 action: "work-packages--export--pdf--settings#typeChanged"
@@ -29,7 +28,7 @@
         end %>
     <%= render OpenProject::Common::DividerComponent.new %>
   <% end %>
-  <% pdf_export_types.reject { |entry| entry[:disabled] }.each do |entry| %>
+  <% pdf_export_types.each do |entry| %>
     <%= container.with_row(
           classes: current_pdf_export_type == entry[:value] ? nil : "d-none",
           data: {

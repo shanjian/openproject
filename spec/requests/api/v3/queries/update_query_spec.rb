@@ -30,8 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe "PATCH /api/v3/queries/:id",
-               with_ee: %i[baseline_comparison] do
+RSpec.describe "PATCH /api/v3/queries/:id" do
   shared_let(:user) { create(:admin) }
   shared_let(:status) { create(:status) }
   shared_let(:project) { create(:project) }
@@ -156,25 +155,6 @@ RSpec.describe "PATCH /api/v3/queries/:id",
       it "does not change anything" do
         expect(json["_type"]).to eq "Query"
         expect(json["name"]).to eq "A Query"
-      end
-    end
-
-    context "without EE", with_ee: false do
-      it "yields a 422 error given a timestamp older than 1 day" do
-        expect(last_response).to have_http_status :unprocessable_entity
-        expect(json["message"]).to eq "Timestamps contain forbidden values: #{timestamps.first}"
-      end
-
-      context "when timestamps are within 1 day" do
-        let(:timestamps) { ["oneDayAgo@12:00+00:00"] }
-
-        it "returns 200 (ok)" do
-          expect(last_response).to have_http_status(:ok)
-        end
-
-        it "updates the query timestamps" do
-          expect(Query.first.timestamps).to eq(timestamps.map { |t| Timestamp.new(t) })
-        end
       end
     end
   end

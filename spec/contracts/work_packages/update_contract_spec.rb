@@ -252,7 +252,7 @@ RSpec.describe WorkPackages::UpdateContract do
     end
 
     describe "readonly status" do
-      context "with the status being readonly", with_ee: %i[readonly_work_packages] do
+      context "with the status being readonly" do
         shared_let(:readonly_status) { create(:status, is_readonly: true) }
 
         before do

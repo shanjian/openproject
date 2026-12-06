@@ -379,13 +379,6 @@ module Components
                             results_selector: "#sharing-modal"
       end
 
-      def expect_upsell_banner
-        within_modal do
-          expect(page)
-            .to have_text(I18n.t(:"ee.upsell.work_package_sharing.description"))
-        end
-      end
-
       def expect_no_user_limit_warning
         within modal_element do
           expect(page)

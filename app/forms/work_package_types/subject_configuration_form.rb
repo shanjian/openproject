@@ -46,7 +46,6 @@ module WorkPackageTypes
           checked: !subject_configuration_manual?,
           label: I18n.t("types.edit.subject_configuration.automatically_generated_subjects.label"),
           caption: I18n.t("types.edit.subject_configuration.automatically_generated_subjects.caption"),
-          disabled: !enterprise?,
           data: { action: "admin--subject-configuration#showPatternInput" }
         )
       end
@@ -55,7 +54,6 @@ module WorkPackageTypes
         toggleable_group.pattern_input(
           name: :pattern,
           value: model.pattern,
-          disabled: !enterprise?,
           suggestions: model.suggestions,
           label: I18n.t("types.edit.subject_configuration.pattern.label"),
           caption: pattern_input_caption,
@@ -75,10 +73,6 @@ module WorkPackageTypes
 
     def subject_configuration_manual?
       model.subject_configuration == :manual
-    end
-
-    def enterprise?
-      EnterpriseToken.allows_to?(:work_package_subject_generation)
     end
 
     def validation_message_for(attribute)

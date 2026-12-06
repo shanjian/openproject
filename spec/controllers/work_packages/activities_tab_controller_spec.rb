@@ -725,8 +725,7 @@ RSpec.describe WorkPackages::ActivitiesTabController do
 
       it { is_expected.to be_successful }
 
-      context "when targeting an internal comment (IDOR attempt)",
-              with_ee: [:internal_comments] do
+      context "when targeting an internal comment (IDOR attempt)" do
         let(:project) { create(:project, enabled_internal_comments: true) }
         let(:journal) { internal_comment }
 
@@ -741,8 +740,7 @@ RSpec.describe WorkPackages::ActivitiesTabController do
 
       it { is_expected.to be_successful }
 
-      context "when targeting an internal comment without view_internal_comments",
-              with_ee: [:internal_comments] do
+      context "when targeting an internal comment without view_internal_comments" do
         let(:project) { create(:project, enabled_internal_comments: true) }
         let(:journal) { internal_comment }
 
@@ -750,8 +748,7 @@ RSpec.describe WorkPackages::ActivitiesTabController do
       end
     end
 
-    context "when a user with view_internal_comments reacts to an internal comment",
-            with_ee: [:internal_comments] do
+    context "when a user with view_internal_comments reacts to an internal comment" do
       let(:project) { create(:project, enabled_internal_comments: true) }
       let(:user) { user_with_internal_comments_access }
       let(:journal) { internal_comment }

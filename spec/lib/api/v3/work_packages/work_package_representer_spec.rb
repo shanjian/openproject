@@ -387,7 +387,7 @@ RSpec.describe API::V3::WorkPackages::WorkPackageRepresenter do
           end
         end
 
-        context "when false", with_ee: %i[readonly_work_packages] do
+        context "when false" do
           let(:status) { build_stubbed(:status, is_readonly: false) }
 
           it "renders as false" do
@@ -395,7 +395,7 @@ RSpec.describe API::V3::WorkPackages::WorkPackageRepresenter do
           end
         end
 
-        context "when true", with_ee: %i[readonly_work_packages] do
+        context "when true" do
           let(:status) { build_stubbed(:status, is_readonly: true) }
 
           it "renders as true" do
@@ -1816,7 +1816,7 @@ RSpec.describe API::V3::WorkPackages::WorkPackageRepresenter do
           end
         end
 
-        describe "attributesByTimestamp", with_ee: %i[baseline_comparison] do
+        describe "attributesByTimestamp" do
           it "states whether the work package matches the query filters at the timestamp" do
             expect(subject)
               .to be_json_eql(true.to_json)

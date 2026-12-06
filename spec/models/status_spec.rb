@@ -42,7 +42,7 @@ RSpec.describe Status do
         expect(described_class.where_default.pluck(:id)).to eq([status.id])
       end
 
-      it "can not be set read only (Regression #33750)", with_ee: %i[readonly_work_packages] do
+      it "can not be set read only (Regression #33750)" do
         status.is_readonly = true
         expect(status.save).to be false
         expect(status.errors[:is_readonly]).to include(I18n.t("activerecord.errors.models.status.readonly_default_exlusive"))
@@ -93,22 +93,9 @@ RSpec.describe Status do
   describe "#is_readonly" do
     let!(:status) { build(:status, is_readonly: true) }
 
-    context "when EE enabled", with_ee: %i[readonly_work_packages] do
-      it "is still marked read only" do
-        expect(status.is_readonly).to be_truthy
-        expect(status).to be_is_readonly
-      end
-    end
-
-    context "when EE no longer enabled", with_ee: false do
-      it "is still marked read only" do
-        expect(status.is_readonly).to be_falsey
-        expect(status).not_to be_is_readonly
-
-        # But DB attribute is still correct to keep the state
-        # whenever user reactivates
-        expect(status.read_attribute(:is_readonly)).to be_truthy
-      end
+    it "is marked read only" do
+      expect(status.is_readonly).to be_truthy
+      expect(status).to be_is_readonly
     end
   end
 

@@ -30,27 +30,13 @@
 
 require "spec_helper"
 
-RSpec.describe CustomActionsController, with_ee: %i[custom_actions] do
+RSpec.describe CustomActionsController do
   let(:admin) { build(:admin) }
   let(:non_admin) { build(:user) }
   let(:action) { build_stubbed(:custom_action) }
   let(:params) do
     { custom_action: { name: "blubs",
                        actions: { assigned_to: 1 } } }
-  end
-
-  shared_examples_for "requires enterprise token" do
-    context "without an enterprise token", with_ee: false do
-      before do
-        login_as(admin)
-
-        call
-      end
-
-      it "redirects to index" do
-        expect(response).to redirect_to action: :index
-      end
-    end
   end
 
   shared_examples_for "403 for non admins" do
@@ -100,18 +86,6 @@ RSpec.describe CustomActionsController, with_ee: %i[custom_actions] do
       end
     end
 
-    context "without an enterprise token", with_ee: false do
-      before do
-        login_as(admin)
-
-        call
-      end
-
-      it "renders ok" do
-        expect(response.response_code).to be 200
-      end
-    end
-
     it_behaves_like "403 for non admins"
   end
 
@@ -146,7 +120,6 @@ RSpec.describe CustomActionsController, with_ee: %i[custom_actions] do
     end
 
     it_behaves_like "403 for non admins"
-    it_behaves_like "requires enterprise token"
   end
 
   describe "#create" do
@@ -210,7 +183,6 @@ RSpec.describe CustomActionsController, with_ee: %i[custom_actions] do
     end
 
     it_behaves_like "403 for non admins"
-    it_behaves_like "requires enterprise token"
   end
 
   describe "#edit" do
@@ -270,7 +242,6 @@ RSpec.describe CustomActionsController, with_ee: %i[custom_actions] do
     end
 
     it_behaves_like "403 for non admins"
-    it_behaves_like "requires enterprise token"
   end
 
   describe "#update" do
@@ -364,7 +335,6 @@ RSpec.describe CustomActionsController, with_ee: %i[custom_actions] do
     end
 
     it_behaves_like "403 for non admins"
-    it_behaves_like "requires enterprise token"
   end
 
   describe "#destroy" do
@@ -413,23 +383,6 @@ RSpec.describe CustomActionsController, with_ee: %i[custom_actions] do
       it "returns 404 NOT FOUND" do
         expect(response.response_code)
           .to be 404
-      end
-    end
-
-    context "for admins without an enterprise token", with_ee: false do
-      before do
-        allow(action)
-          .to receive(:destroy)
-          .and_return(true)
-
-        login_as(admin)
-
-        call
-      end
-
-      it "redirects to index" do
-        expect(response).to redirect_to action: :index
-        expect(action).to have_received(:destroy)
       end
     end
 

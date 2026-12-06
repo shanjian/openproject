@@ -36,12 +36,6 @@ module WorkPackagesControllerHelper
     end
   end
 
-  def check_allowed_export
-    return unless params[:format] == "pdf" && params[:pdf_export_type] == "gantt"
-
-    render_403 unless EnterpriseToken.allows_to?(:gantt_pdf_export)
-  end
-
   def user_allowed_to_export?
     User.current.allowed_in_any_work_package?(:export_work_packages, in_project: @project)
   end

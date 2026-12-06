@@ -37,7 +37,7 @@ module WorkPackageTypes
 
     subject(:contract) { described_class.new(model, user, options: {}) }
 
-    context "without enterprise features enabled" do
+    describe "changing the attribute groups" do
       context "when reordering fields between existing default groups" do
         it "is valid" do
           model.attribute_groups = [
@@ -79,32 +79,30 @@ module WorkPackageTypes
       end
 
       context "when adding a new custom attribute group" do
-        it "is invalid with an enterprise-only error" do
+        it "is valid" do
           model.attribute_groups = [
             [:people, %w[assignee responsible]],
             ["My Custom Group", %w[priority]]
           ]
 
-          expect(contract).not_to be_valid
-          expect(contract.errors.details).to eq(base: [{ action: "Edit Attribute Groups", error: :error_enterprise_only }])
+          expect(contract).to be_valid
         end
       end
 
       context "when adding a query group" do
         let(:query) { create(:query, user:) }
 
-        it "is invalid" do
+        it "is valid" do
           model.attribute_groups = [
             [:people, %w[assignee]],
             ["Related", [query]]
           ]
 
-          expect(contract).not_to be_valid
-          expect(contract.errors.details[:base]).to include(action: "Edit Attribute Groups", error: :error_enterprise_only)
+          expect(contract).to be_valid
         end
       end
 
-      context "when preserving existing custom groups without changes" do
+      context "when custom groups already exist" do
         before do
           model.update_column(:attribute_groups, [["Existing Custom", %w[assignee responsible]]])
         end
@@ -115,25 +113,24 @@ module WorkPackageTypes
           expect(contract).to be_valid
         end
 
-        it "is invalid when adding a new custom group" do
+        it "is valid when adding a new custom group" do
           model.attribute_groups = [
             ["Existing Custom", %w[assignee]],
             ["Another Custom", %w[responsible]]
           ]
 
-          expect(contract).not_to be_valid
+          expect(contract).to be_valid
         end
       end
 
       context "when renaming a default group" do
-        it "is invalid" do
+        it "is valid" do
           model.attribute_groups = [
             ["My Custom People", %w[assignee responsible]],
             [:details, %w[priority]]
           ]
 
-          expect(contract).not_to be_valid
-          expect(contract.errors.details[:base]).to include(action: "Edit Attribute Groups", error: :error_enterprise_only)
+          expect(contract).to be_valid
         end
       end
 
@@ -142,82 +139,79 @@ module WorkPackageTypes
           model.update_column(:attribute_groups, [["Original Name", %w[assignee responsible]]])
         end
 
-        it "is invalid" do
+        it "is valid" do
           model.attribute_groups = [["Renamed Group", %w[assignee responsible]]]
 
-          expect(contract).not_to be_valid
-          expect(contract.errors.details[:base]).to include(action: "Edit Attribute Groups", error: :error_enterprise_only)
+          expect(contract).to be_valid
         end
       end
     end
 
-    context "with enterprise features enabled", with_ee: %i[edit_attribute_groups] do
-      context "when the user isn't admin" do
-        let(:user) { create(:user) }
+    context "when the user isn't admin" do
+      let(:user) { create(:user) }
 
-        it "the contract is invalid" do
-          expect(contract).not_to be_valid
-          expect(contract.errors.details).to eq(base: [{ error: :error_unauthorized }])
+      it "the contract is invalid" do
+        expect(contract).not_to be_valid
+        expect(contract.errors.details).to eq(base: [{ error: :error_unauthorized }])
+      end
+    end
+
+    describe "validations" do
+      context "when attribute_groups is present and valid" do
+        let(:valid_group) { ["foo", ["assignee", "responsible"]] }
+
+        it "is valid" do
+          model.attribute_groups = [valid_group]
+
+          expect(contract).to be_valid
         end
       end
 
-      describe "validations" do
-        context "when attribute_groups is present and valid" do
-          let(:valid_group) { ["foo", ["assignee", "responsible"]] }
+      context "when a group has no name" do
+        let(:invalid_group) { ["", ["assignee"]] }
 
-          it "is valid" do
-            model.attribute_groups = [valid_group]
+        it "is invalid and adds :group_without_name error" do
+          model.attribute_groups = [invalid_group]
 
-            expect(contract).to be_valid
-          end
+          expect(contract).not_to be_valid
+          expect(contract.errors.details[:attribute_groups]).to include(error: :group_without_name)
         end
+      end
 
-        context "when a group has no name" do
-          let(:invalid_group) { ["", ["assignee"]] }
+      context "when there are duplicate group names" do
+        let(:duplicate_group) { ["foo", ["assignee"]] }
 
-          it "is invalid and adds :group_without_name error" do
-            model.attribute_groups = [invalid_group]
+        it "is invalid and adds :duplicate_group error" do
+          model.attribute_groups = [duplicate_group, duplicate_group]
 
-            expect(contract).not_to be_valid
-            expect(contract.errors.details[:attribute_groups]).to include(error: :group_without_name)
-          end
+          expect(contract).not_to be_valid
+          expect(contract.errors.details[:attribute_groups]).to include(error: :duplicate_group, group: "foo")
         end
+      end
 
-        context "when there are duplicate group names" do
-          let(:duplicate_group) { ["foo", ["assignee"]] }
+      context "when an attribute group contains unknown attributes" do
+        let(:invalid_group) { ["foo", ["unknown_attribute"]] }
 
-          it "is invalid and adds :duplicate_group error" do
-            model.attribute_groups = [duplicate_group, duplicate_group]
+        it "is invalid and adds an error for the unknown attribute" do
+          model.attribute_groups = [invalid_group]
 
-            expect(contract).not_to be_valid
-            expect(contract.errors.details[:attribute_groups]).to include(error: :duplicate_group, group: "foo")
-          end
+          expect(contract).not_to be_valid
+          expect(contract.errors.details[:attribute_groups]).to include(
+            error: "Invalid work package attribute used: unknown_attribute"
+          )
         end
+      end
 
-        context "when an attribute group contains unknown attributes" do
-          let(:invalid_group) { ["foo", ["unknown_attribute"]] }
+      context "with invalid query group" do
+        let(:query) { Query.new(name: "Invalid Query", user:) }
+        let(:invalid_query_group) { ["query_group", [query]] }
 
-          it "is invalid and adds an error for the unknown attribute" do
-            model.attribute_groups = [invalid_group]
+        it "is invalid and adds an error for the query group" do
+          model.attribute_groups = [invalid_query_group]
 
-            expect(contract).not_to be_valid
-            expect(contract.errors.details[:attribute_groups]).to include(
-              error: "Invalid work package attribute used: unknown_attribute"
-            )
-          end
-        end
-
-        context "with invalid query group" do
-          let(:query) { Query.new(name: "Invalid Query", user:) }
-          let(:invalid_query_group) { ["query_group", [query]] }
-
-          it "is invalid and adds an error for the query group" do
-            model.attribute_groups = [invalid_query_group]
-
-            expect(contract).not_to be_valid
-            expect(contract.errors.details[:attribute_groups])
-              .to include(hash_including(error: :query_invalid, group: "query_group"))
-          end
+          expect(contract).not_to be_valid
+          expect(contract.errors.details[:attribute_groups])
+            .to include(hash_including(error: :query_invalid, group: "query_group"))
         end
       end
     end

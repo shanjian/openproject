@@ -30,7 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe "Custom actions", :js, with_ee: %i[custom_actions] do
+RSpec.describe "Custom actions", :js do
   shared_let(:admin) { create(:admin) }
 
   shared_let(:permissions) { %i(view_work_packages edit_work_packages move_work_packages work_package_assigned) }

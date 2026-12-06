@@ -106,6 +106,18 @@ RSpec.describe Notifications::Menu do
     end
   end
 
+  describe "the shared and date alert reasons" do
+    it "link to the notification center like every other reason" do
+      items = instance.menu_items.flat_map(&:children)
+
+      %w[shared dateAlert].each do |reason|
+        item = items.detect { |i| i.title == I18n.t("notifications.reasons.#{reason}") }
+
+        expect(item.href).to eq(instance.notifications_center_path(filter: "reason", name: reason))
+      end
+    end
+  end
+
   context "when read notifications exist" do
     before do
       create(:notification, recipient:, resource: work_package, reason: :mentioned, read_ian: true)

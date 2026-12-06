@@ -36,7 +36,7 @@ RSpec.describe "WorkPackages-Settings-InternalComments", :js do
 
   current_user { create(:admin) }
 
-  it "enables and disables the settings for the project", with_ee: %i[internal_comments] do
+  it "enables and disables the settings for the project" do
     internal_comments_settings_page.visit!
     expect(page).to have_css("#internal-comments-form")
 

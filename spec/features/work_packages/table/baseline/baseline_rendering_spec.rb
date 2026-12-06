@@ -280,159 +280,141 @@ RSpec.describe "baseline rendering",
     query.save!(validate: false)
   end
 
-  describe "with EE", with_ee: %i[baseline_comparison] do
-    it "does show changes" do
-      wp_table.visit_query(query)
-      wp_table.expect_work_package_listed wp_task, wp_task_changed, wp_task_was_bug, wp_bug_was_task,
-                                          wp_task_assigned, wp_milestone_date_changed
-      wp_table.ensure_work_package_not_listed! wp_bug
+  it "does show changes" do
+    wp_table.visit_query(query)
+    wp_table.expect_work_package_listed wp_task, wp_task_changed, wp_task_was_bug, wp_bug_was_task,
+                                        wp_task_assigned, wp_milestone_date_changed
+    wp_table.ensure_work_package_not_listed! wp_bug
 
-      baseline.expect_active
-      baseline.expect_added wp_task_was_bug
-      baseline.expect_removed wp_bug_was_task
-      baseline.expect_changed wp_task_changed
-      baseline.expect_changed wp_task_assigned
-      baseline.expect_changed wp_milestone_date_changed
-      baseline.expect_unchanged wp_task
+    baseline.expect_active
+    baseline.expect_added wp_task_was_bug
+    baseline.expect_removed wp_bug_was_task
+    baseline.expect_changed wp_task_changed
+    baseline.expect_changed wp_task_assigned
+    baseline.expect_changed wp_milestone_date_changed
+    baseline.expect_unchanged wp_task
 
-      baseline.expect_changed_attributes wp_task_was_bug,
-                                         type: %w[BUG TASK]
+    baseline.expect_changed_attributes wp_task_was_bug,
+                                       type: %w[BUG TASK]
 
-      baseline.expect_changed_attributes wp_bug_was_task,
-                                         type: %w[TASK BUG]
+    baseline.expect_changed_attributes wp_bug_was_task,
+                                       type: %w[TASK BUG]
 
-      baseline.expect_changed_attributes wp_task_changed,
-                                         subject: ["Old subject", "New subject"],
-                                         startDate: ["2023-05-01", (today - 2.days).iso8601],
-                                         dueDate: ["2023-05-02", (today - 1.day).iso8601],
-                                         version: ["Version A", "Version B"],
-                                         priority: ["Default", "High priority"],
-                                         assignee: ["Assigned User", "Itsa Me"],
-                                         responsible: ["Assigned User", "Itsa Me"]
+    baseline.expect_changed_attributes wp_task_changed,
+                                       subject: ["Old subject", "New subject"],
+                                       startDate: ["2023-05-01", (today - 2.days).iso8601],
+                                       dueDate: ["2023-05-02", (today - 1.day).iso8601],
+                                       version: ["Version A", "Version B"],
+                                       priority: ["Default", "High priority"],
+                                       assignee: ["Assigned User", "Itsa Me"],
+                                       responsible: ["Assigned User", "Itsa Me"]
 
-      baseline.expect_changed_attributes wp_task_assigned,
-                                         assignee: ["-", "Itsa Me"]
+    baseline.expect_changed_attributes wp_task_assigned,
+                                       assignee: ["-", "Itsa Me"]
 
-      baseline.expect_changed_attributes wp_milestone_date_changed,
-                                         startDate: [
-                                           (today - 5.days).iso8601,
-                                           (today + 1.day).iso8601
-                                         ],
-                                         dueDate: [
-                                           (today - 5.days).iso8601,
-                                           (today + 1.day).iso8601
-                                         ]
+    baseline.expect_changed_attributes wp_milestone_date_changed,
+                                       startDate: [
+                                         (today - 5.days).iso8601,
+                                         (today + 1.day).iso8601
+                                       ],
+                                       dueDate: [
+                                         (today - 5.days).iso8601,
+                                         (today + 1.day).iso8601
+                                       ]
 
-      baseline.expect_unchanged_attributes wp_task_changed, :type
-      baseline.expect_unchanged_attributes wp_task,
-                                           :type, :subject, :start_date, :due_date,
-                                           :version, :priority, :assignee, :accountable
+    baseline.expect_unchanged_attributes wp_task_changed, :type
+    baseline.expect_unchanged_attributes wp_task,
+                                         :type, :subject, :start_date, :due_date,
+                                         :version, :priority, :assignee, :accountable
 
-      baseline.expect_changed_attributes wp_task_cf,
-                                         "customField#{int_wp_custom_field.id}": [
-                                           "1",
-                                           "-"
-                                         ],
-                                         "customField#{string_wp_custom_field.id}": [
-                                           "this is a string",
-                                           "this is a changed string"
-                                         ],
-                                         "customField#{bool_wp_custom_field.id}": [
-                                           "yes",
-                                           "no"
-                                         ],
-                                         "customField#{float_wp_custom_field.id}": [
-                                           "-",
-                                           "3.7"
-                                         ],
-                                         "customField#{date_wp_custom_field.id}": [
-                                           Date.yesterday.iso8601,
-                                           Time.zone.today.iso8601
-                                         ],
-                                         "customField#{list_wp_custom_field.id}": [
-                                           "-",
-                                           "B"
-                                         ],
-                                         "customField#{multi_list_wp_custom_field.id}": [
-                                           "A, B, ...7",
-                                           "A, B"
-                                         ],
-                                         "customField#{user_wp_custom_field.id}": [
-                                           "Assigned User",
-                                           "-"
-                                         ],
-                                         "customField#{version_wp_custom_field.id}": [
-                                           "Version A",
-                                           "Version B"
-                                         ]
+    baseline.expect_changed_attributes wp_task_cf,
+                                       "customField#{int_wp_custom_field.id}": [
+                                         "1",
+                                         "-"
+                                       ],
+                                       "customField#{string_wp_custom_field.id}": [
+                                         "this is a string",
+                                         "this is a changed string"
+                                       ],
+                                       "customField#{bool_wp_custom_field.id}": [
+                                         "yes",
+                                         "no"
+                                       ],
+                                       "customField#{float_wp_custom_field.id}": [
+                                         "-",
+                                         "3.7"
+                                       ],
+                                       "customField#{date_wp_custom_field.id}": [
+                                         Date.yesterday.iso8601,
+                                         Time.zone.today.iso8601
+                                       ],
+                                       "customField#{list_wp_custom_field.id}": [
+                                         "-",
+                                         "B"
+                                       ],
+                                       "customField#{multi_list_wp_custom_field.id}": [
+                                         "A, B, ...7",
+                                         "A, B"
+                                       ],
+                                       "customField#{user_wp_custom_field.id}": [
+                                         "Assigned User",
+                                         "-"
+                                       ],
+                                       "customField#{version_wp_custom_field.id}": [
+                                         "Version A",
+                                         "Version B"
+                                       ]
 
-      # Shows changes even if columns not showing
-      query.column_names -= %w[start_date due_date]
-      query.save!
-      wp_table.visit_query(query)
+    # Shows changes even if columns not showing
+    query.column_names -= %w[start_date due_date]
+    query.save!
+    wp_table.visit_query(query)
 
-      baseline.expect_icon wp_milestone_date_changed, "changed"
-    end
+    baseline.expect_icon wp_milestone_date_changed, "changed"
+  end
 
-    shared_examples_for "selecting a builtin view" do
-      let(:builtin_view_name) { "All open" }
+  shared_examples_for "selecting a builtin view" do
+    let(:builtin_view_name) { "All open" }
 
-      before do
-        within "#main-menu" do
-          click_link builtin_view_name
-        end
-      end
-
-      it "does not show changes or render baseline details" do
-        wp_table.expect_title builtin_view_name
-
-        baseline.expect_inactive
-        baseline.expect_no_legends
-        baseline_modal.toggle_drop_modal
-        baseline_modal.expect_selected "-"
+    before do
+      within "#main-menu" do
+        click_link builtin_view_name
       end
     end
 
-    context "when a baseline filter is set" do
-      before do
-        wp_table.visit!
+    it "does not show changes or render baseline details" do
+      wp_table.expect_title builtin_view_name
 
-        wait_for_reload # Ensure page is fully loaded
-
-        baseline_modal.toggle_drop_modal
-        baseline_modal.select_filter "yesterday"
-        baseline_modal.apply
-
-        wait_for_reload # Ensure page is fully loaded
-      end
-
-      context "and the query is saved" do
-        before do
-          wp_table.save_as("My Baseline Query", by_title: true)
-        end
-
-        it_behaves_like "selecting a builtin view"
-      end
-
-      context "and the query is not saved" do
-        it_behaves_like "selecting a builtin view"
-      end
+      baseline.expect_inactive
+      baseline.expect_no_legends
+      baseline_modal.toggle_drop_modal
+      baseline_modal.expect_selected "-"
     end
   end
 
-  describe "without EE", with_ee: false do
-    it "disabled options" do
-      wp_table.visit_query(query)
-      baseline_modal.expect_closed
-      baseline_modal.toggle_drop_modal
-      baseline_modal.expect_open
-      expect(page).to have_enterprise_banner
-      # only yesterday is selectable
-      page.select("a specific date", from: "op-baseline-filter")
-      expect(page).to have_no_select("op-baseline-filter", selected: "a specific date")
+  context "when a baseline filter is set" do
+    before do
+      wp_table.visit!
 
-      page.select("yesterday", from: "op-baseline-filter")
-      expect(page).to have_select("op-baseline-filter", selected: "yesterday")
+      wait_for_reload # Ensure page is fully loaded
+
+      baseline_modal.toggle_drop_modal
+      baseline_modal.select_filter "yesterday"
+      baseline_modal.apply
+
+      wait_for_reload # Ensure page is fully loaded
+    end
+
+    context "and the query is saved" do
+      before do
+        wp_table.save_as("My Baseline Query", by_title: true)
+      end
+
+      it_behaves_like "selecting a builtin view"
+    end
+
+    context "and the query is not saved" do
+      it_behaves_like "selecting a builtin view"
     end
   end
 end

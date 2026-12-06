@@ -203,6 +203,13 @@ RSpec.describe WorkPackagesController do
         it_behaves_like "export of mime_type"
       end
 
+      describe "pdf gantt" do
+        let(:params) { { pdf_export_type: "gantt" } }
+        let(:mime_type) { "pdf" }
+
+        it_behaves_like "export of mime_type"
+      end
+
       describe "atom" do
         let(:params) { {} }
         let(:call_action) { get("index", params: params.merge(format: "atom")) }
@@ -343,7 +350,7 @@ RSpec.describe WorkPackagesController do
         end
       end
 
-      context "and the user has permission to see such comments", with_ee: [:internal_comments] do
+      context "and the user has permission to see such comments" do
         before do
           login_as admin
         end

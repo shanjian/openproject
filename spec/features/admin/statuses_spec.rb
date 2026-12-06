@@ -41,38 +41,21 @@ RSpec.describe "Statuses admin page", :js do
   end
 
   describe "create page" do
-    context "with enterprise edition", with_ee: %i[readonly_work_packages] do
-      it "has 'is read-only' checkbox unchecked and disabled only when 'is default' is checked (mutually exclusive)" do
-        visit new_status_path
+    it "has 'is read-only' checkbox unchecked and disabled only when 'is default' is checked (mutually exclusive)" do
+      visit new_status_path
 
-        expect(page).not_to have_enterprise_banner
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly))
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_default))
+      expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly))
+      expect(page).to have_unchecked_field(Status.human_attribute_name(:is_default))
 
-        # given read-only is checked, when is_default is checked then read-only should become unchecked and disabled
-        page.check(Status.human_attribute_name(:is_readonly))
-        expect(page).to have_checked_field(Status.human_attribute_name(:is_readonly))
-        page.check(Status.human_attribute_name(:is_default))
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
+      # given read-only is checked, when is_default is checked then read-only should become unchecked and disabled
+      page.check(Status.human_attribute_name(:is_readonly))
+      expect(page).to have_checked_field(Status.human_attribute_name(:is_readonly))
+      page.check(Status.human_attribute_name(:is_default))
+      expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
 
-        # given read-only is disabled, when is_default is unchecked then read-only should become enabled
-        page.uncheck(Status.human_attribute_name(:is_default))
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: false)
-      end
-    end
-
-    context "with commmunity edition", with_ee: false do
-      it "has 'is read-only' checkbox always disabled" do
-        visit new_status_path
-
-        expect(page).to have_enterprise_banner
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
-
-        # check that it remains unchecked
-        page.check(Status.human_attribute_name(:is_default))
-        page.uncheck(Status.human_attribute_name(:is_default))
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
-      end
+      # given read-only is disabled, when is_default is unchecked then read-only should become enabled
+      page.uncheck(Status.human_attribute_name(:is_default))
+      expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: false)
     end
   end
 
@@ -88,50 +71,25 @@ RSpec.describe "Statuses admin page", :js do
       expect(page).to have_unchecked_field(Status.human_attribute_name(:is_default), disabled: false)
     end
 
-    context "with enterprise edition", with_ee: %i[readonly_work_packages] do
-      it "has 'is read-only' checkbox unchecked and disabled only when 'is default' is checked (mutually exclusive)" do
-        visit statuses_path
+    it "has 'is read-only' checkbox unchecked and disabled only when 'is default' is checked (mutually exclusive)" do
+      visit statuses_path
 
-        click_on "New"
-        expect(page).not_to have_enterprise_banner
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
+      click_on "New"
+      expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
 
-        page.go_back
-        click_on "In Progress"
-        expect(page).not_to have_enterprise_banner
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_default))
+      page.go_back
+      click_on "In Progress"
+      expect(page).to have_unchecked_field(Status.human_attribute_name(:is_default))
 
-        # given read-only is checked, when is_default is checked then read-only should become unchecked and disabled
-        page.check(Status.human_attribute_name(:is_readonly))
-        expect(page).to have_checked_field(Status.human_attribute_name(:is_readonly))
-        page.check(Status.human_attribute_name(:is_default))
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
+      # given read-only is checked, when is_default is checked then read-only should become unchecked and disabled
+      page.check(Status.human_attribute_name(:is_readonly))
+      expect(page).to have_checked_field(Status.human_attribute_name(:is_readonly))
+      page.check(Status.human_attribute_name(:is_default))
+      expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
 
-        # given read-only is disabled, when is_default is unchecked then read-only should become enabled
-        page.uncheck(Status.human_attribute_name(:is_default))
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: false)
-      end
-    end
-
-    context "with commmunity edition", with_ee: false do
-      it "has 'is read-only' checkbox always disabled" do
-        visit statuses_path
-
-        click_on "In Progress"
-        expect(page).to have_enterprise_banner
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
-
-        # check that it remains unchecked
-        page.check(Status.human_attribute_name(:is_default))
-        page.uncheck(Status.human_attribute_name(:is_default))
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
-
-        # readonly statuses are no longer readonly if enterprise edition is not enabled
-        page.go_back
-        click_on "Done"
-        expect(page).to have_enterprise_banner
-        expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: true)
-      end
+      # given read-only is disabled, when is_default is unchecked then read-only should become enabled
+      page.uncheck(Status.human_attribute_name(:is_default))
+      expect(page).to have_unchecked_field(Status.human_attribute_name(:is_readonly), disabled: false)
     end
   end
 end

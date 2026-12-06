@@ -1142,46 +1142,16 @@ RSpec.describe WorkPackage do
       login_as user
     end
 
-    context "when enterprise token allows internal_comments", with_ee: [:internal_comments] do
-      context "and setting is enabled for the project" do
-        before do
-          work_package.project.enabled_internal_comments = true
-          work_package.project.save!
-        end
-
-        context "when the user cannot see internal journals" do
-          before do
-            mock_permissions_for(user) do |mock|
-              mock.allow_in_work_package :view_work_packages, work_package:
-            end
-          end
-
-          it "does not return the internal journal" do
-            expect(journals.map(&:id)).not_to include(internal_note.id)
-            expect(journals.map(&:id)).to include(public_note.id)
-          end
-        end
-
-        context "when the user can see internal journals" do
-          before do
-            mock_permissions_for(user) do |mock|
-              mock.allow_in_project(:view_internal_comments, project: work_package.project)
-            end
-          end
-
-          it "returns all journals" do
-            expect(journals.map(&:id)).to include(internal_note.id, public_note.id)
-          end
-        end
+    context "and setting is enabled for the project" do
+      before do
+        work_package.project.enabled_internal_comments = true
+        work_package.project.save!
       end
 
-      context "and setting is disabled for the project" do
+      context "when the user cannot see internal journals" do
         before do
-          work_package.project.enabled_internal_comments = false
-          work_package.project.save!
-
           mock_permissions_for(user) do |mock|
-            mock.allow_in_project(:view_internal_comments, project: work_package.project)
+            mock.allow_in_work_package :view_work_packages, work_package:
           end
         end
 
@@ -1190,11 +1160,23 @@ RSpec.describe WorkPackage do
           expect(journals.map(&:id)).to include(public_note.id)
         end
       end
+
+      context "when the user can see internal journals" do
+        before do
+          mock_permissions_for(user) do |mock|
+            mock.allow_in_project(:view_internal_comments, project: work_package.project)
+          end
+        end
+
+        it "returns all journals" do
+          expect(journals.map(&:id)).to include(internal_note.id, public_note.id)
+        end
+      end
     end
 
-    context "when enterprise token does not allow internal_comments" do
+    context "and setting is disabled for the project" do
       before do
-        work_package.project.enabled_internal_comments = true
+        work_package.project.enabled_internal_comments = false
         work_package.project.save!
 
         mock_permissions_for(user) do |mock|
@@ -1202,14 +1184,14 @@ RSpec.describe WorkPackage do
         end
       end
 
-      it "does not return the internal journal regardless of permissions and project setting" do
+      it "does not return the internal journal" do
         expect(journals.map(&:id)).not_to include(internal_note.id)
         expect(journals.map(&:id)).to include(public_note.id)
       end
     end
   end
 
-  describe "#last_loaded_visible_journal", with_ee: %i[internal_comments] do
+  describe "#last_loaded_visible_journal" do
     let(:project) { create(:project, enabled_internal_comments: true) }
     let(:work_package) { create(:work_package, project:) }
 

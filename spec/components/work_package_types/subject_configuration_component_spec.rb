@@ -38,92 +38,59 @@ RSpec.describe WorkPackageTypes::SubjectConfigurationComponent, type: :component
     render_inline(described_class.new(type, subject_configuration_form_data:))
   end
 
-  context "when enterprise edition is activated", with_ee: %i[work_package_subject_generation] do
-    it "shows no enterprise banner" do
+  it "enables mode selectors", :aggregate_failures do
+    render_component
+
+    expect(page.find("input[type=radio][value=generated]")).not_to be_disabled
+    expect(page.find("input[type=radio][value=manual]")).not_to be_disabled
+  end
+
+  context "if component is rendered without form values in parameters" do
+    before do
       render_component
-
-      expect(page).not_to have_enterprise_banner
     end
 
-    it "enables mode selectors", :aggregate_failures do
-      render_component
-
-      expect(page.find("input[type=radio][value=generated]")).not_to be_disabled
-      expect(page.find("input[type=radio][value=manual]")).not_to be_disabled
-    end
-
-    context "if component is rendered without form values in parameters" do
-      before do
-        render_component
-      end
-
-      context "if work package type has no subject pattern configured" do
-        it "must have manual option checked" do
-          expect(page.find("input[type=radio][value=manual]")).to be_checked
-        end
-      end
-
-      context "if work package type has subject pattern configured" do
-        let(:type) { create(:type, patterns: { subject: { blueprint: "Created by {{assignee}}", enabled: true } }) }
-
-        it "must have generated option checked and pattern input filled" do
-          expect(page.find("input[type=radio][value=generated]")).to be_checked
-          expect(page.find(hidden_input_field_selector, visible: false).value).to eq("Created by {{assignee}}")
-        end
+    context "if work package type has no subject pattern configured" do
+      it "must have manual option checked" do
+        expect(page.find("input[type=radio][value=manual]")).to be_checked
       end
     end
 
-    context "if component is rendered with form values in parameters" do
-      before do
-        render_component
-      end
+    context "if work package type has subject pattern configured" do
+      let(:type) { create(:type, patterns: { subject: { blueprint: "Created by {{assignee}}", enabled: true } }) }
 
-      context "if work package type has subject pattern configured, but form params have option manual selected" do
-        let(:type) { create(:type, patterns: { subject: { blueprint: "Created by {{assignee}}", enabled: true } }) }
-        let(:subject_configuration_form_data) { { subject_configuration: :manual } }
-
-        it "must have manual option checked" do
-          expect(page.find("input[type=radio][value=manual]")).to be_checked
-        end
-      end
-
-      context "if work package type has no subject pattern configured, but form params have a pattern" do
-        let(:subject_configuration_form_data) do
-          {
-            subject_configuration: :generated,
-            pattern: "Created by {{assignee}}"
-          }
-        end
-
-        it "must have generated option checked and pattern input filled" do
-          expect(page.find("input[type=radio][value=generated]")).to be_checked
-          expect(page.find(hidden_input_field_selector, visible: false).value).to eq("Created by {{assignee}}")
-        end
+      it "must have generated option checked and pattern input filled" do
+        expect(page.find("input[type=radio][value=generated]")).to be_checked
+        expect(page.find(hidden_input_field_selector, visible: false).value).to eq("Created by {{assignee}}")
       end
     end
   end
 
-  context "when enterprise edition is not activated", with_ee: %i[] do
-    it "shows the large enterprise banner" do
+  context "if component is rendered with form values in parameters" do
+    before do
       render_component
-
-      expect(page).to have_enterprise_banner(:professional, class: "op-enterprise-banner_large")
     end
 
-    context "and when the subject is already automatically generated" do
-      let(:type) { create(:type, patterns: { subject: { blueprint: "Hello world", enabled: true } }) }
+    context "if work package type has subject pattern configured, but form params have option manual selected" do
+      let(:type) { create(:type, patterns: { subject: { blueprint: "Created by {{assignee}}", enabled: true } }) }
+      let(:subject_configuration_form_data) { { subject_configuration: :manual } }
 
-      it "shows the inline enterprise banner" do
-        render_component
+      it "must have manual option checked" do
+        expect(page.find("input[type=radio][value=manual]")).to be_checked
+      end
+    end
 
-        expect(page).to have_enterprise_banner(:professional, class: "op-enterprise-banner_medium")
+    context "if work package type has no subject pattern configured, but form params have a pattern" do
+      let(:subject_configuration_form_data) do
+        {
+          subject_configuration: :generated,
+          pattern: "Created by {{assignee}}"
+        }
       end
 
-      it "enables mode selectors", :aggregate_failures do
-        render_component
-
-        expect(page.find("input[type=radio][value=generated]")).to be_disabled
-        expect(page.find("input[type=radio][value=manual]")).not_to be_disabled
+      it "must have generated option checked and pattern input filled" do
+        expect(page.find("input[type=radio][value=generated]")).to be_checked
+        expect(page.find(hidden_input_field_selector, visible: false).value).to eq("Created by {{assignee}}")
       end
     end
   end

@@ -945,7 +945,6 @@ Rails.application.routes.draw do
     get "/" => "work_packages#index", on: :collection, as: "index"
     get "/create_new" => "work_packages#index", on: :collection, as: "new_split"
 
-    get "/share_upsell" => "work_packages#share_upsell", on: :collection, as: "share_upsell"
     get "/edit" => "work_packages#show", on: :member, as: "edit"
   end
 
@@ -1114,8 +1113,6 @@ Rails.application.routes.draw do
   end
 
   scope :notifications do
-    get "/share_upsell" => "notifications#share_upsell", as: "notifications_share_upsell"
-    get "/date_alerts" => "notifications#date_alerts", as: "notifications_date_alert_upsell"
     get "/", to: "notifications#index", as: :notifications_center
   end
 

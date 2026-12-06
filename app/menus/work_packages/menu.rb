@@ -45,17 +45,12 @@ module WorkPackages
 
         menu_item(
           title: I18n.t("js.work_packages.default_queries.#{query_key}"),
-          query_params: params,
-          show_enterprise_icon: params[:show_enterprise_icon].present?
+          query_params: params
         )
       end
     end
 
     def query_path(query_params)
-      if query_params[:show_enterprise_icon].present?
-        return ee_upsell_path(query_params)
-      end
-
       if project.present?
         return report_project_work_packages_path(project, { name: query_params[:name] }) if query_params[:name] == :summary
 
@@ -78,15 +73,8 @@ module WorkPackages
         params[:on_work_package_path] == "true"
     end
 
-    def ee_upsell_path(query_params)
-      share_upsell_work_packages_path({ name: query_params[:name] })
-    end
-
     def check_for_redirected_urls(query_params)
-      # Special rules, as those are redirected to completely new pages where only the name parameter is preserved
-      return true if query_params[:name] == :shared_with_me && params[:name] == "shared_with_me"
-      return true if query_params[:name] == :shared_with_users && params[:name] == "shared_with_users"
-
+      # Special rule, as this is redirected to a completely new page where only the name parameter is preserved
       true if query_params[:name] == :summary && params[:name] == "summary"
     end
   end

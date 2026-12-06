@@ -30,8 +30,6 @@
 
 module Menus
   class Notifications
-    ENTERPRISE_REASONS = %w[shared date_alert].freeze
-
     include Rails.application.routes.url_helpers
 
     attr_reader :controller_path, :params, :current_user,

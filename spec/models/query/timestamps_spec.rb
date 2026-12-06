@@ -30,8 +30,7 @@
 
 require "spec_helper"
 
-RSpec.describe Query::Timestamps,
-               with_ee: %i[baseline_comparison] do
+RSpec.describe Query::Timestamps do
   describe "#timestamps" do
     subject { query.timestamps }
 

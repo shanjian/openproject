@@ -30,8 +30,7 @@
 require "spec_helper"
 require "rack/test"
 
-RSpec.describe "POST /api/v3/queries/form",
-               with_ee: %i[baseline_comparison] do
+RSpec.describe "POST /api/v3/queries/form" do
   include API::V3::Utilities::PathHelper
 
   let(:path) { api_v3_paths.create_query_form }
@@ -154,8 +153,6 @@ RSpec.describe "POST /api/v3/queries/form",
     end
 
     describe "columns" do
-      let(:relation_columns_allowed) { true }
-
       let(:custom_field) do
         cf = create(:list_wp_custom_field)
         project.work_package_custom_fields << cf
@@ -172,64 +169,28 @@ RSpec.describe "POST /api/v3/queries/form",
         custom_field
 
         non_project_type
-
-        # There does not seem to appear a way to generate a valid token
-        # for testing purposes
-        allow(EnterpriseToken).to receive(:allows_to?).and_return(false)
-        allow(EnterpriseToken)
-          .to receive(:allows_to?)
-                .with(:work_package_query_relation_columns)
-                .and_return(relation_columns_allowed)
       end
 
-      context "with relation columns allowed by the enterprise token" do
-        it "has the static, custom field and relation columns" do
-          expected_columns = static_columns_json +
-                             custom_field_columns_json +
-                             relation_to_type_columns_json +
-                             relation_of_type_columns_json +
-                             non_project_type_relation_column_json
+      it "has the static, custom field and relation columns" do
+        expected_columns = static_columns_json +
+                           custom_field_columns_json +
+                           relation_to_type_columns_json +
+                           relation_of_type_columns_json +
+                           non_project_type_relation_column_json
 
-          actual_columns = form.dig("_embedded",
-                                    "schema",
-                                    "columns",
-                                    "_embedded",
-                                    "allowedValues")
-            .map do |column|
-            {
-              _type: column["_type"],
-              id: column["id"]
-            }
-          end
-
-          expect(actual_columns).to include *expected_columns
+        actual_columns = form.dig("_embedded",
+                                  "schema",
+                                  "columns",
+                                  "_embedded",
+                                  "allowedValues")
+          .map do |column|
+          {
+            _type: column["_type"],
+            id: column["id"]
+          }
         end
-      end
 
-      context "with relation columns disallowed by the enterprise token" do
-        let(:relation_columns_allowed) { false }
-
-        it "has the static and custom field" do
-          expected_columns = static_columns_json +
-                             custom_field_columns_json
-
-          actual_columns = form.dig("_embedded",
-                                    "schema",
-                                    "columns",
-                                    "_embedded",
-                                    "allowedValues")
-            .map do |column|
-            {
-              _type: column["_type"],
-              id: column["id"]
-            }
-          end
-
-          expect(actual_columns).to include *expected_columns
-          expect(actual_columns).not_to include(relation_to_type_columns_json)
-          expect(actual_columns).not_to include(relation_of_type_columns_json)
-          expect(actual_columns).not_to include(non_project_type_relation_column_json)
-        end
+        expect(actual_columns).to include *expected_columns
       end
     end
   end
@@ -247,8 +208,6 @@ RSpec.describe "POST /api/v3/queries/form",
     end
 
     describe "columns" do
-      let(:relation_columns_allowed) { true }
-
       let(:custom_field) do
         cf = create(:list_wp_custom_field)
         project.work_package_custom_fields << cf
@@ -265,64 +224,28 @@ RSpec.describe "POST /api/v3/queries/form",
         custom_field
 
         non_project_type
-
-        # There does not seem to appear a way to generate a valid token
-        # for testing purposes
-        allow(EnterpriseToken).to receive(:allows_to?).and_return(false)
-        allow(EnterpriseToken)
-          .to receive(:allows_to?)
-                .with(:work_package_query_relation_columns)
-                .and_return(relation_columns_allowed)
       end
 
-      context "with relation columns allowed by the enterprise token" do
-        it "has the static, custom field and relation columns" do
-          expected_columns = static_columns_json +
-                             custom_field_columns_json +
-                             relation_to_type_columns_json +
-                             relation_of_type_columns_json
+      it "has the static, custom field and relation columns" do
+        expected_columns = static_columns_json +
+                           custom_field_columns_json +
+                           relation_to_type_columns_json +
+                           relation_of_type_columns_json
 
-          actual_columns = form.dig("_embedded",
-                                    "schema",
-                                    "columns",
-                                    "_embedded",
-                                    "allowedValues")
-            .map do |column|
-            {
-              _type: column["_type"],
-              id: column["id"]
-            }
-          end
-
-          expect(actual_columns).to include *expected_columns
-          expect(actual_columns).not_to include(non_project_type_relation_column_json)
+        actual_columns = form.dig("_embedded",
+                                  "schema",
+                                  "columns",
+                                  "_embedded",
+                                  "allowedValues")
+          .map do |column|
+          {
+            _type: column["_type"],
+            id: column["id"]
+          }
         end
-      end
 
-      context "with relation columns disallowed by the enterprise token" do
-        let(:relation_columns_allowed) { false }
-
-        it "has the static and custom field" do
-          expected_columns = static_columns_json +
-                             custom_field_columns_json
-
-          actual_columns = form.dig("_embedded",
-                                    "schema",
-                                    "columns",
-                                    "_embedded",
-                                    "allowedValues")
-            .map do |column|
-            {
-              _type: column["_type"],
-              id: column["id"]
-            }
-          end
-
-          expect(actual_columns).to include *expected_columns
-          expect(actual_columns).not_to include(relation_to_type_columns_json)
-          expect(actual_columns).not_to include(relation_of_type_columns_json)
-          expect(actual_columns).not_to include(non_project_type_relation_column_json)
-        end
+        expect(actual_columns).to include *expected_columns
+        expect(actual_columns).not_to include(non_project_type_relation_column_json)
       end
     end
   end
@@ -621,43 +544,20 @@ RSpec.describe "POST /api/v3/queries/form",
       end
     end
 
-    context "with EE token", with_ee: %i[baseline_comparison] do
-      describe "timestamps" do
-        context "with a value within 1 day" do
-          let(:timestamps) { "oneDayAgo@00:00+00:00" }
+    describe "timestamps" do
+      context "with a value within 1 day" do
+        let(:timestamps) { "oneDayAgo@00:00+00:00" }
 
-          it "has the timestamp set" do
-            expect(form.dig("_embedded", "payload", "timestamps")).to eq [timestamps]
-          end
-        end
-
-        context "with a value older than 1 day" do
-          let(:timestamps) { "P-2D" }
-
-          it "has the timestamp set" do
-            expect(form.dig("_embedded", "payload", "timestamps")).to eq [timestamps]
-          end
+        it "has the timestamp set" do
+          expect(form.dig("_embedded", "payload", "timestamps")).to eq [timestamps]
         end
       end
-    end
 
-    context "without EE token", with_ee: false do
-      describe "timestamps" do
-        context "with a value within 1 day" do
-          let(:timestamps) { "oneDayAgo@00:00+00:00" }
+      context "with a value older than 1 day" do
+        let(:timestamps) { "P-2D" }
 
-          it "has the timestamp set" do
-            expect(form.dig("_embedded", "payload", "timestamps")).to eq [timestamps]
-          end
-        end
-
-        context "with a value older than 1 day" do
-          let(:timestamps) { "P-2D" }
-
-          it "returns a validation error" do
-            expect(form.dig("_embedded", "validationErrors", "timestamps", "message"))
-              .to eq "Timestamps contain forbidden values: P-2D"
-          end
+        it "has the timestamp set" do
+          expect(form.dig("_embedded", "payload", "timestamps")).to eq [timestamps]
         end
       end
     end

@@ -203,7 +203,7 @@ RSpec.describe Journals::CreateService, "with an origin cause", with_settings: {
     end
   end
 
-  describe "services that save the work package more than once", with_ee: %i[work_package_subject_generation] do
+  describe "services that save the work package more than once" do
     let(:create_cause) { CauseOfChange::Base.new("mcp", { "tool" => "create_work_package" }) }
 
     context "when a pattern generates the subject after the first save" do

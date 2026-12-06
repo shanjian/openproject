@@ -104,12 +104,6 @@ class Timestamp
     def now
       new(ActiveSupport::Duration.build(0).iso8601)
     end
-
-    def allowed(timestamps)
-      return timestamps if EnterpriseToken.allows_to?(:baseline_comparison)
-
-      timestamps.select { |t| t.one_day_ago? || t.to_time >= Date.yesterday }
-    end
   end
 
   def initialize(arg = Timestamp.now.to_s)
@@ -134,10 +128,6 @@ class Timestamp
 
   def relative_date_keyword?
     to_s.match? TimestampParser::DATE_KEYWORD_REGEX
-  end
-
-  def one_day_ago?
-    to_s.start_with? "oneDayAgo"
   end
 
   def to_s

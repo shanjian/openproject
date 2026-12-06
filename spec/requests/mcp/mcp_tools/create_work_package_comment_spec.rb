@@ -76,7 +76,7 @@ RSpec.describe McpTools::CreateWorkPackageComment, with_flag: { mcp_server: true
     tool_config.save!
   end
 
-  context "when the mcp_server enterprise feature is enabled", with_ee: %i[mcp_server] do
+  context "when the mcp_server enterprise feature is enabled" do
     it_behaves_like "MCP text tool"
 
     it "is annotated as writing, without being idempotent or destructive" do
@@ -182,51 +182,39 @@ RSpec.describe McpTools::CreateWorkPackageComment, with_flag: { mcp_server: true
       let(:call_args) { { work_package_id: wp_id, comment:, internal: true } }
       let(:permissions) { %i[view_work_packages add_work_package_comments view_internal_comments add_internal_comments] }
 
-      context "when the internal_comments feature is available", with_ee: %i[mcp_server internal_comments] do
-        it "adds it as an internal comment" do
+      it "adds it as an internal comment" do
+        mcp_request
+
+        expect(commented).to have_attributes(notes: comment, internal: true)
+      end
+
+      it "still marks it as the assistant's" do
+        mcp_request
+
+        expect(commented.cause).to include("type" => "mcp")
+      end
+
+      context "when it mentions someone who cannot read internal comments" do
+        let(:outsider) do
+          create(:user, firstname: "Olivia", lastname: "Outsider",
+                        member_with_permissions: { project => %i[view_work_packages] })
+        end
+        let(:comment) do
+          mention = %(<mention class="mention" data-id="#{outsider.id}" data-type="user" data-text="@Olivia Outsider">)
+          "Please look, #{mention}@Olivia Outsider</mention>."
+        end
+
+        it "turns the mention into plain text, as the UI does, so they are not pulled into it" do
           mcp_request
 
-          expect(commented).to have_attributes(notes: comment, internal: true)
-        end
-
-        it "still marks it as the assistant's" do
-          mcp_request
-
-          expect(commented.cause).to include("type" => "mcp")
-        end
-
-        context "when it mentions someone who cannot read internal comments" do
-          let(:outsider) do
-            create(:user, firstname: "Olivia", lastname: "Outsider",
-                          member_with_permissions: { project => %i[view_work_packages] })
-          end
-          let(:comment) do
-            mention = %(<mention class="mention" data-id="#{outsider.id}" data-type="user" data-text="@Olivia Outsider">)
-            "Please look, #{mention}@Olivia Outsider</mention>."
-          end
-
-          it "turns the mention into plain text, as the UI does, so they are not pulled into it" do
-            mcp_request
-
-            expect(commented.notes).not_to include("<mention")
-            expect(commented.notes).to include("@Olivia Outsider")
-          end
-        end
-
-        context "without the permission to add internal comments" do
-          let(:permissions) { %i[view_work_packages add_work_package_comments view_internal_comments] }
-
-          it_behaves_like "MCP tool execution error response"
-
-          it "writes nothing" do
-            mcp_request
-
-            expect(journals.where.not(notes: "")).to be_empty
-          end
+          expect(commented.notes).not_to include("<mention")
+          expect(commented.notes).to include("@Olivia Outsider")
         end
       end
 
-      context "when the internal_comments feature is not available" do
+      context "without the permission to add internal comments" do
+        let(:permissions) { %i[view_work_packages add_work_package_comments view_internal_comments] }
+
         it_behaves_like "MCP tool execution error response"
 
         it "writes nothing" do

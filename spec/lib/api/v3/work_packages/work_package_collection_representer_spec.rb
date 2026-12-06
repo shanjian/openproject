@@ -146,6 +146,12 @@ RSpec.describe API::V3::WorkPackages::WorkPackageCollectionRepresenter do
               title: I18n.t("export.format.pdf_report")
             },
             {
+              href: work_packages_path({ format: "pdf", pdf_export_type: "gantt" }.merge(expected_query_params)),
+              identifier: "pdf",
+              type: "application/pdf",
+              title: I18n.t("export.format.pdf_gantt")
+            },
+            {
               href: work_packages_path({ format: "csv" }.merge(expected_query_params)),
               type: "text/csv",
               identifier: "csv",
@@ -699,7 +705,7 @@ RSpec.describe API::V3::WorkPackages::WorkPackageCollectionRepresenter do
         end
       end
 
-      context "with baseline and current timestamps", with_ee: %i[baseline_comparison] do
+      context "with baseline and current timestamps" do
         let(:timestamps) { [Timestamp.parse("2022-01-01T00:00:00Z"), Timestamp.parse("PT0S")] }
 
         describe "attributesByTimestamp" do

@@ -77,7 +77,7 @@ RSpec.describe WorkPackage, "search" do
     end
   end
 
-  context "with the keyword only in an internal journal", with_ee: %i[internal_comments] do
+  context "with the keyword only in an internal journal" do
     let(:searchword) { "confidential" }
 
     before do
@@ -146,22 +146,6 @@ RSpec.describe WorkPackage, "search" do
         expect(subject)
           .to be_empty
       end
-    end
-  end
-
-  context "with the keyword only in an internal journal and no enterprise token" do
-    let(:searchword) { "confidential" }
-    let(:permissions) { %i[view_work_packages view_internal_comments] }
-
-    before do
-      project.update!(enabled_internal_comments: true)
-      work_package.add_journal(user: create(:admin), notes: "A #{searchword} remark", internal: true)
-      work_package.save!(validate: false)
-    end
-
-    it "does not find the work package" do
-      expect(subject)
-        .to be_empty
     end
   end
 end

@@ -89,7 +89,7 @@ RSpec.describe McpTools::ListWorkPackageComments, with_flag: { mcp_server: true 
     activity_creator
   end
 
-  context "when the mcp_server enterprise feature is enabled", with_ee: %i[mcp_server internal_comments] do
+  context "when the mcp_server enterprise feature is enabled" do
     it_behaves_like "MCP text tool"
 
     it "finds all comments of the work package" do

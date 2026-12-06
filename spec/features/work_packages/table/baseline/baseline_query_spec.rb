@@ -32,7 +32,6 @@ require "spec_helper"
 
 RSpec.describe "baseline query saving",
                :js,
-               with_ee: %i[baseline_comparison],
                with_settings: { date_format: "%Y-%m-%d" } do
   shared_let(:project) { create(:project) }
   shared_let(:work_package) { create(:work_package, project:) }

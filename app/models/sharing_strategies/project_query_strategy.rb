@@ -49,7 +49,7 @@ module SharingStrategies
     end
 
     def manageable?
-      @entity.editable? && feature_available?
+      @entity.editable?
     end
 
     def viewable?
@@ -105,10 +105,6 @@ module SharingStrategies
           I18n.t(:can_view_because_public, scope:)
         end
       end
-    end
-
-    def enterprise_feature
-      :project_list_sharing
     end
 
     def title
