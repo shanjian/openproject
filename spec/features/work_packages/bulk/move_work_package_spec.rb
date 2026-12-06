@@ -192,7 +192,7 @@ RSpec.describe "Moving a work package through Rails view", :js do
     end
   end
 
-  describe "moving an unmovable (e.g. readonly status) and a movable work package", with_ee: %i[readonly_work_packages] do
+  describe "moving an unmovable (e.g. readonly status) and a movable work package" do
     let(:work_packages) { [work_package, work_package2] }
     let(:work_package2_status) { create(:status, is_readonly: true) }
 

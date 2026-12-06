@@ -78,17 +78,12 @@ module Statuses
       statuses_form.check_box(
         label: attribute_name(:is_readonly),
         name: :is_readonly,
-        disabled: readonly_disabled?,
+        disabled: already_default_status?,
         caption: I18n.t("statuses.edit.status_readonly_html").html_safe,
         data: {
-          "admin--statuses-target": "isReadonlyCheckbox",
-          restricted: readonly_work_packages_restricted?
+          "admin--statuses-target": "isReadonlyCheckbox"
         }
       )
-
-      statuses_form.html_content do
-        render(EnterpriseEdition::BannerComponent.new(:readonly_work_packages))
-      end
 
       statuses_form.check_box(
         label: attribute_name(:excluded_from_totals),
@@ -121,14 +116,6 @@ module Statuses
 
     def already_default_status?
       status.is_default_was == true
-    end
-
-    def readonly_disabled?
-      readonly_work_packages_restricted? || already_default_status?
-    end
-
-    def readonly_work_packages_restricted?
-      !status.can_readonly?
     end
   end
 end

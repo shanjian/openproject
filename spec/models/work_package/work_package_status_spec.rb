@@ -40,16 +40,8 @@ RSpec.describe WorkPackage, "status" do
   describe "#readonly" do
     let(:status) { create(:status, is_readonly: true) }
 
-    context "with EE", with_ee: %i[readonly_work_packages] do
-      it "marks work package as read only" do
-        expect(work_package).to be_readonly_status
-      end
-    end
-
-    context "without EE" do
-      it "is not marked as read only" do
-        expect(work_package).not_to be_readonly_status
-      end
+    it "marks work package as read only" do
+      expect(work_package).to be_readonly_status
     end
   end
 end

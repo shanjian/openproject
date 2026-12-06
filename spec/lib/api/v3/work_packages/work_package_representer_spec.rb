@@ -387,7 +387,7 @@ RSpec.describe API::V3::WorkPackages::WorkPackageRepresenter do
           end
         end
 
-        context "when false", with_ee: %i[readonly_work_packages] do
+        context "when false" do
           let(:status) { build_stubbed(:status, is_readonly: false) }
 
           it "renders as false" do
@@ -395,7 +395,7 @@ RSpec.describe API::V3::WorkPackages::WorkPackageRepresenter do
           end
         end
 
-        context "when true", with_ee: %i[readonly_work_packages] do
+        context "when true" do
           let(:status) { build_stubbed(:status, is_readonly: true) }
 
           it "renders as true" do

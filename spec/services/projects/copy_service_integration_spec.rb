@@ -34,8 +34,7 @@ RSpec.describe(
   Projects::CopyService,
   "integration",
   :webmock,
-  type: :model,
-  with_ee: %i[readonly_work_packages]
+  type: :model
 ) do
   shared_let(:status_locked) { create(:status, is_readonly: true) }
   shared_let(:source) do
