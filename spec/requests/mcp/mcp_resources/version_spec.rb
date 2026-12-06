@@ -61,39 +61,30 @@ RSpec.describe McpResources::Version, with_flag: { mcp_server: true } do
     resource_config.save!
   end
 
-  context "when the mcp_server enterprise feature is enabled", with_ee: %i[mcp_server] do
-    it_behaves_like "MCP text resource response"
+  it_behaves_like "MCP text resource response"
 
-    it "responds with a properly formatted version" do
-      subject
-      text_content = parsed_results.fetch("contents").first
-      version = text_content.fetch("text")
-      expect(version).to match_json_schema.from_docs("version_read_model")
-    end
-
-    context "when the resource is disabled via configuration" do
-      let(:resource_config) { create(:mcp_configuration, identifier: described_class.qualified_name, enabled: false) }
-
-      it_behaves_like "MCP empty resource response"
-    end
-
-    context "when requesting a non-existing version" do
-      let(:resource_uri) { "http://test.host/api/v3/versions/#{version.id + 1}" }
-
-      it_behaves_like "MCP empty resource response"
-    end
-
-    context "when requesting a version not visible to the user" do
-      let(:user) { create(:user) }
-
-      it_behaves_like "MCP empty resource response"
-    end
+  it "responds with a properly formatted version" do
+    subject
+    text_content = parsed_results.fetch("contents").first
+    version = text_content.fetch("text")
+    expect(version).to match_json_schema.from_docs("version_read_model")
   end
 
-  context "without an Enterprise token" do
-    it "still responds successfully" do
-      subject
-      expect(last_response).to have_http_status(200)
-    end
+  context "when the resource is disabled via configuration" do
+    let(:resource_config) { create(:mcp_configuration, identifier: described_class.qualified_name, enabled: false) }
+
+    it_behaves_like "MCP empty resource response"
+  end
+
+  context "when requesting a non-existing version" do
+    let(:resource_uri) { "http://test.host/api/v3/versions/#{version.id + 1}" }
+
+    it_behaves_like "MCP empty resource response"
+  end
+
+  context "when requesting a version not visible to the user" do
+    let(:user) { create(:user) }
+
+    it_behaves_like "MCP empty resource response"
   end
 end

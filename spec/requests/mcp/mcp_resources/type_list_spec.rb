@@ -64,40 +64,31 @@ RSpec.describe McpResources::TypeList, with_flag: { mcp_server: true } do
     resource_config.save!
   end
 
-  context "when the mcp_server enterprise feature is enabled", with_ee: %i[mcp_server] do
-    it_behaves_like "MCP text resource response"
+  it_behaves_like "MCP text resource response"
 
-    it "responds with a properly formatted type list" do
-      subject
-      text_content = parsed_results.fetch("contents").first
-      types = text_content.fetch("text")
-      expect(types).to match_json_schema.from_docs("types_model")
-    end
-
-    context "when the resource is disabled via configuration" do
-      let(:resource_config) { create(:mcp_configuration, identifier: described_class.qualified_name, enabled: false) }
-
-      it_behaves_like "MCP empty resource response"
-    end
-
-    context "when lacking permission to see types" do
-      let(:permissions) { [] }
-
-      it_behaves_like "MCP text resource response"
-
-      it "responds with an empty list" do
-        subject
-        text_content = parsed_results.fetch("contents").first
-        types_collection = JSON.parse(text_content.fetch("text"))
-        expect(types_collection.dig("_embedded", "elements")).to be_empty
-      end
-    end
+  it "responds with a properly formatted type list" do
+    subject
+    text_content = parsed_results.fetch("contents").first
+    types = text_content.fetch("text")
+    expect(types).to match_json_schema.from_docs("types_model")
   end
 
-  context "without an Enterprise token" do
-    it "still responds successfully" do
+  context "when the resource is disabled via configuration" do
+    let(:resource_config) { create(:mcp_configuration, identifier: described_class.qualified_name, enabled: false) }
+
+    it_behaves_like "MCP empty resource response"
+  end
+
+  context "when lacking permission to see types" do
+    let(:permissions) { [] }
+
+    it_behaves_like "MCP text resource response"
+
+    it "responds with an empty list" do
       subject
-      expect(last_response).to have_http_status(200)
+      text_content = parsed_results.fetch("contents").first
+      types_collection = JSON.parse(text_content.fetch("text"))
+      expect(types_collection.dig("_embedded", "elements")).to be_empty
     end
   end
 end

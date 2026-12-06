@@ -89,127 +89,118 @@ RSpec.describe McpTools::ListWorkPackageComments, with_flag: { mcp_server: true 
     activity_creator
   end
 
-  context "when the mcp_server enterprise feature is enabled" do
-    it_behaves_like "MCP text tool"
+  it_behaves_like "MCP text tool"
 
-    it "finds all comments of the work package" do
+  it "finds all comments of the work package" do
+    mcp_request
+    expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
+  end
+
+  it "hides pure activity updates" do
+    mcp_request
+    expect(parsed_results.dig("structuredContent", "items").pluck("comment")).to all(be_present)
+  end
+
+  it "hides change details" do
+    mcp_request
+    expect(parsed_results.dig("structuredContent", "items").pluck("details")).to all(eq([]))
+  end
+
+  it "responds with properly formatted activities" do
+    mcp_request
+    parsed_results.dig("structuredContent", "items").each do |rel|
+      expect(rel.to_json).to match_json_schema.from_docs("work_package_activities_model")
+    end
+  end
+
+  context "when not passing a work_package_id" do
+    let(:call_args) { {} }
+
+    it_behaves_like "MCP tool execution error response"
+  end
+
+  context "when the comment has emoji reactions" do
+    before do
+      create(:emoji_reaction, reactable: work_package.journals.last)
+    end
+
+    it "embeds the emoji reactions" do
+      mcp_request
+      expect(parsed_results.dig("structuredContent", "items", 0, "_embedded", "emojiReactions", "_embedded", "elements", 0,
+                                "emoji")).to be_present
+    end
+
+    it "does not embed other huge resources, such as work packages" do
+      mcp_request
+      expect(parsed_results.dig("structuredContent", "items", 0, "_embedded", "workPackage")).to be_nil
+    end
+  end
+
+  context "when not allowed to see the source work package" do
+    let!(:work_package) { create(:work_package, project: disallowed_project) }
+
+    it "shows an error response" do
+      mcp_request
+      expect(parsed_results.dig("structuredContent", "error")).to eq("Can't find given work package.")
+    end
+  end
+
+  context "when there are internal comments" do
+    before do
+      work_package.journals.last.update!(restricted: true)
+    end
+
+    it "shows the internal comments" do
       mcp_request
       expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
     end
 
-    it "hides pure activity updates" do
-      mcp_request
-      expect(parsed_results.dig("structuredContent", "items").pluck("comment")).to all(be_present)
-    end
+    context "and when the user is not allowed to see internal comments" do
+      let(:permissions) { %i[view_work_packages] }
 
-    it "hides change details" do
-      mcp_request
-      expect(parsed_results.dig("structuredContent", "items").pluck("details")).to all(eq([]))
-    end
-
-    it "responds with properly formatted activities" do
-      mcp_request
-      parsed_results.dig("structuredContent", "items").each do |rel|
-        expect(rel.to_json).to match_json_schema.from_docs("work_package_activities_model")
-      end
-    end
-
-    context "when not passing a work_package_id" do
-      let(:call_args) { {} }
-
-      it_behaves_like "MCP tool execution error response"
-    end
-
-    context "when the comment has emoji reactions" do
-      before do
-        create(:emoji_reaction, reactable: work_package.journals.last)
-      end
-
-      it "embeds the emoji reactions" do
+      it "hides the internal comments" do
         mcp_request
-        expect(parsed_results.dig("structuredContent", "items", 0, "_embedded", "emojiReactions", "_embedded", "elements", 0,
-                                  "emoji")).to be_present
-      end
-
-      it "does not embed other huge resources, such as work packages" do
-        mcp_request
-        expect(parsed_results.dig("structuredContent", "items", 0, "_embedded", "workPackage")).to be_nil
-      end
-    end
-
-    context "when not allowed to see the source work package" do
-      let!(:work_package) { create(:work_package, project: disallowed_project) }
-
-      it "shows an error response" do
-        mcp_request
-        expect(parsed_results.dig("structuredContent", "error")).to eq("Can't find given work package.")
-      end
-    end
-
-    context "when there are internal comments" do
-      before do
-        work_package.journals.last.update!(restricted: true)
-      end
-
-      it "shows the internal comments" do
-        mcp_request
-        expect(parsed_results.dig("structuredContent", "items").size).to eq(1)
-      end
-
-      context "and when the user is not allowed to see internal comments" do
-        let(:permissions) { %i[view_work_packages] }
-
-        it "hides the internal comments" do
-          mcp_request
-          expect(parsed_results.dig("structuredContent", "items").size).to eq(0)
-        end
-      end
-    end
-
-    describe "pagination" do
-      let(:page_size) { 10 }
-      let(:overspilling_comments) { 5 }
-      let(:comments_count) { page_size + overspilling_comments }
-      let(:call_args) { { work_package_id: work_package.id } }
-
-      let(:activity_creator) do
-        (1..comments_count).to_a.reverse_each do |i|
-          Timecop.travel(i.hours.ago) do
-            WorkPackages::UpdateService.new(model: work_package, user: User.system).call(subject: "Comment update ##{i}")
-            work_package.journals.last.update!(notes: "Comment ##{i}")
-          end
-        end
-      end
-
-      before do
-        allow(described_class).to receive(:page_size).and_return(page_size)
-      end
-
-      it "returns only results up to the page size" do
-        mcp_request
-        expect(parsed_results.dig("structuredContent", "items").count).to eq(page_size)
-      end
-
-      it "indicates the total number of results" do
-        mcp_request
-        expect(parsed_results.dig("structuredContent", "total")).to eq(comments_count)
-      end
-
-      context "if another page is requested" do
-        let(:call_args) { { work_package_id: work_package.id, page: 2 } }
-
-        it "returns the requested page" do
-          mcp_request
-          expect(parsed_results.dig("structuredContent", "items").count).to eq(overspilling_comments)
-        end
+        expect(parsed_results.dig("structuredContent", "items").size).to eq(0)
       end
     end
   end
 
-  context "without an Enterprise token" do
-    it "still responds successfully" do
+  describe "pagination" do
+    let(:page_size) { 10 }
+    let(:overspilling_comments) { 5 }
+    let(:comments_count) { page_size + overspilling_comments }
+    let(:call_args) { { work_package_id: work_package.id } }
+
+    let(:activity_creator) do
+      (1..comments_count).to_a.reverse_each do |i|
+        Timecop.travel(i.hours.ago) do
+          WorkPackages::UpdateService.new(model: work_package, user: User.system).call(subject: "Comment update ##{i}")
+          work_package.journals.last.update!(notes: "Comment ##{i}")
+        end
+      end
+    end
+
+    before do
+      allow(described_class).to receive(:page_size).and_return(page_size)
+    end
+
+    it "returns only results up to the page size" do
       mcp_request
-      expect(last_response).to have_http_status(200)
+      expect(parsed_results.dig("structuredContent", "items").count).to eq(page_size)
+    end
+
+    it "indicates the total number of results" do
+      mcp_request
+      expect(parsed_results.dig("structuredContent", "total")).to eq(comments_count)
+    end
+
+    context "if another page is requested" do
+      let(:call_args) { { work_package_id: work_package.id, page: 2 } }
+
+      it "returns the requested page" do
+        mcp_request
+        expect(parsed_results.dig("structuredContent", "items").count).to eq(overspilling_comments)
+      end
     end
   end
 end

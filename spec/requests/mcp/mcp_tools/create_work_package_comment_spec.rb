@@ -76,98 +76,143 @@ RSpec.describe McpTools::CreateWorkPackageComment, with_flag: { mcp_server: true
     tool_config.save!
   end
 
-  context "when the mcp_server enterprise feature is enabled" do
-    it_behaves_like "MCP text tool"
+  it_behaves_like "MCP text tool"
 
-    it "is annotated as writing, without being idempotent or destructive" do
-      expect(described_class.read_annotations)
-        .to include(read_only_hint: false, idempotent_hint: false, destructive_hint: false)
+  it "is annotated as writing, without being idempotent or destructive" do
+    expect(described_class.read_annotations)
+      .to include(read_only_hint: false, idempotent_hint: false, destructive_hint: false)
+  end
+
+  it "adds the comment, written by the token's user" do
+    mcp_request
+
+    expect(commented).to have_attributes(notes: comment, user:, internal: false)
+  end
+
+  it "marks the comment as the assistant's" do
+    mcp_request
+
+    expect(commented.cause).to eq("type" => "mcp", "tool" => "create_work_package_comment")
+  end
+
+  it "answers with the comment, without rendered HTML or its change details" do
+    mcp_request
+
+    result = parsed_results.fetch("structuredContent")
+    expect(result.dig("comment", "raw")).to eq(comment)
+    expect(result.dig("comment", "html")).to be_nil
+    expect(result.fetch("details")).to eq([])
+  end
+
+  it "accepts the id as a string" do
+    call_args[:work_package_id] = work_package.id.to_s
+    mcp_request
+
+    expect(commented.notes).to eq(comment)
+  end
+
+  it "keeps the comment marked when the person edits the work package right afterwards" do
+    mcp_request
+    User.execute_as(user) do
+      WorkPackages::UpdateService.new(user: create(:admin), model: WorkPackage.find(work_package.id)).call(subject: "Edited")
     end
 
-    it "adds the comment, written by the token's user" do
+    expect(commented.cause).to eq("type" => "mcp", "tool" => "create_work_package_comment")
+  end
+
+  context "with a watcher" do
+    let(:watcher) { create(:user, member_with_permissions: { project => %i[view_work_packages] }) }
+
+    before { create(:watcher, watchable: work_package, user: watcher) }
+
+    it "notifies them, as commenting in the UI would; the assistant cannot suppress it" do
+      perform_enqueued_jobs { mcp_request }
+
+      expect(Notification.where(recipient: watcher, resource: work_package)).to exist
+    end
+  end
+
+  context "with only the permission to edit work packages" do
+    # The UI's comment action needs add_work_package_comments. The contract also accepts edit_work_packages,
+    # so calling the service directly would let MCP comment where the UI cannot.
+    let(:permissions) { %i[view_work_packages edit_work_packages] }
+
+    it_behaves_like "MCP tool execution error response"
+
+    it "refuses, as the UI does, and writes nothing" do
       mcp_request
 
-      expect(commented).to have_attributes(notes: comment, user:, internal: false)
+      expect(error_text).to include("not allowed")
+      expect(journals.where.not(notes: "")).to be_empty
+    end
+  end
+
+  context "with a work package the user cannot see" do
+    let(:permissions) { [] }
+
+    it_behaves_like "MCP tool execution error response"
+
+    it "says it could not be found" do
+      mcp_request
+
+      expect(error_text).to include("could not be found")
+    end
+  end
+
+  context "with an id that does not exist" do
+    let(:wp_id) { 0 }
+
+    it_behaves_like "MCP tool execution error response"
+  end
+
+  context "with a blank comment" do
+    let(:comment) { "   " }
+
+    it_behaves_like "MCP tool execution error response"
+
+    it "writes nothing" do
+      mcp_request
+
+      expect(journals.where.not(notes: "")).to be_empty
+    end
+  end
+
+  context "with an internal comment" do
+    let(:call_args) { { work_package_id: wp_id, comment:, internal: true } }
+    let(:permissions) { %i[view_work_packages add_work_package_comments view_internal_comments add_internal_comments] }
+
+    it "adds it as an internal comment" do
+      mcp_request
+
+      expect(commented).to have_attributes(notes: comment, internal: true)
     end
 
-    it "marks the comment as the assistant's" do
+    it "still marks it as the assistant's" do
       mcp_request
 
-      expect(commented.cause).to eq("type" => "mcp", "tool" => "create_work_package_comment")
+      expect(commented.cause).to include("type" => "mcp")
     end
 
-    it "answers with the comment, without rendered HTML or its change details" do
-      mcp_request
-
-      result = parsed_results.fetch("structuredContent")
-      expect(result.dig("comment", "raw")).to eq(comment)
-      expect(result.dig("comment", "html")).to be_nil
-      expect(result.fetch("details")).to eq([])
-    end
-
-    it "accepts the id as a string" do
-      call_args[:work_package_id] = work_package.id.to_s
-      mcp_request
-
-      expect(commented.notes).to eq(comment)
-    end
-
-    it "keeps the comment marked when the person edits the work package right afterwards" do
-      mcp_request
-      User.execute_as(user) do
-        WorkPackages::UpdateService.new(user: create(:admin), model: WorkPackage.find(work_package.id)).call(subject: "Edited")
+    context "when it mentions someone who cannot read internal comments" do
+      let(:outsider) do
+        create(:user, firstname: "Olivia", lastname: "Outsider",
+                      member_with_permissions: { project => %i[view_work_packages] })
+      end
+      let(:comment) do
+        mention = %(<mention class="mention" data-id="#{outsider.id}" data-type="user" data-text="@Olivia Outsider">)
+        "Please look, #{mention}@Olivia Outsider</mention>."
       end
 
-      expect(commented.cause).to eq("type" => "mcp", "tool" => "create_work_package_comment")
-    end
-
-    context "with a watcher" do
-      let(:watcher) { create(:user, member_with_permissions: { project => %i[view_work_packages] }) }
-
-      before { create(:watcher, watchable: work_package, user: watcher) }
-
-      it "notifies them, as commenting in the UI would; the assistant cannot suppress it" do
-        perform_enqueued_jobs { mcp_request }
-
-        expect(Notification.where(recipient: watcher, resource: work_package)).to exist
-      end
-    end
-
-    context "with only the permission to edit work packages" do
-      # The UI's comment action needs add_work_package_comments. The contract also accepts edit_work_packages,
-      # so calling the service directly would let MCP comment where the UI cannot.
-      let(:permissions) { %i[view_work_packages edit_work_packages] }
-
-      it_behaves_like "MCP tool execution error response"
-
-      it "refuses, as the UI does, and writes nothing" do
+      it "turns the mention into plain text, as the UI does, so they are not pulled into it" do
         mcp_request
 
-        expect(error_text).to include("not allowed")
-        expect(journals.where.not(notes: "")).to be_empty
+        expect(commented.notes).not_to include("<mention")
+        expect(commented.notes).to include("@Olivia Outsider")
       end
     end
 
-    context "with a work package the user cannot see" do
-      let(:permissions) { [] }
-
-      it_behaves_like "MCP tool execution error response"
-
-      it "says it could not be found" do
-        mcp_request
-
-        expect(error_text).to include("could not be found")
-      end
-    end
-
-    context "with an id that does not exist" do
-      let(:wp_id) { 0 }
-
-      it_behaves_like "MCP tool execution error response"
-    end
-
-    context "with a blank comment" do
-      let(:comment) { "   " }
+    context "without the permission to add internal comments" do
+      let(:permissions) { %i[view_work_packages add_work_package_comments view_internal_comments] }
 
       it_behaves_like "MCP tool execution error response"
 
@@ -177,73 +222,18 @@ RSpec.describe McpTools::CreateWorkPackageComment, with_flag: { mcp_server: true
         expect(journals.where.not(notes: "")).to be_empty
       end
     end
-
-    context "with an internal comment" do
-      let(:call_args) { { work_package_id: wp_id, comment:, internal: true } }
-      let(:permissions) { %i[view_work_packages add_work_package_comments view_internal_comments add_internal_comments] }
-
-      it "adds it as an internal comment" do
-        mcp_request
-
-        expect(commented).to have_attributes(notes: comment, internal: true)
-      end
-
-      it "still marks it as the assistant's" do
-        mcp_request
-
-        expect(commented.cause).to include("type" => "mcp")
-      end
-
-      context "when it mentions someone who cannot read internal comments" do
-        let(:outsider) do
-          create(:user, firstname: "Olivia", lastname: "Outsider",
-                        member_with_permissions: { project => %i[view_work_packages] })
-        end
-        let(:comment) do
-          mention = %(<mention class="mention" data-id="#{outsider.id}" data-type="user" data-text="@Olivia Outsider">)
-          "Please look, #{mention}@Olivia Outsider</mention>."
-        end
-
-        it "turns the mention into plain text, as the UI does, so they are not pulled into it" do
-          mcp_request
-
-          expect(commented.notes).not_to include("<mention")
-          expect(commented.notes).to include("@Olivia Outsider")
-        end
-      end
-
-      context "without the permission to add internal comments" do
-        let(:permissions) { %i[view_work_packages add_work_package_comments view_internal_comments] }
-
-        it_behaves_like "MCP tool execution error response"
-
-        it "writes nothing" do
-          mcp_request
-
-          expect(journals.where.not(notes: "")).to be_empty
-        end
-      end
-    end
-
-    context "with a public comment that mentions someone" do
-      let(:other) { create(:user, member_with_permissions: { project => %i[view_work_packages] }) }
-      let(:comment) do
-        %(<mention class="mention" data-id="#{other.id}" data-type="user" data-text="@#{other.name}">@#{other.name}</mention> hi)
-      end
-
-      it "leaves the mention alone; only internal comments are sanitized" do
-        mcp_request
-
-        expect(commented.notes).to include("<mention")
-      end
-    end
   end
 
-  context "without an Enterprise token" do
-    it "still responds successfully" do
+  context "with a public comment that mentions someone" do
+    let(:other) { create(:user, member_with_permissions: { project => %i[view_work_packages] }) }
+    let(:comment) do
+      %(<mention class="mention" data-id="#{other.id}" data-type="user" data-text="@#{other.name}">@#{other.name}</mention> hi)
+    end
+
+    it "leaves the mention alone; only internal comments are sanitized" do
       mcp_request
 
-      expect(last_response).to have_http_status(200)
+      expect(commented.notes).to include("<mention")
     end
   end
 end

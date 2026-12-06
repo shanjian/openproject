@@ -62,43 +62,33 @@ RSpec.describe McpTools::ListPriorities, with_flag: { mcp_server: true } do
     tool_config.save!
   end
 
-  context "when the mcp_server enterprise feature is enabled", with_ee: %i[mcp_server] do
-    it_behaves_like "MCP text tool"
+  it_behaves_like "MCP text tool"
 
-    it "lists the priorities in order, including inactive ones, which say so" do
-      subject
+  it "lists the priorities in order, including inactive ones, which say so" do
+    subject
 
-      elements = parsed_results.dig("structuredContent", "_embedded", "elements")
-      expect(elements.pluck("name")).to eq(%w[Low High])
-      expect(elements.pluck("isActive")).to eq([true, false])
-    end
-
-    it "responds with a properly formatted collection" do
-      subject
-
-      expect(parsed_results.fetch("structuredContent").to_json).to match_json_schema.from_docs("priority_collection_model")
-    end
-
-    it "is annotated read-only" do
-      expect(described_class.read_annotations).to include(read_only_hint: true, destructive_hint: false)
-    end
-
-    context "when the user cannot see any work package" do
-      let(:permissions) { [] }
-
-      it "lists nothing, as the API would refuse" do
-        subject
-
-        expect(parsed_results.dig("structuredContent", "_embedded", "elements")).to be_empty
-      end
-    end
+    elements = parsed_results.dig("structuredContent", "_embedded", "elements")
+    expect(elements.pluck("name")).to eq(%w[Low High])
+    expect(elements.pluck("isActive")).to eq([true, false])
   end
 
-  context "without an Enterprise token" do
-    it "still responds successfully" do
+  it "responds with a properly formatted collection" do
+    subject
+
+    expect(parsed_results.fetch("structuredContent").to_json).to match_json_schema.from_docs("priority_collection_model")
+  end
+
+  it "is annotated read-only" do
+    expect(described_class.read_annotations).to include(read_only_hint: true, destructive_hint: false)
+  end
+
+  context "when the user cannot see any work package" do
+    let(:permissions) { [] }
+
+    it "lists nothing, as the API would refuse" do
       subject
 
-      expect(last_response).to have_http_status(200)
+      expect(parsed_results.dig("structuredContent", "_embedded", "elements")).to be_empty
     end
   end
 end
