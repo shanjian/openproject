@@ -53,15 +53,7 @@ module WorkPackageTypes
       }
     end
 
-    def show_upsale_page?
-      !enterprise? && subject_form_object.subject_configuration == :manual
-    end
-
     private
-
-    def enterprise?
-      EnterpriseToken.allows_to?(:work_package_subject_generation)
-    end
 
     def subject_form_object
       values = subject_configuration_form_values

@@ -45,8 +45,7 @@ module ::TypesHelper
       {
         name: "subject_configuration",
         path: edit_type_subject_configuration_path(type_id: @type.id),
-        label: I18n.t("types.edit.subject_configuration.tab"),
-        enterprise_feature: :work_package_subject_generation
+        label: I18n.t("types.edit.subject_configuration.tab")
       },
       {
         name: "projects",
