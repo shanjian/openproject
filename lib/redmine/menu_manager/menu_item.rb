@@ -38,8 +38,7 @@ class Redmine::MenuManager::MenuItem < Redmine::MenuManager::TreeNode
               :last,
               :partial,
               :scheme,
-              :engine,
-              :enterprise_feature
+              :engine
 
   # rubocop:disable Metrics/AbcSize
   # rubocop:disable Metrics/PerceivedComplexity
@@ -59,7 +58,6 @@ class Redmine::MenuManager::MenuItem < Redmine::MenuManager::TreeNode
     @param = options[:param] || :project_id
     @icon = options[:icon]
     @icon_after = options[:icon_after]
-    @enterprise_feature = options[:enterprise_feature]
     @caption = options[:caption]
     @context = options[:context]
     @html_options = options[:html].nil? ? {} : options[:html].dup
@@ -173,9 +171,5 @@ class Redmine::MenuManager::MenuItem < Redmine::MenuManager::TreeNode
 
   def heading?
     @is_heading || false
-  end
-
-  def enterprise_feature_missing?
-    @enterprise_feature.present? && !EnterpriseToken.allows_to?(@enterprise_feature)
   end
 end
