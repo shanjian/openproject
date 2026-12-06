@@ -194,17 +194,6 @@ class UserMailer < ApplicationMailer
   end
 
   ##
-  # E-Mail to inform admin about a failed account activation due to the user limit.
-  #
-  # @param [String] user_email E-Mail of user who could not activate their account.
-  # @param [User] admin Admin to be notified of this issue.
-  def activation_limit_reached(user_email, admin)
-    @email = user_email
-
-    send_localized_mail(admin) { t("mail_user_activation_limit_reached.subject") }
-  end
-
-  ##
   # E-Mail sent to a user when they tried sending an email to OpenProject to create or update
   # a work package, or forum message for instance.
   #

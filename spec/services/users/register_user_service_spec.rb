@@ -183,48 +183,15 @@ RSpec.describe Users::RegisterUserService do
         instance = described_class.new(user)
 
         # Assuming the next returns a result
-        expect(instance)
-          .to(receive(:ensure_user_limit_not_reached!))
+        allow(instance)
+          .to(receive(:register_invited_user))
           .and_return(ServiceResult.failure(result: user, message: "test stop"))
 
         expect(user).not_to receive(:activate)
         expect(user).not_to receive(:save)
 
         call = instance.call
-        expect(call.result).to eq user
-        expect(call.message).to eq "test stop"
-      end
-    end
-  end
-
-  describe "ensure_user_limit_not_reached!",
-           with_settings: { self_registration: 1 } do
-    before do
-      expect(OpenProject::Enterprise)
-        .to(receive(:user_limit_reached?))
-        .and_return(limit_reached)
-    end
-
-    context "when limited" do
-      let(:limit_reached) { true }
-
-      it "returns an error at that step" do
-        expect(call).to be_failure
-        expect(call.result).to eq user
-        expect(call.message).to eq I18n.t(:error_enterprise_activation_user_limit)
-      end
-    end
-
-    context "when not limited" do
-      let(:limit_reached) { false }
-
-      it "returns no error" do
-        # Assuming the next returns a result
-        expect(instance)
-          .to(receive(:register_by_email_activation))
-          .and_return(ServiceResult.failure(result: user, message: "test stop"))
-
-        call = instance.call
+        expect(instance).to have_received(:register_invited_user)
         expect(call.result).to eq user
         expect(call.message).to eq "test stop"
       end
@@ -233,10 +200,6 @@ RSpec.describe Users::RegisterUserService do
 
   describe "ensure_login_is_email!",
            with_settings: { self_registration: Setting::SelfRegistration.automatic } do
-    before do
-      allow(OpenProject::Enterprise).to receive(:user_limit_reached?).and_return(false)
-    end
-
     context "when the login is not an email address" do
       let(:user) { build(:user, login: "Mark.Liu") }
 

@@ -32,8 +32,6 @@ class Users::IndexPageHeaderComponent < ApplicationComponent
   include OpPrimer::ComponentHelpers
   include ApplicationHelper
 
-  delegate :user_limit, to: :"OpenProject::Enterprise"
-
   def breadcrumb_items
     [{ href: admin_index_path, text: t("label_administration") },
      { href: admin_settings_users_path, text: t(:label_user_and_permission) },

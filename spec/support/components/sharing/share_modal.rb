@@ -379,20 +379,6 @@ module Components
                             results_selector: "#sharing-modal"
       end
 
-      def expect_no_user_limit_warning
-        within modal_element do
-          expect(page)
-            .to have_no_text(I18n.t("sharing.warning_user_limit_reached", entity: WorkPackage.model_name.human), wait: 0)
-        end
-      end
-
-      def expect_user_limit_warning
-        within modal_element do
-          expect(page)
-            .to have_text(I18n.t("sharing.warning_user_limit_reached", entity: WorkPackage.model_name.human))
-        end
-      end
-
       def expect_error_message(text)
         within modal_element do
           expect(page)
