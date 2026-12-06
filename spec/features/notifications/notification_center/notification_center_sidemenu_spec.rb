@@ -3,8 +3,7 @@
 require "spec_helper"
 
 RSpec.describe "Notification center sidemenu",
-               :js,
-               with_ee: %i[date_alerts work_package_sharing] do
+               :js do
   shared_let(:project) { create(:project) }
   shared_let(:project2) { create(:project) }
   shared_let(:project3) { create(:project, parent: project2) }

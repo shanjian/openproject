@@ -36,9 +36,7 @@ module API
 
         NotificationSetting.all_settings.each do |setting|
           if setting.in?(NotificationSetting.date_alert_settings)
-            duration_property setting,
-                              if: ->(*) { EnterpriseToken.allows_to?(:date_alerts) },
-                              render_nil: true
+            duration_property setting, render_nil: true
           else
             property setting,
                      render_nil: true

@@ -101,12 +101,6 @@ module Pages
         select_box.select time
       end
 
-      def expect_no_date_alert_setting(label)
-        expect(page).to have_no_css(
-          "select[data-qa-global-notification-type='op-reminder-settings-#{label}-alerts']"
-        )
-      end
-
       def configure_project(project: nil, **types)
         types.each { |type| set_project_option(*type, project) }
       end
@@ -121,12 +115,6 @@ module Pages
           page.find "select[data-qa-project='#{project}']" \
                     "[data-qa-project-notification-type='op-reminder-settings-#{label}-alerts']"
         select_box.select time
-      end
-
-      def expect_no_project_date_alert_setting(label, project)
-        expect(page).to have_no_css(
-          "select[data-qa-project='#{project}'][data-qa-project-notification-type='op-reminder-settings-#{label}-alerts']"
-        )
       end
 
       def save
