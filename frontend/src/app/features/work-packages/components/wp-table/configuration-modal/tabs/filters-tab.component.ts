@@ -21,15 +21,10 @@ import { QueryFilterInstanceResource } from 'core-app/features/hal/resources/que
 export class WpTableConfigurationFiltersTabComponent implements TabComponent, OnInit {
   public filters:QueryFilterInstanceResource[] = [];
 
-  public eeShowBanners = false;
-
   public text = {
     columnsLabel: this.I18n.t('js.label_columns'),
     selectedColumns: this.I18n.t('js.description_selected_columns'),
     multiSelectLabel: this.I18n.t('js.work_packages.label_column_multiselect'),
-
-    upsellRelationColumns: this.I18n.t('js.modals.upsell_relation_columns'),
-    upsellRelationColumnsLink: this.I18n.t('js.modals.upsell_relation_columns_link'),
   };
 
   constructor(

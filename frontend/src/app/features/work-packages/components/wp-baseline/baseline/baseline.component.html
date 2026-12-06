@@ -1,15 +1,9 @@
 <div class="op-baseline--header"
-  [class.op-baseline--header_banner-active]="!available"
   [class.op-baseline_tab]="!showActionBar">
 
-  <op-enterprise-banner-frame feature="baseline_comparison"
-    [dismissable]="true"
-   />
-  @if (available) {
-    <span
-      class="spot-body-small" [textContent]="text.header_description"
-    ></span>
-  }
+  <span
+    class="spot-body-small" [textContent]="text.header_description"
+  ></span>
 </div>
 @if (visible && (nonWorkingDays$ | async)) {
   <form
@@ -33,7 +27,6 @@
             <option
               [value]="availableValue.value"
               [selected]="availableValue.value === selectedFilter"
-              [disabled]="!(available || availableValue.value === 'oneDayAgo')"
               >
               {{availableValue.title}}
             </option>

@@ -57,8 +57,6 @@ import {
   offsetToUtcString,
 } from 'core-app/features/work-packages/components/wp-baseline/baseline-helpers';
 import moment from 'moment-timezone';
-import { BannersService } from 'core-app/core/enterprise/banners.service';
-import { enterpriseDocsUrl } from 'core-app/core/setup/globals/constants.const';
 import { DayElement } from 'flatpickr/dist/types/instance';
 
 const DEFAULT_SELECTED_TIME = '08:00';
@@ -99,13 +97,10 @@ export class OpBaselineComponent extends UntilDestroyedMixin implements OnInit {
 
   public tooltipPosition = SpotDropAlignmentOption.TopRight;
 
-  available = this.Banner.allowsTo('baseline_comparison');
-
   public text = {
     toggle_title: this.I18n.t('js.baseline.toggle_title'),
     drop_down_none_option: this.I18n.t('js.baseline.drop_down.none'),
     header_description: this.I18n.t('js.baseline.header_description'),
-    enterprise_header_description: this.I18n.t('js.baseline.enterprise_header_description'),
     clear: this.I18n.t('js.baseline.clear'),
     apply: this.I18n.t('js.baseline.apply'),
     show_changes_since: this.I18n.t('js.baseline.show_changes_since'),
@@ -170,7 +165,6 @@ export class OpBaselineComponent extends UntilDestroyedMixin implements OnInit {
     readonly daysService:DayResourceService,
     readonly timezoneService:TimezoneService,
     readonly configuration:ConfigurationService,
-    readonly Banner:BannersService,
   ) {
     super();
   }

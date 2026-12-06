@@ -9,11 +9,9 @@ import { WorkPackageViewHighlightingService } from 'core-app/features/work-packa
 import { I18nService } from 'core-app/core/i18n/i18n.service';
 import { HighlightingMode } from 'core-app/features/work-packages/components/wp-fast-table/builders/highlighting/highlighting-mode.const';
 import { HalResource } from 'core-app/features/hal/resources/hal-resource';
-import { BannersService } from 'core-app/core/enterprise/banners.service';
 import { IsolatedQuerySpace } from 'core-app/features/work-packages/directives/query-space/isolated-query-space';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { States } from 'core-app/core/states/states.service';
-import { enterpriseDocsUrl } from 'core-app/core/setup/globals/constants.const';
 import { repositionDropdownBugfix } from 'core-app/shared/components/autocompleter/op-autocompleter/autocompleter.helper';
 
 @Component({
@@ -51,14 +49,12 @@ export class WpTableConfigurationHighlightingTabComponent implements TabComponen
       priority: this.I18n.t('js.work_packages.table_configuration.highlighting_mode.priority'),
       entire_row_by: this.I18n.t('js.work_packages.table_configuration.highlighting_mode.entire_row_by'),
     },
-    more_info_link: enterpriseDocsUrl.tableHighlighting,
   };
 
   constructor(readonly injector:Injector,
     readonly I18n:I18nService,
     readonly states:States,
     readonly querySpace:IsolatedQuerySpace,
-    readonly Banners:BannersService,
     readonly wpTableHighlight:WorkPackageViewHighlightingService) {
   }
 

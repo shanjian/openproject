@@ -33,7 +33,6 @@ import { WorkPackageResource } from 'core-app/features/hal/resources/work-packag
 import { ApiV3Service } from 'core-app/core/apiv3/api-v3.service';
 import { CustomActionResource } from 'core-app/features/hal/resources/custom-action-resource';
 import { UntilDestroyedMixin } from 'core-app/shared/helpers/angular/until-destroyed.mixin';
-import { BannersService } from 'core-app/core/enterprise/banners.service';
 
 @Component({
   selector: 'wp-custom-actions',
@@ -46,12 +45,9 @@ export class WpCustomActionsComponent extends UntilDestroyedMixin implements OnI
 
   actions:CustomActionResource[] = [];
 
-  available = this.bannersService.allowsTo('custom_actions');
-
   constructor(
     readonly apiV3Service:ApiV3Service,
     readonly cdRef:ChangeDetectorRef,
-    readonly bannersService:BannersService,
   ) {
     super();
   }

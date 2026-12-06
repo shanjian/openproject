@@ -40,7 +40,6 @@ import {
   compareByHref,
   halHref,
 } from 'core-app/shared/helpers/angular/tracking-functions';
-import { BannersService } from 'core-app/core/enterprise/banners.service';
 import { WorkPackageViewFiltersService } from 'core-app/features/work-packages/routing/wp-view-base/view-services/wp-view-filters.service';
 import { SchemaCacheService } from 'core-app/core/schemas/schema-cache.service';
 import { CurrentProjectService } from 'core-app/core/current-project/current-project.service';
@@ -70,8 +69,6 @@ export class QueryFilterComponent implements OnInit {
 
   public showValuesInput = false;
 
-  public eeShowBanners = false;
-
   public baselineIncompatibleFilter = false;
 
   public compareByHref = compareByHref;
@@ -80,8 +77,6 @@ export class QueryFilterComponent implements OnInit {
     open_filter: this.I18n.t('js.filter.description.text_open_filter'),
     close_filter: this.I18n.t('js.filter.description.text_close_filter'),
     label_filter_add: this.I18n.t('js.work_packages.label_filter_add'),
-    upsell_for_more: this.I18n.t('js.filter.upsell_for_more'),
-    upsell_link: this.I18n.t('js.filter.upsell_link'),
     button_delete: this.I18n.t('js.button_delete'),
     incompatible_filter: this.I18n.t('js.work_packages.filters.baseline_incompatible'),
   };
