@@ -348,8 +348,7 @@ Redmine::MenuManager.map :admin_menu do |menu|
             { controller: "/placeholder_users" },
             if: ->(_) { User.current.admin? },
             caption: :label_placeholder_user_plural,
-            parent: :users_and_permissions,
-            enterprise_feature: "placeholder_users"
+            parent: :users_and_permissions
 
   menu.push :groups,
             { controller: "/groups" },
