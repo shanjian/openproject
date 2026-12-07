@@ -57,6 +57,7 @@ module WorkPackage::Exports
       query
         .results
         .work_packages
+        .visible(current_user)
         .page(page)
         .per_page(Setting.work_packages_projects_export_limit.to_i)
     end
