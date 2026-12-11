@@ -1,0 +1,88 @@
+<%#-- copyright
+OpenProject is an open source project management software.
+Copyright (C) the OpenProject GmbH
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 3.
+
+OpenProject is a fork of ChiliProject, which is a fork of Redmine. The copyright follows:
+Copyright (C) 2006-2013 Jean-Philippe Lang
+Copyright (C) 2010-2013 the ChiliProject Team
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation; either version 2
+of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+See COPYRIGHT and LICENSE files for more details.
+
+++#%>
+
+<% html_title t("github_live_sync.project.title"), @project.name %>
+
+<%=
+  render Primer::OpenProject::PageHeader.new do |header|
+    header.with_title { t("github_live_sync.project.title") }
+    header.with_breadcrumbs(
+      [{ href: project_overview_path(@project), text: @project.name },
+       { href: project_settings_general_path(@project), text: I18n.t(:label_project_settings) },
+       t("github_live_sync.project.title")]
+    )
+  end
+%>
+
+<p><%= t("github_live_sync.project.intro") %></p>
+
+<% if @configuration.project_override? %>
+  <%= render(Primer::Alpha::Banner.new(scheme: :success, mb: 3)) { t("github_live_sync.project.status.own") } %>
+<% elsif @configuration.enabled? %>
+  <%= render(Primer::Alpha::Banner.new(scheme: :default, mb: 3)) { t("github_live_sync.project.status.instance") } %>
+<% else %>
+  <%= render(Primer::Alpha::Banner.new(scheme: :warning, mb: 3)) { t("github_live_sync.project.status.disabled") } %>
+<% end %>
+
+<%= render "github_live_sync/check_result", check: @check if @check %>
+
+<%= styled_form_tag project_settings_github_path(@project), method: :patch, class: "form" do %>
+  <%=
+    render "github_live_sync/fields",
+           values: @values,
+           with_user: false,
+           token_placeholder: @own_token ? t("github_live_sync.project.access_token.saved") : t("github_live_sync.project.access_token.instance"),
+           remove_token_checkbox: @own_token,
+           remove_token_label: t("github_live_sync.project.access_token.remove"),
+           token_instructions: t("github_live_sync.project.access_token.instructions"),
+           scopes_instructions: t(
+             "github_live_sync.project.scopes.instructions",
+             max: OpenProject::GithubIntegration::LiveSync::Configuration::MAX_SCOPES
+           ),
+           ttl_instructions: t("github_live_sync.project.ttl.instructions")
+  %>
+
+  <%= styled_button_tag t(:button_save), class: "-primary -with-icon icon-checkmark" %>
+<% end %>
+
+<% if @setting.persisted? %>
+  <p><%= t("github_live_sync.project.reset_instructions") %></p>
+  <%= button_to t("github_live_sync.project.reset_button"),
+                project_settings_github_path(@project),
+                method: :delete,
+                class: "button",
+                form_class: "form",
+                form: { data: { turbo_confirm: t("github_live_sync.project.reset_confirm") } } %>
+<% end %>
+
+<hr class="form--separator">
+
+<h3><%= t("github_live_sync.check.heading") %></h3>
+<p><%= t("github_live_sync.project.check_instructions") %></p>
+<%= button_to t("github_live_sync.check.button"), project_settings_github_check_path(@project), class: "button", form_class: "form" %>

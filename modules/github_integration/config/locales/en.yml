@@ -47,8 +47,108 @@ en:
   label_deploy_target_new: New deploy target
   label_deploy_target_plural: Deploy targets
   label_github_integration: GitHub Integration
+  label_github_live_sync: GitHub live sync
   notice_deploy_target_created: Deploy target created
   notice_deploy_target_destroyed: Deploy target deleted
+  github_live_sync:
+    intro: >
+      Webhooks need GitHub to be able to reach this OpenProject. With live sync, OpenProject asks GitHub instead: when a
+      work package is opened, it searches the places below for pull requests and branches that reference it. It only
+      needs to be able to make outgoing HTTPS requests to api.github.com. These are the settings for all projects;
+      project administrators can override them in their project settings.
+    status:
+      enabled: Live sync is on. Pull requests and branches are searched for when a work package is opened.
+      disabled: >
+        Live sync is off. Save an access token and at least one place to search to switch it on. Webhooks keep
+        working as before.
+    access_token:
+      label: GitHub access token
+      saved: A token is saved. Enter a new one to replace it.
+      remove: Remove the saved token
+      instructions: >
+        Needs read access only: for a fine-grained token Pull requests, Checks and Contents (read-only) on the
+        repositories to look at; for a classic token the repo scope (none for public repositories). The token is
+        not shown again after saving. Leave this field empty to keep the saved token.
+    scopes:
+      label: Places to search
+      instructions: >
+        One per line, or separated by spaces or commas: a repository (owner/repository) or an owner such as an
+        organization (it covers all of its repositories). At most %{max} entries.
+    user:
+      label: Link as user
+      instructions: >
+        Login of the OpenProject user pull requests and branches are linked as: only work packages this user may see
+        and comment on are linked. Use the user created for the webhook. Left empty, the system user is used, which
+        may link to every work package.
+    ttl:
+      label: Seconds between checks
+      instructions: >
+        How long to wait before asking GitHub again about the same work package. Between 10 and 3600, empty for
+        the default.
+    check:
+      heading: Check connection
+      instructions: >
+        Asks GitHub whether the saved token is accepted and can see the saved places to search. Save your changes
+        first.
+      button: Check connection
+      accepted: GitHub accepted the token.
+      user: "It belongs to %{login}."
+      limits: >
+        Requests left: %{search_remaining} of %{search_limit} searches this minute, %{core_remaining} of
+        %{core_limit} other requests this hour.
+      scope_found: found
+      scope_missing: not found, or the token has no access to it
+      rejected: GitHub rejected the token. Check that it is correct and has not expired or been revoked.
+      rate_limited: GitHub's rate limit is reached. Try again in %{seconds} seconds.
+      failed: "GitHub could not be asked (%{reason}). Check that this server can reach api.github.com."
+    projects_overriding:
+      one: "1 project uses settings of its own."
+      other: "%{count} projects use settings of their own."
+    project:
+      menu: GitHub
+      title: GitHub live sync
+      intro: >
+        When a work package of this project is opened, OpenProject searches GitHub for pull requests and branches that
+        reference it. By default it does so with the settings of the instance. Below, this project can search elsewhere
+        or with a token of its own. Only work packages of this project are linked.
+      status:
+        own: This project uses its own settings.
+        instance: This project uses the settings of the instance.
+        disabled: >
+          Live sync is off for this project. Save the places to search below, or ask an administrator to set up live sync
+          for the instance. Webhooks keep working as before.
+      access_token:
+        saved: This project has a token of its own. Enter a new one to replace it.
+        instance: The token of the instance is used. Enter a token to use your own.
+        remove: Remove this project's token (use the token of the instance)
+        instructions: >
+          Optional. Needs read access only: for a fine-grained token Pull requests, Checks and Contents (read-only) on the
+          repositories to look at. The token is not shown again after saving. Leave this field empty to keep what is
+          saved.
+      scopes:
+        instructions: >
+          Required. One per line, or separated by spaces or commas: a repository (owner/repository) or an owner such as
+          an organization (it covers all of its repositories). At most %{max} entries. These replace the places to search
+          of the instance.
+      ttl:
+        instructions: >
+          How long to wait before asking GitHub again about the same work package. Between 10 and 3600. Empty to use
+          the setting of the instance.
+      reset_instructions: To stop overriding the settings of the instance, remove the settings of this project.
+      reset_button: Use the settings of the instance
+      reset_confirm: Remove the settings of this project and use those of the instance?
+      reset: This project now uses the settings of the instance.
+      check_instructions: >
+        Asks GitHub whether the token this project uses is accepted and can see the places it searches. Save your
+        changes first.
+    errors:
+      project_needs_scopes: >
+        Enter at least one place to search. To go back to the settings of the instance, use "Use the settings of the
+        instance".
+      ignored_scopes: "These places to search are not understood: %{entries}. Use owner/repository or owner."
+      too_many_scopes: "At most %{max} places to search are possible."
+      unknown_user: "There is no active user with the login %{login}."
+      invalid_ttl: "The seconds between checks must be a number between %{min} and %{max}."
   plugin_openproject_github_integration:
     name: "OpenProject GitHub Integration"
     description: "Integrates OpenProject and GitHub for a better workflow"

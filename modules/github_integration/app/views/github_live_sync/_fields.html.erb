@@ -1,0 +1,93 @@
+<%#-- copyright
+OpenProject is an open source project management software.
+Copyright (C) the OpenProject GmbH
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 3.
+
+OpenProject is a fork of ChiliProject, which is a fork of Redmine. The copyright follows:
+Copyright (C) 2006-2013 Jean-Philippe Lang
+Copyright (C) 2010-2013 the ChiliProject Team
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation; either version 2
+of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+See COPYRIGHT and LICENSE files for more details.
+
+++#%>
+
+<section class="form--section">
+  <div class="form--field">
+    <%= styled_label_tag "github_live_sync_access_token", t("github_live_sync.access_token.label") %>
+    <div class="form--field-container">
+      <%= styled_password_field_tag "github_live_sync[access_token]",
+                                    nil,
+                                    id: "github_live_sync_access_token",
+                                    autocomplete: "new-password",
+                                    placeholder: token_placeholder,
+                                    container_class: "-wide" %>
+    </div>
+    <div class="form--field-instructions"><%= token_instructions %></div>
+  </div>
+
+  <% if remove_token_checkbox %>
+    <div class="form--field">
+      <%= styled_label_tag "github_live_sync_remove_token", remove_token_label %>
+      <div class="form--field-container">
+        <%= styled_check_box_tag "github_live_sync[remove_token]", "1", false,
+                                 id: "github_live_sync_remove_token", container_class: "-xslim" %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="form--field">
+    <%= styled_label_tag "github_live_sync_scopes", t("github_live_sync.scopes.label") %>
+    <div class="form--field-container">
+      <%= styled_text_area_tag "github_live_sync[scopes]",
+                               values[:scopes],
+                               id: "github_live_sync_scopes",
+                               rows: 4,
+                               container_class: "-wide" %>
+    </div>
+    <div class="form--field-instructions"><%= scopes_instructions %></div>
+  </div>
+
+  <% if with_user %>
+    <div class="form--field">
+      <%= styled_label_tag "github_live_sync_user_login", t("github_live_sync.user.label") %>
+      <div class="form--field-container">
+        <%= styled_text_field_tag "github_live_sync[user_login]",
+                                  values[:user_login],
+                                  id: "github_live_sync_user_login",
+                                  autocomplete: "off",
+                                  container_class: "-middle" %>
+      </div>
+      <div class="form--field-instructions"><%= t("github_live_sync.user.instructions") %></div>
+    </div>
+  <% end %>
+
+  <div class="form--field">
+    <%= styled_label_tag "github_live_sync_ttl", t("github_live_sync.ttl.label") %>
+    <div class="form--field-container">
+      <%= styled_text_field_tag "github_live_sync[ttl]",
+                                values[:ttl],
+                                id: "github_live_sync_ttl",
+                                size: 6,
+                                inputmode: "numeric",
+                                placeholder: OpenProject::GithubIntegration::LiveSync::Configuration::DEFAULT_TTL.to_s,
+                                container_class: "-xslim" %>
+    </div>
+    <div class="form--field-instructions"><%= ttl_instructions %></div>
+  </div>
+</section>
