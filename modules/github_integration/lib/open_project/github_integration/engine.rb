@@ -38,7 +38,11 @@ module OpenProject::GithubIntegration
     def self.settings
       {
         default: {
-          "github_user_id" => nil
+          "github_user_id" => nil,
+          # Live sync, see OpenProject::GithubIntegration::LiveSync::Configuration
+          "github_access_token" => nil,
+          "github_live_search_scopes" => nil,
+          "github_live_search_ttl" => nil
         }
       }
     end
@@ -59,7 +63,27 @@ module OpenProject::GithubIntegration
                   if: ->(_) { OpenProject::FeatureDecisions.deploy_targets_active? && User.current.admin? },
                   caption: :label_github_integration,
                   icon: "mark-github"
+
+        menu.push :admin_github_live_sync,
+                  { controller: "/admin/github_live_sync", action: "show" },
+                  if: ->(_) { User.current.admin? },
+                  caption: :label_github_live_sync,
+                  icon: "mark-github"
       end
+
+      # Where a project looks on GitHub, overriding the instance wide settings. Like
+      # the settings of the GitLab module, this is for those who may edit the project
+      # and is not mapped to a permission of its own: the controller authorizes
+      # `edit_project` explicitly, so the menu cannot derive a permission from the URL.
+      menu :project_menu,
+           :settings_github,
+           { controller: "/projects/settings/github", action: :show },
+           caption: :"github_live_sync.project.menu",
+           parent: :settings,
+           skip_permissions_check: true,
+           if: ->(project) {
+             project.module_enabled?(:github) && User.current.allowed_in_project?(:edit_project, project)
+           }
 
       project_module(:github, dependencies: :work_package_tracking) do
         permission(:show_github_content,
@@ -90,7 +114,7 @@ module OpenProject::GithubIntegration
            caption: :project_module_github
     end
 
-    patches %w[WorkPackage]
+    patches %w[WorkPackage Project]
 
     initializer "github.register_hook" do
       ::OpenProject::Webhooks.register_hook "github" do |hook, environment, params, user|

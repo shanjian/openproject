@@ -37,6 +37,10 @@ module API
 
         resources :github_pull_requests do
           get do
+            # Asks GitHub for new pull requests first (if configured), so the work
+            # package does not depend on webhooks reaching OpenProject.
+            OpenProject::GithubIntegration::LiveSync.refresh_pull_requests(@work_package)
+
             path = api_v3_paths.github_pull_requests_by_work_package(@work_package.id)
             GithubPullRequestCollectionRepresenter.new(@github_pull_requests,
                                                        @github_pull_requests.count,

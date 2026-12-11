@@ -1,0 +1,79 @@
+<%#-- copyright
+OpenProject is an open source project management software.
+Copyright (C) the OpenProject GmbH
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License version 3.
+
+OpenProject is a fork of ChiliProject, which is a fork of Redmine. The copyright follows:
+Copyright (C) 2006-2013 Jean-Philippe Lang
+Copyright (C) 2010-2013 the ChiliProject Team
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation; either version 2
+of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+See COPYRIGHT and LICENSE files for more details.
+
+++#%>
+
+<% html_title t(:label_administration), t(:label_github_live_sync) %>
+
+<%=
+  render(Primer::OpenProject::PageHeader.new) do |header|
+    header.with_title { t(:label_github_live_sync) }
+    header.with_breadcrumbs(
+      [{ href: admin_index_path, text: t("label_administration") },
+       t(:label_github_live_sync)]
+    )
+  end
+%>
+
+<p><%= t("github_live_sync.intro") %></p>
+
+<% if @configuration.enabled? %>
+  <%= render(Primer::Alpha::Banner.new(scheme: :success, mb: 3)) { t("github_live_sync.status.enabled") } %>
+<% else %>
+  <%= render(Primer::Alpha::Banner.new(scheme: :warning, mb: 3)) { t("github_live_sync.status.disabled") } %>
+<% end %>
+
+<% if @projects_overriding.positive? %>
+  <p><%= t("github_live_sync.projects_overriding", count: @projects_overriding) %></p>
+<% end %>
+
+<%= render "github_live_sync/check_result", check: @check if @check %>
+
+<%= styled_form_tag admin_github_live_sync_path, method: :patch, class: "form" do %>
+  <%=
+    render "github_live_sync/fields",
+           values: @values,
+           with_user: true,
+           token_placeholder: (t("github_live_sync.access_token.saved") if @configuration.token.present?),
+           remove_token_checkbox: @configuration.token.present?,
+           remove_token_label: t("github_live_sync.access_token.remove"),
+           token_instructions: t("github_live_sync.access_token.instructions"),
+           scopes_instructions: t(
+             "github_live_sync.scopes.instructions",
+             max: OpenProject::GithubIntegration::LiveSync::Configuration::MAX_SCOPES
+           ),
+           ttl_instructions: t("github_live_sync.ttl.instructions")
+  %>
+
+  <%= styled_button_tag t(:button_save), class: "-primary -with-icon icon-checkmark" %>
+<% end %>
+
+<hr class="form--separator">
+
+<h3><%= t("github_live_sync.check.heading") %></h3>
+<p><%= t("github_live_sync.check.instructions") %></p>
+<%= button_to t("github_live_sync.check.button"), check_admin_github_live_sync_path, class: "button", form_class: "form" %>

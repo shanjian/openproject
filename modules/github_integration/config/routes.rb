@@ -28,4 +28,19 @@
 
 Rails.application.routes.draw do
   resources :deploy_targets, only: %i[index new create destroy]
+
+  scope "projects/:project_id", as: "project", module: "projects" do
+    namespace "settings" do
+      get "github" => "github#show", as: :github
+      patch "github" => "github#update"
+      delete "github" => "github#destroy"
+      post "github/check" => "github#check", as: :github_check
+    end
+  end
+
+  namespace :admin do
+    resource :github_live_sync, only: %i[show update], controller: "github_live_sync" do
+      post :check
+    end
+  end
 end

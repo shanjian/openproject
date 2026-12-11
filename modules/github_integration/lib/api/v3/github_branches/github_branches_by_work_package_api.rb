@@ -40,6 +40,10 @@ module API
 
         resources :github_branches do
           get do
+            # Asks GitHub for new and deleted branches first (if configured), so the
+            # work package does not depend on webhooks reaching OpenProject.
+            OpenProject::GithubIntegration::LiveSync.refresh_branches(@work_package)
+
             path = api_v3_paths.github_branches_by_work_package(@work_package.id)
             GithubBranchCollectionRepresenter.new(@github_branches,
                                                   @github_branches.count,

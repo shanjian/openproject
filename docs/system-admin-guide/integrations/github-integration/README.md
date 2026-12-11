@@ -99,6 +99,59 @@ _Earlier version may have used the `api_key` parameter. In OpenProject 10.4, it 
 
 Now the integration is set up on both sides and you can use it.
 
+## Alternative: OpenProject asks GitHub (no webhooks)
+
+Webhooks only work when GitHub can reach OpenProject. If your OpenProject runs behind a VPN or a firewall, you can let OpenProject ask GitHub instead. For this, OpenProject only needs to be able to make outgoing HTTPS requests to `api.github.com`; nothing has to be opened for GitHub, and no webhook has to be created.
+
+Whenever someone opens a work package, OpenProject searches the repositories you configured for pull requests that mention the work package (see [Branches](#branches) for how branches are matched) and stores what it finds, just like it does for webhooks. Because the GitHub tab and the counter on its tab header both request this data, the tab is up to date as soon as the work package is opened. Both ways can be used side by side.
+
+### Setup
+
+1. Create an access token on GitHub, preferably for a dedicated GitHub user. It only needs read access: for a fine-grained token, **Pull requests**, **Checks** and **Contents** (read-only) on the repositories to look at. For a classic token, the `repo` scope is needed for private repositories, and no scope at all for public ones.
+2. In OpenProject, go to *Administration* > *GitHub live sync* and fill in the form. These settings apply to all projects, unless a project has settings of its own (see [below](#settings-per-project)):
+
+    | Field                       | Meaning                                                                                                                                                                                                                                                                  |
+    | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+    | **GitHub access token**     | The token from step 1. It is never shown again after saving: leave the field empty to keep the saved token, enter a new one to replace it, or tick **Remove the saved token**. The token is also used for the deploy status check, if enabled.                           |
+    | **Places to search**        | One per line, or separated by spaces or commas. An entry is either a repository (`owner/repository`) or an owner (`my-organization`, covering all repositories of that user or organization). At most 20 entries. Entries that are not understood are rejected on saving. |
+    | **Link as user**            | The login of the OpenProject user pull requests and branches are linked as, i.e. the user created under [OpenProject](#openproject). Only work packages this user may see and comment on are linked. Left empty, the system user is used, which may link to *every* work package, so **set this**. |
+    | **Seconds between checks**  | How long to wait before asking GitHub again about the same work package. Between 10 and 3600, empty for the default of 60.                                                                                                                                                |
+
+3. Click **Save**, then **Check connection**. OpenProject asks GitHub whether it accepts the saved token, whose token it is, how many requests are left, and whether each place to search can be seen. A place that is *not found* is either misspelled or not accessible to the token.
+4. Open a work package that is mentioned in a pull request, or that has a branch named as described under [Branches](#branches). The GitHub tab shows them after a moment.
+
+Live sync is switched off until both a token and at least one place to search are saved. The values are stored in the plugin settings (`Setting.plugin_openproject_github_integration`, with the keys `github_access_token`, `github_live_search_scopes`, `github_user_id` and `github_live_search_ttl`), so they can also be set from the Rails console.
+
+### Settings per project
+
+The settings above apply to all projects. A project can use settings of its own instead, for example to look at other repositories, or to use a token that can only see the repositories of that project. A project administrator (anybody who may edit the project) does this under *Project settings* > *GitHub*, which is available when the GitHub module is enabled for the project.
+
+| Field                       | Meaning                                                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **GitHub access token**     | Optional. Without one, the token of the instance is used. Handled like the instance's token: it is never shown again, and an empty field keeps it. Tick **Remove this project's token** to use the instance's again. |
+| **Places to search**        | Required. They *replace* the places of the instance for this project. The same rules apply.                                                                                          |
+| **Seconds between checks**  | Optional. Without one, the setting of the instance is used.                                                                                                                          |
+
+A few things to know about them:
+
+* A project that saved places to search uses its settings **instead of** the instance's, not in addition to them. To go back to the settings of the instance, use **Use the settings of the instance**, which removes the settings of the project.
+* Only work packages of the project itself are linked, even if a pull request or branch mentions work packages of other projects. Other projects are not affected. There is no *Link as user* here: as the project can only link its own work packages, the system user is used.
+* The settings are not inherited by subprojects, and they are not copied when a project is copied. A project that does not have the GitHub module enabled does not show anything from GitHub, whichever settings exist.
+* The token of a project does not need the instance to have live sync set up. A project can use live sync on its own, with a token and places of its own.
+* **Check connection** on that page checks what is saved for the project, with the token the project uses.
+* The tokens are stored as they are in the database, like other credentials in the settings of OpenProject (for example the SMTP password). Use read-only tokens, limited to the repositories needed.
+* The administration page tells how many projects use settings of their own.
+
+### What to expect
+
+* Pull requests are found when their description contains `OP#<work package ID>` or a link to the work package, like for webhooks. Mentions in comments (which webhooks pick up through the `issue_comment` event) are not searched for.
+* Only branches following the pattern `<type>/<work package ID>-<title>` are looked for, in lowercase. Branches that are named with `OP#<work package ID>` instead are kept up to date once they are known (for example from a webhook), but not discovered.
+* Branches are looked up per repository, which costs one request per repository each time a work package is refreshed. At most 20 repositories are looked at: the ones listed explicitly (`owner/repository`) first, then the most recently pushed to of the owners. If you have more, list the relevant repositories explicitly.
+* Nothing is added to the Activity tab: that is driven by events, and without webhooks there are none. Only the contents of the GitHub tab are brought up to date. Work packages nobody opens are not refreshed.
+* The first time a work package is opened, loading its GitHub tab takes a second or two longer. After that, GitHub is asked at most once per `github_live_search_ttl` seconds for the same work package.
+* GitHub limits how often it can be asked (30 searches per minute and 5,000 other requests per hour for a token). When the limit is reached, or GitHub cannot be reached at all, OpenProject keeps showing what it has stored and tries again later. The reasons are written to the log with the prefix "GitHub live sync".
+* Only GitHub.com is supported, not GitHub Enterprise Server.
+
 ## Using GitHub integration
 
 ### Branches
