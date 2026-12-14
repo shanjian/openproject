@@ -2075,6 +2075,7 @@ en:
               cannot_add_child_because_of_lack_of_permission: "Cannot add child because you don't have permissions to edit the selected work package."
               blank: "ID can't be blank."
             assigned_to:
+              does_not_exist: "The specified assignee does not exist."
               format: "%{message}"
             done_ratio:
               does_not_match_work_and_remaining_work: "does not match Work and Remaining work"
