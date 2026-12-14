@@ -662,7 +662,7 @@ RSpec.describe API::V3::WorkPackages::WorkPackagePayloadRepresenter do
 
       before do
         work_package.assigned_to_id = 1
-        allow(Principal).to receive(:visible).with(user).and_return(instance_double(ActiveRecord::Relation, exists?: true))
+        allow(Principal).to receive(:find_by).and_return(instance_double(Principal, visible?: true))
       end
 
       context "with a user" do
@@ -685,7 +685,7 @@ RSpec.describe API::V3::WorkPackages::WorkPackagePayloadRepresenter do
 
       before do
         work_package.responsible_id = 1
-        allow(Principal).to receive(:visible).with(user).and_return(instance_double(ActiveRecord::Relation, exists?: true))
+        allow(Principal).to receive(:find_by).and_return(instance_double(Principal, visible?: true))
       end
 
       context "with a user" do
