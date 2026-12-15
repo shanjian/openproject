@@ -47,7 +47,6 @@ module TimeEntries
     validate :validate_project_is_set
     validate :validate_entity
     validate :validate_user
-    validate :validate_user_exists
 
     validates :spent_on,
               date: { before_or_equal_to: Proc.new { Date.new(9999, 12, 31) },
@@ -99,17 +98,12 @@ module TimeEntries
       errors.add :entity, :invalid if entity_invisible? || entity_not_in_project?
     end
 
-    def validate_user_exists
-      errors.add :user_id, :does_not_exist if model.user.is_a?(Users::InexistentUser)
-    end
-
     def validate_user
-      return unless model.user || model.user_id_changed?
-      return if model.user.is_a?(Users::InexistentUser)
+      return unless model.user_id_changed?
       return if model.user == model.logged_by
 
       if user_invisible?
-        errors.add :user_id, :invalid
+        errors.add :user_id, :does_not_exist
       end
     end
 
