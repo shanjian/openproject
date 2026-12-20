@@ -151,7 +151,7 @@ class LdapAuthSource < ApplicationRecord
   end
 
   # Get the user's dn and any attributes for them, given their login
-  def get_user_attributes(login)
+  def get_user_attributes(login) # rubocop:disable Metrics/AbcSize
     ldap_con = initialize_ldap_con(account, account_password)
 
     attrs = {}
