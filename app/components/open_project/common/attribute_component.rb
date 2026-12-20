@@ -61,7 +61,7 @@ module OpenProject
       end
 
       def full_text
-        @full_text ||= format ? helpers.format_text(description) : description
+        @full_text ||= format ? helpers.format_text(description) : ERB::Util.html_escape(description)
       end
 
       def display_expand_button_value
