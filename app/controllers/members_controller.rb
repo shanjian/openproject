@@ -42,9 +42,9 @@ class MembersController < ApplicationController
   def create # rubocop:disable Metrics/AbcSize
     overall_result = []
 
-    find_or_create_users(send_notification: true) do |member_params, contract_class|
+    find_or_create_users(send_notification: true) do |member_params|
       service_call = Members::CreateService
-                       .new(user: current_user, contract_class:)
+                       .new(user: current_user)
                        .call(member_params)
 
       overall_result.push(service_call)
