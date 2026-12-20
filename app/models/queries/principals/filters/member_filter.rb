@@ -35,6 +35,12 @@ class Queries::Principals::Filters::MemberFilter < Queries::Principals::Filters:
     :member
   end
 
+  # Only projects the current user can see are taken into account, so that
+  # the memberships of other projects cannot be probed through this filter.
+  def value_objects
+    Project.visible.where(id: values)
+  end
+
   def apply_to(query_scope)
     case operator
     when "="
