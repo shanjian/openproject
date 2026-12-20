@@ -49,7 +49,7 @@ RSpec.describe OpenProject::TextFormatting, "script schemes in links" do # ruboc
 
       let(:expected) do
         <<~EXPECTED
-          <p class="op-uc-p">A link with <a rel="noopener noreferrer nofollow" target="_top" class="op-uc-link">click here</a></p>
+          <p class="op-uc-p">A link with <a rel="noopener noreferrer" target="_top" class="op-uc-link">click here</a></p>
         EXPECTED
       end
     end
@@ -63,7 +63,7 @@ RSpec.describe OpenProject::TextFormatting, "script schemes in links" do # ruboc
 
       let(:expected) do
         <<~EXPECTED
-          <p class="op-uc-p">A link with <a rel="noopener noreferrer nofollow" target="_top" class="op-uc-link">click here</a></p>
+          <p class="op-uc-p">A link with <a rel="noopener noreferrer" target="_top" class="op-uc-link">click here</a></p>
         EXPECTED
       end
     end
@@ -77,7 +77,7 @@ RSpec.describe OpenProject::TextFormatting, "script schemes in links" do # ruboc
 
       let(:expected) do
         <<~EXPECTED
-          <p class="op-uc-p">A link with <a rel="noopener noreferrer nofollow" target="_top" class="op-uc-link">payload</a></p>
+          <p class="op-uc-p">A link with <a rel="noopener noreferrer" target="_top" class="op-uc-link">payload</a></p>
         EXPECTED
       end
     end
@@ -91,7 +91,7 @@ RSpec.describe OpenProject::TextFormatting, "script schemes in links" do # ruboc
 
       let(:expected) do
         <<~EXPECTED
-          <p class="op-uc-p">A link with <a href="ftp://example.org" rel="noopener noreferrer nofollow" target="_top" class="op-uc-link">files</a></p>
+          <p class="op-uc-p">A link with <a href="ftp://example.org" rel="noopener noreferrer" target="_top" class="op-uc-link">files</a></p>
         EXPECTED
       end
     end

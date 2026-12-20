@@ -579,7 +579,9 @@ RSpec.describe "API v3 Work package resource",
               let(:user_href) { api_v3_paths.user hidden_user.id }
 
               before do
-                work_package.update_columns(assigned_to_id: hidden_user.id, responsible_id: hidden_user.id)
+                work_package.update_columns(assigned_to_id: hidden_user.id,
+                                            responsible_id: hidden_user.id,
+                                            reviewer_id: hidden_user.id)
               end
 
               include_context "patch request"

@@ -65,13 +65,14 @@ RSpec.describe Projects::RowComponent, type: :component do
 
     let(:project) { create(:project) }
     let(:user) { create(:user, member_with_permissions: { project => %i[view_project view_project_attributes] }) }
+    let(:column) { Queries::Projects::Selects::CustomComment.new(:"cfc_#{custom_field.id}") }
     let(:table) do
-      instance_double(Projects::TableComponent,
-                      columns: [Queries::Projects::Selects::CustomComment.new(:"cfc_#{custom_field.id}")],
-                      favorited_project_ids: [])
+      instance_double(Projects::TableComponent, columns: [column], favorited_project_ids: [])
     end
 
     before do
+      # The caption is not what is under test here
+      allow(column).to receive(:caption).and_return(custom_field.name)
       custom_field.project_custom_field_project_mappings.create!(project:)
       CustomComment.create!(custom_field:,
                             customized: project,
