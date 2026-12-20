@@ -58,6 +58,7 @@ module API
             ResponsibleFilter: "ProjectMembersFilter",
             ReviewerFilter: "ProjectMembersFilter",
             AssignedToFilter: "ProjectMembersFilter",
+            AssigneeOrReviewerFilter: "ProjectMembersFilter",
             SharedWithUserFilter: "AccessToProjectFilter",
             WatcherFilter: "UserFilter"
           }
