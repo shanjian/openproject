@@ -4422,6 +4422,7 @@ en:
     active_or_archived: "Active or archived"
     assigned_to_role: "Assignee's role"
     assignee_or_group: "Assignee or belonging group"
+    assignee_or_reviewer: "Assignee or reviewer"
     member_of_group: "Assignee's group"
     name_or_identifier: "Name or identifier"
     only_subproject_id: "Only subproject"

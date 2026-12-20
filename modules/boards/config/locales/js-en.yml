@@ -34,6 +34,8 @@ en:
       quick_filters:
         assignee_all: 'All assignees'
         assignee_unassigned: 'Unassigned'
+        include_reviews: 'Include reviews'
+        include_reviews_title: 'Also show the work packages this person is the reviewer of'
         version_all: 'All versions'
         version_none: 'No version'
       error_attribute_not_writable: "Cannot move the work package, %{attribute} is not writable."

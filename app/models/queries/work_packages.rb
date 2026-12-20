@@ -33,6 +33,7 @@ module Queries::WorkPackages
     filter Filter::AncestorFilter
     filter Filter::AssignedToFilter
     filter Filter::AssigneeOrGroupFilter
+    filter Filter::AssigneeOrReviewerFilter
     filter Filter::AttachmentContentFilter
     filter Filter::AttachmentFileNameFilter
     filter Filter::AuthorFilter

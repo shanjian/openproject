@@ -43,6 +43,10 @@ interface QuickFilterOption {
 const QUICK_FILTER_ALL = '__all__';
 const QUICK_FILTER_NONE = '__none__';
 
+const ASSIGNEE_FILTER_KEYS = ['assignee', 'assignee_id', 'assigned_to_id'];
+const ASSIGNEE_OR_REVIEWER_FILTER_KEY = 'assigneeOrReviewer';
+const INCLUDE_REVIEWS_STORAGE_KEY = 'openProject-boardQuickFilters-includeReviews';
+
 @Component({
   selector: 'board-filter',
   templateUrl: './board-filter.component.html',
@@ -57,6 +61,11 @@ export class BoardFilterComponent extends UntilDestroyedMixin implements AfterVi
 
   selectedAssignee = QUICK_FILTER_ALL;
 
+  readonly quickFilterNone = QUICK_FILTER_NONE;
+
+  /** Whether picking a person in the assignee quick filter also matches them as reviewer. */
+  includeReviews = false;
+
   selectedVersion = QUICK_FILTER_ALL;
 
   assigneeOptions:QuickFilterOption[] = [];
@@ -68,6 +77,8 @@ export class BoardFilterComponent extends UntilDestroyedMixin implements AfterVi
     version: this.I18n.t('js.work_packages.properties.version'),
     assignee_all: this.I18n.t('js.boards.quick_filters.assignee_all'),
     assignee_unassigned: this.I18n.t('js.boards.quick_filters.assignee_unassigned'),
+    include_reviews: this.I18n.t('js.boards.quick_filters.include_reviews'),
+    include_reviews_title: this.I18n.t('js.boards.quick_filters.include_reviews_title'),
     version_all: this.I18n.t('js.boards.quick_filters.version_all'),
     version_none: this.I18n.t('js.boards.quick_filters.version_none'),
   };
@@ -115,6 +126,7 @@ export class BoardFilterComponent extends UntilDestroyedMixin implements AfterVi
         this.updateChecksumOnFilterChanges();
 
         if (this.showQuickFilters) {
+          this.includeReviews = this.storedIncludeReviews();
           this.observeQuickFilterSelection();
           void this.initializeQuickFilters();
         }
@@ -123,12 +135,27 @@ export class BoardFilterComponent extends UntilDestroyedMixin implements AfterVi
 
   onAssigneeQuickFilterChange(key:string) {
     this.selectedAssignee = key;
-    this.applyQuickFilterSelection('assignee', key, this.assigneeOptions);
+    this.applyAssigneeQuickFilter();
+  }
+
+  onIncludeReviewsChange(includeReviews:boolean) {
+    this.includeReviews = includeReviews;
+    window.OpenProject.guardedLocalStorage(INCLUDE_REVIEWS_STORAGE_KEY, String(includeReviews));
+
+    // Only a picked person is affected; re-applying "all" or "unassigned" would
+    // just reload the board for nothing.
+    if (this.selectedAssigneeOption()?.operator === '=') {
+      this.applyAssigneeQuickFilter();
+    }
   }
 
   onVersionQuickFilterChange(key:string) {
     this.selectedVersion = key;
-    this.applyQuickFilterSelection('version', key, this.versionOptions);
+    this.applyQuickFilterSelection(
+      this.currentFilterKey('version'),
+      this.versionOptions.find((option) => option.key === key),
+      this.filterKeys('version'),
+    );
   }
 
   private updateChecksumOnFilterChanges() {
@@ -287,30 +314,72 @@ export class BoardFilterComponent extends UntilDestroyedMixin implements AfterVi
     return !!this.valueIdentifier(assignee);
   }
 
-  private applyQuickFilterSelection(
-    filterName:'assignee'|'version',
-    key:string,
-    options:QuickFilterOption[],
-  ) {
-    const filterKey = this.currentFilterKey(filterName);
-    const selected = options.find((option) => option.key === key);
+  // A picked person filters on "assignee or reviewer" when reviews are
+  // included, otherwise on the assignee alone. "Unassigned" always means no
+  // assignee. Either filter replaces the other, so the board reloads once.
+  private applyAssigneeQuickFilter() {
+    const selected = this.selectedAssigneeOption();
+    const filterKey = selected?.operator === '=' && this.includeReviews
+      ? ASSIGNEE_OR_REVIEWER_FILTER_KEY
+      : this.plainAssigneeFilterKey();
 
+    this.applyQuickFilterSelection(filterKey, selected, this.filterKeys('assignee'));
+  }
+
+  private selectedAssigneeOption():QuickFilterOption|undefined {
+    return this.assigneeOptions.find((option) => option.key === this.selectedAssignee);
+  }
+
+  // The key of the board's own assignee filter, if it has one under a legacy
+  // name, so that the quick filter overrides it in place.
+  private plainAssigneeFilterKey():string {
+    const key = this.currentFilterKey('assignee');
+    return ASSIGNEE_FILTER_KEYS.includes(key) ? key : 'assignee';
+  }
+
+  private applyQuickFilterSelection(
+    filterKey:string,
+    selected:QuickFilterOption|undefined,
+    replacedKeys:string[],
+  ) {
     if (!selected || selected.operator === 'all') {
-      this.boardFilters.setTemporary(filterKey, null);
+      this.boardFilters.setTemporary(filterKey, null, replacedKeys);
       return;
     }
 
-    this.boardFilters.setTemporary(filterKey, {
-      [filterKey]: {
-        operator: selected.operator,
-        values: selected.values,
+    this.boardFilters.setTemporary(
+      filterKey,
+      {
+        [filterKey]: {
+          operator: selected.operator,
+          values: selected.values,
+        },
       },
-    });
+      replacedKeys,
+    );
   }
 
   private syncQuickFilterSelections() {
     this.selectedAssignee = this.selectedQuickFilter('assignee', this.assigneeOptions);
     this.selectedVersion = this.selectedQuickFilter('version', this.versionOptions);
+    this.syncIncludeReviews();
+  }
+
+  // Reflect the filter actually applied for a picked person. Without one
+  // ("all", "unassigned") the checkbox keeps the user's choice.
+  private syncIncludeReviews() {
+    const entry = this.currentFilterEntry('assignee');
+    const key = entry && Object.keys(entry)[0];
+
+    if (key === ASSIGNEE_OR_REVIEWER_FILTER_KEY) {
+      this.includeReviews = true;
+    } else if (entry && key && entry[key].operator === '=') {
+      this.includeReviews = false;
+    }
+  }
+
+  private storedIncludeReviews():boolean {
+    return window.OpenProject.guardedLocalStorage(INCLUDE_REVIEWS_STORAGE_KEY) === 'true';
   }
 
   private selectedQuickFilter(
@@ -322,7 +391,9 @@ export class BoardFilterComponent extends UntilDestroyedMixin implements AfterVi
       return QUICK_FILTER_ALL;
     }
 
-    if (filter.operator === '!*') {
+    // "Unassigned" only stands for the plain assignee filter; "assignee or
+    // reviewer is empty" (set in the filter panel) is a different set.
+    if (filter.operator === '!*' && this.currentFilterKey(filterName) !== ASSIGNEE_OR_REVIEWER_FILTER_KEY) {
       return QUICK_FILTER_NONE;
     }
 
@@ -359,7 +430,7 @@ export class BoardFilterComponent extends UntilDestroyedMixin implements AfterVi
 
   private filterKeys(filterName:'assignee'|'version'):string[] {
     if (filterName === 'assignee') {
-      return ['assignee', 'assignee_id', 'assigned_to_id'];
+      return [...ASSIGNEE_FILTER_KEYS, ASSIGNEE_OR_REVIEWER_FILTER_KEY];
     }
 
     return ['version', 'version_id'];

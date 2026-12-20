@@ -119,6 +119,25 @@ RSpec.describe "API v3 Work package resource",
       end
     end
 
+    context "with filtering by assignee or reviewer" do
+      before { get path }
+
+      subject { last_response }
+
+      let(:path) { api_v3_paths.path_for :work_packages, filters: }
+      let(:filters) { [{ assigneeOrReviewer: { operator: "=", values: ["me"] } }] }
+
+      let(:colleague) { create(:user, member_with_roles: { project => role }) }
+      let(:assigned_work_package) { create(:work_package, project:, assigned_to: current_user) }
+      let(:review_work_package) { create(:work_package, project:, assigned_to: colleague, reviewer: current_user) }
+      let(:colleague_work_package) { create(:work_package, project:, assigned_to: colleague) }
+      let(:work_packages) { [work_package, assigned_work_package, review_work_package, colleague_work_package] }
+
+      it_behaves_like "API V3 collection response", 2, 2, "WorkPackage", "WorkPackageCollection" do
+        let(:elements) { [assigned_work_package, review_work_package] }
+      end
+    end
+
     context "with a user not seeing any work packages" do
       # Create a public project so that the non-member permission has something to attach to
       let!(:public_project) { create(:project, public: true, active: true) }

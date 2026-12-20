@@ -30,6 +30,7 @@ get:
 
         - assigned_to
         - assignee_or_group
+        - assignee_or_reviewer
         - attachment_base
         - attachment_content
         - attachment_file_name

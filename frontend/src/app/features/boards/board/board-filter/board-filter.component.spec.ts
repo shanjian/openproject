@@ -1,6 +1,8 @@
 import { of } from 'rxjs';
 import { HalResource } from 'core-app/features/hal/resources/hal-resource';
+import { ApiV3Filter } from 'core-app/shared/helpers/api-v3/api-v3-filter-builder';
 import { BoardFilterComponent } from './board-filter.component';
+import { BoardFiltersService } from './board-filters.service';
 
 interface TestOption {
   identifier?:string;
@@ -113,5 +115,130 @@ describe('BoardFilterComponent#initializeQuickFilters', () => {
     await (component as unknown as { initializeQuickFilters():Promise<void> }).initializeQuickFilters();
 
     expect(detectChanges).not.toHaveBeenCalled();
+  });
+});
+
+describe('BoardFilterComponent "include reviews" quick filter', () => {
+  const statusFilter:ApiV3Filter = { status: { operator: 'o', values: [] } };
+  const roy = { key: 'id:7', label: 'Roy', operator: '=' as const, values: ['7'], identifier: '7' };
+  const assigneeOptions = [
+    { key: '__all__', label: 'All assignees', operator: 'all' as const, values: [] },
+    { key: '__none__', label: 'Unassigned', operator: '!*' as const, values: [] },
+    roy,
+  ];
+
+  let boardFilters:BoardFiltersService;
+  let component:BoardFilterComponent;
+  let stored:Record<string, string>;
+  let originalOpenProject:unknown;
+
+  // Built on the prototype (as above) to avoid the large DI constructor, with a
+  // real BoardFiltersService so the applied filters can be checked.
+  const buildComponent = (persisted:ApiV3Filter[] = [statusFilter]) => {
+    boardFilters = new BoardFiltersService();
+    boardFilters.initialize(persisted);
+    component = Object.create(BoardFilterComponent.prototype) as BoardFilterComponent;
+    Object.assign(component, {
+      boardFilters,
+      assigneeOptions,
+      versionOptions: [],
+      selectedAssignee: '__all__',
+      selectedVersion: '__all__',
+      includeReviews: false,
+    });
+  };
+
+  beforeEach(() => {
+    stored = {};
+    originalOpenProject = (window as unknown as { OpenProject:unknown }).OpenProject;
+    (window as unknown as { OpenProject:unknown }).OpenProject = {
+      guardedLocalStorage: (key:string, value?:string) => {
+        if (value === undefined) {
+          return stored[key];
+        }
+        stored[key] = value;
+        return undefined;
+      },
+    };
+    buildComponent();
+  });
+
+  afterEach(() => {
+    (window as unknown as { OpenProject:unknown }).OpenProject = originalOpenProject;
+  });
+
+  it('filters on the assignee alone when reviews are not included', () => {
+    component.onAssigneeQuickFilterChange('id:7');
+
+    expect(boardFilters.current).toEqual([statusFilter, { assignee: { operator: '=', values: ['7'] } }]);
+  });
+
+  it('filters on assignee or reviewer when reviews are included', () => {
+    component.includeReviews = true;
+    component.onAssigneeQuickFilterChange('id:7');
+
+    expect(boardFilters.current).toEqual([statusFilter, { assigneeOrReviewer: { operator: '=', values: ['7'] } }]);
+  });
+
+  it('keeps "Unassigned" on the assignee alone', () => {
+    component.includeReviews = true;
+    component.onAssigneeQuickFilterChange('__none__');
+
+    expect(boardFilters.current).toEqual([statusFilter, { assignee: { operator: '!*', values: [] } }]);
+  });
+
+  it('switches the filter of a picked person when the box is toggled, and remembers the choice', () => {
+    component.onAssigneeQuickFilterChange('id:7');
+
+    component.onIncludeReviewsChange(true);
+
+    expect(boardFilters.current).toEqual([statusFilter, { assigneeOrReviewer: { operator: '=', values: ['7'] } }]);
+    expect(stored['openProject-boardQuickFilters-includeReviews']).toBe('true');
+
+    component.onIncludeReviewsChange(false);
+
+    expect(boardFilters.current).toEqual([statusFilter, { assignee: { operator: '=', values: ['7'] } }]);
+    expect(stored['openProject-boardQuickFilters-includeReviews']).toBe('false');
+  });
+
+  it('does not reload the board when toggled without a picked person', () => {
+    const putValue = spyOn(boardFilters.filters, 'putValue').and.callThrough();
+
+    component.onIncludeReviewsChange(true);
+
+    expect(putValue).not.toHaveBeenCalled();
+    expect(component.includeReviews).toBeTrue();
+  });
+
+  it('overrides an assignee filter saved on the board', () => {
+    buildComponent([statusFilter, { assignee: { operator: '=', values: ['5'] } }]);
+    component.includeReviews = true;
+
+    component.onAssigneeQuickFilterChange('id:7');
+
+    expect(boardFilters.current).toEqual([statusFilter, { assigneeOrReviewer: { operator: '=', values: ['7'] } }]);
+  });
+
+  it('reflects the applied filter in the dropdown and the box', () => {
+    const sync = () => (component as unknown as { syncQuickFilterSelections():void }).syncQuickFilterSelections();
+
+    boardFilters.setTemporary('assigneeOrReviewer', { assigneeOrReviewer: { operator: '=', values: ['7'] } });
+    sync();
+
+    expect(component.selectedAssignee).toBe('id:7');
+    expect(component.includeReviews).toBeTrue();
+
+    boardFilters.setTemporary('assignee', { assignee: { operator: '=', values: ['7'] } }, ['assigneeOrReviewer']);
+    sync();
+
+    expect(component.selectedAssignee).toBe('id:7');
+    expect(component.includeReviews).toBeFalse();
+
+    component.includeReviews = true;
+    boardFilters.setTemporary('assignee', null, ['assigneeOrReviewer']);
+    sync();
+
+    expect(component.selectedAssignee).toBe('__all__');
+    expect(component.includeReviews).toBeTrue();
   });
 });

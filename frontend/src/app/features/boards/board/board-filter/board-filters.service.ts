@@ -27,6 +27,11 @@ export class BoardFiltersService {
    */
   baselinePersistedFilters = input<ApiV3Filter[]>([]);
 
+  /**
+   * For each temporary filter key, the filter keys it replaces (see #setTemporary).
+   */
+  private temporaryReplacedKeys = new Map<string, string[]>();
+
   get current():ApiV3Filter[] {
     return this.filters.getValueOr([]);
   }
@@ -45,6 +50,7 @@ export class BoardFiltersService {
 
     this.persistedFilters.putValue(normalizedPersistedFilters);
     this.temporaryFilters.putValue([]);
+    this.temporaryReplacedKeys.clear();
     this.filters.putValue(this.mergeFilters(normalizedPersistedFilters, []));
     this.baselinePersistedFilters.putValue(normalizedBaseline);
   }
@@ -56,13 +62,27 @@ export class BoardFiltersService {
     this.filters.putValue(this.mergeFilters(normalizedPersistedFilters, this.temporaryFilters.getValueOr([])));
   }
 
-  setTemporary(filterName:string, filter:ApiV3Filter|undefined|null) {
+  /**
+   * Sets (or, with a null filter, clears) the temporary quick filter stored under
+   * `filterName`.
+   *
+   * `replacedKeys` lists the other filter keys this quick filter stands for. Any
+   * temporary filter under one of them is dropped in the same update, and while
+   * the new filter is set, persisted filters under them are hidden. This lets a
+   * quick filter switch between filters (e.g. `assignee` and `assigneeOrReviewer`)
+   * with a single reload of the board, still overriding what the board saved.
+   */
+  setTemporary(filterName:string, filter:ApiV3Filter|undefined|null, replacedKeys:string[] = []) {
+    const replaced = new Set<string>([filterName, ...replacedKeys]);
     const temporaryFilters = this
       .normalizeFilters(this.temporaryFilters.getValueOr([]))
-      .filter((existingFilter) => this.filterKey(existingFilter) !== filterName);
+      .filter((existingFilter) => !replaced.has(this.filterKey(existingFilter)));
+
+    replaced.forEach((key) => this.temporaryReplacedKeys.delete(key));
 
     if (filter) {
       temporaryFilters.push(filter);
+      this.temporaryReplacedKeys.set(this.filterKey(filter), [...replaced]);
     }
 
     this.temporaryFilters.putValue(temporaryFilters);
@@ -78,7 +98,12 @@ export class BoardFiltersService {
   }
 
   private mergeFilters(persistedFilters:ApiV3Filter[], temporaryFilters:ApiV3Filter[]):ApiV3Filter[] {
-    const overriddenFilters = new Set<string>(temporaryFilters.map((filter) => this.filterKey(filter)));
+    const overriddenFilters = new Set<string>();
+    temporaryFilters.forEach((filter) => {
+      const key = this.filterKey(filter);
+      overriddenFilters.add(key);
+      this.temporaryReplacedKeys.get(key)?.forEach((replacedKey) => overriddenFilters.add(replacedKey));
+    });
 
     return persistedFilters
       .filter((filter) => !overriddenFilters.has(this.filterKey(filter)))

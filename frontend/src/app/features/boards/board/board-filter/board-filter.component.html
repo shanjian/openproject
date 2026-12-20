@@ -21,6 +21,22 @@
           <option [value]="option.key">{{ option.label }}</option>
         }
       </select>
+      <label
+        class="form--label-with-check-box op-board-quick-filters--check-box"
+        [title]="text.include_reviews_title"
+      >
+        <div class="form--check-box-container">
+          <input
+            type="checkbox"
+            class="form--check-box"
+            data-test-selector="board-quick-filter-include-reviews"
+            [checked]="includeReviews"
+            [disabled]="selectedAssignee === quickFilterNone"
+            (change)="onIncludeReviewsChange($any($event.target).checked)"
+          >
+        </div>
+        {{ text.include_reviews }}
+      </label>
     </div>
 
     <div class="op-board-quick-filters--group">
