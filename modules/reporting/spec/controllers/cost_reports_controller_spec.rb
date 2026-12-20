@@ -43,6 +43,54 @@ RSpec.describe CostReportsController do
       is_member project, user, [:view_cost_entries]
     end
 
+    context "with a saved report" do
+      let(:project) { create(:valid_project) }
+      let(:user) { create(:user) }
+      let(:other_project) { create(:valid_project) }
+
+      it "opens a public report of the project in the project" do
+        report = create(:public_cost_query, user: create(:user), project:, name: "Project report")
+
+        get :show, params: { id: report.id, project_id: project.identifier }
+
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "opens a global public report in the project" do
+        report = create(:public_cost_query, user: create(:user), project: nil, name: "Global report")
+
+        get :show, params: { id: report.id, project_id: project.identifier }
+
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "opens a global public report outside of any project" do
+        report = create(:public_cost_query, user: create(:user), project: nil, name: "Global report")
+
+        get :show, params: { id: report.id }
+
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "does not open a public report of another project in the project" do
+        report = create(:public_cost_query, user: create(:user), project: other_project, name: "Elsewhere report")
+
+        get :show, params: { id: report.id, project_id: project.identifier }
+
+        expect(response).to have_http_status(:not_found)
+        expect(response.body).not_to include("Elsewhere report")
+      end
+
+      it "does not open a public report of a project outside of any project" do
+        report = create(:public_cost_query, user: create(:user), project: other_project, name: "Elsewhere report")
+
+        get :show, params: { id: report.id }
+
+        expect(response).to have_http_status(:not_found)
+        expect(response.body).not_to include("Elsewhere report")
+      end
+    end
+
     context "with invalid units" do
       context "with :view_cost_entries permission" do
         before do
