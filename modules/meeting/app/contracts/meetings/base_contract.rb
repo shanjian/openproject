@@ -35,7 +35,6 @@ module Meetings
     end
 
     attribute :title
-    attribute :project_id
     attribute :location
     attribute :duration
     attribute :state do

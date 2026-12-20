@@ -86,6 +86,19 @@ RSpec.describe Meetings::UpdateContract do
 
       it_behaves_like "contract is invalid", base: :error_conflict
     end
+
+    context "when moving the meeting to another project" do
+      shared_let(:target_project) { create(:project) }
+      let(:user) do
+        create(:user, member_with_permissions: { project => [:edit_meetings], target_project => [:edit_meetings] })
+      end
+
+      before do
+        meeting.project = target_project
+      end
+
+      it_behaves_like "contract is invalid", project_id: :error_readonly
+    end
   end
 
   context "without permission" do

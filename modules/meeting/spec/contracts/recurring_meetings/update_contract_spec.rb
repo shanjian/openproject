@@ -44,6 +44,19 @@ RSpec.describe RecurringMeetings::UpdateContract do
     end
 
     it_behaves_like "contract is valid"
+
+    context "when moving the series to another project" do
+      shared_let(:target_project) { create(:project) }
+      let(:user) do
+        create(:user, member_with_permissions: { project => [:edit_meetings], target_project => [:edit_meetings] })
+      end
+
+      before do
+        meeting.project = target_project
+      end
+
+      it_behaves_like "contract is invalid", project_id: :error_readonly
+    end
   end
 
   context "without permission" do
