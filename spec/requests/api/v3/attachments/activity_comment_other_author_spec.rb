@@ -76,7 +76,7 @@ RSpec.describe "API V3 attachments on another user's work package comment", cont
 
   def add_comment(user:, notes:, internal: false)
     work_package.add_journal(user:, notes:, internal:)
-    work_package.save(validate: false)
+    work_package.save!(validate: false)
     work_package.journals.reload.last
   end
 

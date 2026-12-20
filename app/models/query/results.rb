@@ -49,7 +49,8 @@ class Query::Results
   end
 
   # For historic/baseline queries, this also returns work packages that the user could see but cannot any longer.
-  # When using this method, it is important not to reveal current attributes. This is e.g., used in the API for showing removed entries.
+  # When using this method, it is important not to reveal current attributes.
+  # This is e.g., used in the API for showing removed entries.
   def work_packages_including_formerly_visible
     if query.historic?
       sorted_work_packages.where(id: work_package_ids_matching_at_timestamps)
