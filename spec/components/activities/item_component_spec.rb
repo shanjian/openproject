@@ -92,6 +92,36 @@ RSpec.describe Activities::ItemComponent, type: :component do
     end
   end
 
+  context "for Project activities with a change of a project phase" do
+    let(:project) { create(:project, name: "My project") }
+    let(:journal) { build_stubbed(:project_journal, journable: project) }
+    let(:phase) { create(:project_phase, project:) }
+    let(:user) { create(:user, member_with_permissions: { project => permissions }) }
+
+    before do
+      allow(journal).to receive(:details).and_return("project_phase_#{phase.id}_active" => [false, true])
+      login_as(user)
+      render_inline(described_class.new(event:))
+    end
+
+    context "when the user may view project phases" do
+      let(:permissions) { %i[view_project view_project_phases] }
+
+      it "shows the change" do
+        expect(page).to have_css(".op-activity-list--item-detail", text: /#{phase.definition.name}\s+activated/)
+      end
+    end
+
+    context "when the user may not view project phases" do
+      let(:permissions) { %i[view_project] }
+
+      it "does not show the change" do
+        expect(page).to have_no_css(".op-activity-list--item-detail")
+        expect(page).to have_no_text(phase.definition.name)
+      end
+    end
+  end
+
   context "when :current_project is set" do
     it "does not display the project suffix for activities of the current project" do
       event.project.name = "My project"
