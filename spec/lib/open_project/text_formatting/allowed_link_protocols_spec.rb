@@ -178,7 +178,7 @@ RSpec.describe OpenProject::TextFormatting, "OpenProject allowed link protocols"
     end
   end
 
-  context "with data protocol allowed", with_settings: { allowed_link_protocols: %w[data] } do
+  context "when data is listed as an allowed link protocol", with_settings: { allowed_link_protocols: %w[data] } do
     it_behaves_like "format_text produces" do
       let(:raw) do
         <<~RAW
@@ -188,7 +188,7 @@ RSpec.describe OpenProject::TextFormatting, "OpenProject allowed link protocols"
 
       let(:expected) do
         <<~EXPECTED
-          <p class="op-uc-p">A link with <a href="data:text/plain;base64,SGVsbG8sIFdvcmxkIQ==" rel="noopener noreferrer" target="_top" class="op-uc-link">data protocol</a></p>
+          <p class="op-uc-p">A link with <a rel="noopener noreferrer" target="_top" class="op-uc-link">data protocol</a></p>
         EXPECTED
       end
     end
@@ -202,7 +202,7 @@ RSpec.describe OpenProject::TextFormatting, "OpenProject allowed link protocols"
 
       let(:expected) do
         <<~EXPECTED
-          <p class="op-uc-p">An autolinked <a href="data:text/plain;base64,SGVsbG8sIFdvcmxkIQ==" rel="noopener noreferrer" target="_top" class="op-uc-link">data:text/plain;base64,SGVsbG8sIFdvcmxkIQ==</a>.</p>
+          <p class="op-uc-p">An autolinked data:text/plain;base64,SGVsbG8sIFdvcmxkIQ==.</p>
         EXPECTED
       end
     end

@@ -29,24 +29,24 @@
 #++
 
 class Queries::Principals::Filters::MemberFilter < Queries::Principals::Filters::PrincipalFilter
-  def allowed_values
-    Project.active.pluck(:name, :id)
-  end
-
-  def type
-    :list_optional
-  end
+  include Queries::Filters::Shared::ProjectFilter::Optional
 
   def self.key
     :member
   end
 
+  # Only projects the current user can see are taken into account, so that
+  # the memberships of other projects cannot be probed through this filter.
+  def value_objects
+    Project.visible.where(id: values)
+  end
+
   def apply_to(query_scope)
     case operator
     when "="
-      query_scope.visible.in_project(values)
+      query_scope.visible.in_project(value_objects)
     when "!"
-      query_scope.visible.not_in_project(values)
+      query_scope.visible.not_in_project(value_objects)
     when "*"
       member_included_scope(query_scope).where.not(members: { id: nil })
     when "!*"

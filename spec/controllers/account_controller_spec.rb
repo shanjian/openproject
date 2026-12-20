@@ -137,6 +137,16 @@ RSpec.describe AccountController, :skip_2fa_stage do
         create(:user, login: "person@example.org", mail: "person@example.org", password:, password_confirmation: password)
       end
 
+      it "logs the submitted username on a single line" do
+        allow(Rails.logger).to receive(:warn)
+
+        post :login, params: { username: "probe\n[FORGED] INFO -- : Successful admin login", password: "bad" }
+
+        expect(Rails.logger)
+          .to have_received(:warn)
+          .with(a_string_starting_with('Failed login for "probe\\n[FORGED] INFO -- : Successful admin login" from'))
+      end
+
       context "with a login that does not exist" do
         it "says so" do
           post :login, params: { username: "nobody@example.org", password: "bad" }

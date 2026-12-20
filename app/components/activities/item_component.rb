@@ -134,8 +134,18 @@ class Activities::ItemComponent < ViewComponent::Base
 
     build_polymorphic_entity_gid_changeset(details)
     remove_invisible_custom_field_details(details)
+    remove_invisible_project_phase_details(details)
 
     details
+  end
+
+  # Changes of the project phases of a project are only shown to users who may see them.
+  def remove_invisible_project_phase_details(details)
+    journable = @event.journal.journable
+    return unless journable.is_a?(::Project)
+    return if User.current.allowed_in_project?(:view_project_phases, journable)
+
+    details.reject! { |key, _| key.to_s.match?(/\Aproject_phase_\d+_/) }
   end
 
   def remove_invisible_custom_field_details(details) # rubocop:disable Metrics/AbcSize

@@ -606,10 +606,25 @@ class CostReportsController < ApplicationController
     if params[:id]
       @query = report_engine
                  .where(["#{is_public_sql} OR (#{user_key} = ?) OR (#{query})", current_user.id])
+                 .where(report_context_condition)
                  .find(params[:id].to_i)
       @query.deserialize if @query
     end
   rescue ActiveRecord::RecordNotFound
+  end
+
+  ##
+  # A saved report is either global or belongs to a project, and can only be opened in that context:
+  # a global one anywhere, a project one within its own project. Without this, the name and the saved
+  # filters of a public report of a project the user cannot see could be read by passing its id.
+  def report_context_condition
+    table = report_engine.table_name
+
+    if @project
+      ["#{table}.project_id IS NULL OR #{table}.project_id = ?", @project.id]
+    else
+      "#{table}.project_id IS NULL"
+    end
   end
 
   def session_name

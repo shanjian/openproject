@@ -50,8 +50,8 @@ RSpec.describe API::V3::WorkPackageCollectionFromQueryService,
   let(:results) do
     results = double("results")
 
-    allow(results)
-      .to receive(:work_packages)
+    allow(results) # rubocop:disable RSpec/ReceiveMessages
+      .to receive(:work_packages_including_formerly_visible)
       .and_return([work_package])
 
     allow(results)
