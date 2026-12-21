@@ -1,0 +1,30 @@
+#!/bin/sh
+# The packaging sandbox already runs as root and the image's sudo cannot get through PAM there.
+# pkgr calls `sudo yum -q check-update ; sudo yum install -y <build dependencies>`; run the command as it is.
+# In an offline sandbox there are no repositories: the update check passes, and a dependency is
+# accepted when the image already provides it.
+while [ "$#" -gt 0 ]; do case "$1" in -n|-E|-H|-S|-i|-s|-A|-k) shift ;; *) break ;; esac; done
+if [ "${PKGR_OFFLINE:-0}" = 1 ]; then
+  case "$1" in
+    yum|dnf)
+      shift
+      action=""; pkgs=""
+      for a in "$@"; do
+        case "$a" in
+          -*) ;;
+          check-update|install|makecache) [ -z "$action" ] && action=$a || pkgs="$pkgs $a" ;;
+          *) pkgs="$pkgs $a" ;;
+        esac
+      done
+      case "$action" in
+        check-update|makecache) exit 0 ;;
+        install)
+          for p in $pkgs; do
+            rpm -q --whatprovides "$p" >/dev/null 2>&1 || { echo "offline: $p is not installed in the build image" >&2; exit 1; }
+          done
+          exit 0 ;;
+      esac
+      set -- yum "$action" $pkgs ;;
+  esac
+fi
+exec "$@"

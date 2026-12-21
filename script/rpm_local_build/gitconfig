@@ -1,0 +1,5 @@
+# System git config inside the packaging sandbox: GitHub clones are served from the local mirrors.
+[url "file:///pkgr/git/github.com/"]
+	insteadOf = https://github.com/
+[safe]
+	directory = *

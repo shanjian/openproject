@@ -1,0 +1,3 @@
+# RubyGems inside the packaging sandbox: gems come through the local registry mirror (mirror_proxy.py).
+:sources:
+  - http://127.0.0.1:4873/rubygems/
