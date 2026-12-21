@@ -34,7 +34,8 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SHIMS="$SRC/script/rpm_local_build"
 BASE="${PKGR_BUILD_HOME:-/data/pkgr-build}"
 IMAGE_REPO="pkgr/pkgr/el"
-IMAGE_TAG="${PKGR_IMAGE_TAG:-9-master}"
+# The image of the pkgr commit that .github/workflows/packager-fork-artifact.yml pins as pkgr_version.
+IMAGE_TAG="${PKGR_IMAGE_TAG:-9-464bf8952136b6ff4d46088545d153e5290d2ad8}"
 PG_PORT="${PKGR_PG_PORT:-54329}"
 ROOTFS="$BASE/rootfs-el9"
 
