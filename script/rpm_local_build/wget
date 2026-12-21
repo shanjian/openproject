@@ -1,0 +1,19 @@
+#!/bin/bash
+# wget for the packaging sandbox: packaging/setup fetches the BIM tools with `wget --quiet --tries 3 URL`.
+# Goes through the same download cache as the curl stand-in (a fetch once, served from the cache after
+# that, and nothing is fetched in an offline sandbox). Understands URL and -O/--output-document.
+shim_dir="$(dirname "$(readlink -f "$0")")"
+url=""; out=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -O|--output-document) out="$2"; shift ;;
+    --output-document=*) out="${1#*=}" ;;
+    -t|--tries|-T|--timeout|-P|--directory-prefix|-U|--user-agent) shift ;;
+    -*) ;;
+    http://*|https://*) url="$1" ;;
+  esac
+  shift
+done
+[ -n "$url" ] || { echo "wget shim: no URL given" >&2; exit 1; }
+[ -n "$out" ] || out="$(basename "${url%%\?*}")"
+exec "$shim_dir/curl" --silent --show-error --location --fail -o "$out" "$url"

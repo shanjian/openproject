@@ -1,0 +1,54 @@
+#!/bin/bash
+# Caching stand-in for curl inside the packaging sandbox (script/build_rpm_local.sh).
+#
+#  * https://github.com/<owner>/<repo>/archive/<ref>.tar.gz  is built from the local git mirror
+#  * any other plain download (GET of an http(s) URL) is fetched once, kept in the download cache
+#    ($PKGR_CURL_CACHE) and served from there afterwards
+#  * with PKGR_OFFLINE=1 nothing is fetched: a missing entry is an error
+#  * everything else (POST, HEAD, uploads, several URLs) goes to the real curl untouched
+real=/usr/bin/curl
+cache=${PKGR_CURL_CACHE:-/pkgr/mirror}
+mirrors=${PKGR_GIT_MIRRORS:-/pkgr/git}
+args=("$@")
+url=""; out=""; plain=1; n_urls=0
+i=0
+while [ $i -lt ${#args[@]} ]; do
+  a=${args[$i]}
+  case "$a" in
+    -o|--output) out=${args[$((i+1))]:-}; i=$((i+1)) ;;
+    -d|--data|--data-raw|--data-binary|--data-urlencode|-F|--form|-T|--upload-file|-X|--request|-I|--head|-w|--write-out|-K|--config|-K*)
+      plain=0; i=$((i+1)) ;;
+    http://*|https://*) url=$a; n_urls=$((n_urls+1)) ;;
+  esac
+  i=$((i+1))
+done
+[ "$plain" = 1 ] && [ "$n_urls" = 1 ] || { [ "${PKGR_OFFLINE:-0}" = 1 ] && [ "$n_urls" -ge 1 ] && { echo "curl (offline sandbox): $url not available" >&2; exit 6; }; exec $real "$@"; }
+
+serve() { # file
+  if [ -n "$out" ] && [ "$out" != "-" ]; then cp "$1" "$out"; else cat "$1"; fi
+}
+
+if [[ "$url" =~ ^https://github.com/([^/]+)/([^/]+)/archive/(.+)\.tar\.gz$ ]]; then
+  repo=${BASH_REMATCH[2]}; ref=${BASH_REMATCH[3]}; mirror="$mirrors/github.com/${BASH_REMATCH[1]}/$repo.git"
+  tmp=$(mktemp)
+  if git --git-dir="$mirror" archive --format=tar.gz --prefix="$repo-${ref//\//-}/" "$ref" > "$tmp" 2>/dev/null; then
+    serve "$tmp"; rm -f "$tmp"; exit 0
+  fi
+  rm -f "$tmp"
+  echo "curl shim: $ref of ${BASH_REMATCH[1]}/$repo is not in the git mirror $mirror" >&2
+  [ "${PKGR_OFFLINE:-0}" = 1 ] && exit 6
+  exec $real "$@"
+fi
+
+key=$(printf '%s' "$url" | sha256sum | cut -c1-64)
+body="$cache/$key.body"
+if [ -s "$body" ]; then serve "$body"; exit 0; fi
+if [ "${PKGR_OFFLINE:-0}" = 1 ]; then echo "curl (offline sandbox): $url is not in the download cache" >&2; exit 6; fi
+mkdir -p "$cache"
+tmp=$(mktemp "$cache/.partial.XXXXXX")
+if $real --silent --show-error --location --fail --retry 3 --connect-timeout 15 -o "$tmp" "$url" && [ -s "$tmp" ]; then
+  mv "$tmp" "$body"; printf '%s\n' "$url" > "$cache/$key.url"; chmod 0644 "$body" "$cache/$key.url"
+  serve "$body"; exit 0
+fi
+rm -f "$tmp"
+exec $real "$@"
