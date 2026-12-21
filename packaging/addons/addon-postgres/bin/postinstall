@@ -16,7 +16,10 @@ function generate_database_template() {
 	local encoded_password="$(wiz_urlencode "$PGPASSWORD")"
 
 	echo "export DATABASE_URL=\"postgres://${PGUSER}:${encoded_password}@${PGHOST}:${PGPORT}/${PGDATABASE}\"" > "$CONF_FILE"
-	chown "${APP_USER}.${APP_GROUP}" "$CONF_FILE"
+	# The app CLI loads this file, also as root: only root may write it, and
+	# it holds the database password.
+	chown "root:${APP_GROUP}" "$CONF_FILE"
+	chmod 0640 "$CONF_FILE"
 }
 
 case "$(wiz_get "postgres/autoinstall")" in

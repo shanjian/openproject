@@ -30,11 +30,14 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Package el:9
-        uses: pkgr/action/package@main
+        uses: pkgr/action/package@v2.0.1
         id: package
         with:
           target: el:9
           version: ${{ steps.setup.outputs.version }}
+          # The image of this pkgr commit (ghcr.io/pkgr/pkgr/el:9-<commit>), like upstream's packager.yml.
+          # Keep PKGR_IMAGE_TAG in script/build_rpm_local.sh on the same commit.
+          pkgr_version: 464bf8952136b6ff4d46088545d153e5290d2ad8
           debug: true
           cache_prefix: ${{ github.ref_name }}
           env: |
