@@ -344,7 +344,7 @@ RSpec.describe WorkPackages::UpdateService, "version inheritance", type: :model 
     # Only open tasks that were in the same version as the parent before the change follow it.
     describe "WITH backlogs enabled and tasks differing in version and status" do
       let(:type_epic) { create(:type, name: "Epic") }
-      let(:closed_status) { create(:closed_status) }
+      let(:closed_status) { create(:closed_status, name: "closed") }
       let(:version3) { create(:version, name: "Version3", project:) }
       let(:previous_version) { version1 }
       let(:parent_type) { type_feature }
