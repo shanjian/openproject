@@ -31,7 +31,7 @@
 require "spec_helper"
 
 RSpec.describe WorkPackages::DeleteService, "integration", type: :model,
-                                            with_settings: { cross_project_work_package_relations: true } do
+                                                           with_settings: { cross_project_work_package_relations: true } do
   let(:project_a) { create(:project_with_types) }
   let(:project_b) { create(:project_with_types) }
   let(:role_a) { create(:project_role, permissions: %i[view_work_packages delete_work_packages]) }
@@ -50,8 +50,8 @@ RSpec.describe WorkPackages::DeleteService, "integration", type: :model,
 
   it "does not delete descendants in projects where the user lacks delete permission" do
     expect(call).to be_failure
-    expect(WorkPackage.exists?(parent.id)).to be_truthy
-    expect(WorkPackage.exists?(child.id)).to be_truthy
+    expect(WorkPackage).to exist(parent.id)
+    expect(WorkPackage).to exist(child.id)
     expect(call.includes_error?(:base, :error_unauthorized)).to be(true)
   end
 end

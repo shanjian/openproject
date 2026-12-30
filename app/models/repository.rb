@@ -274,7 +274,7 @@ class Repository < ApplicationRecord
   # Returns the Redmine User corresponding to the given +committer+
   # It will return nil if the committer is not yet mapped and if no User
   # with the same username or email was found
-  def find_committer_user(committer)
+  def find_committer_user(committer) # rubocop:disable Metrics/AbcSize, Metrics/PerceivedComplexity
     if committer.present?
       @found_committer_users ||= {}
       return @found_committer_users[committer] if @found_committer_users.has_key?(committer)

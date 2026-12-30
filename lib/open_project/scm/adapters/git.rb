@@ -145,7 +145,7 @@ module OpenProject
           capture_git(%w[fetch --all], env: TRANSPORT_ENV, error_message: "Failed to fetch latest commits")
         end
 
-        def convert_working_tree_checkout!
+        def convert_working_tree_checkout! # rubocop:disable Metrics/AbcSize
           return if !File.directory?(checkout_path) || bare?
 
           Rails.logger.info "Converting working tree checkout #{checkout_path} into a bare repository"

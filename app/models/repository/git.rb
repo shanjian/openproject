@@ -129,7 +129,7 @@ class Repository::Git < Repository
   # parse 1 week before the last known commit.
   # The repository can still be fully reloaded by calling #clear_changesets
   # before fetching changesets (eg. for offline resync)
-  def fetch_changesets
+  def fetch_changesets # rubocop:disable Metrics/AbcSize, Metrics/PerceivedComplexity
     c = changesets.order(Arel.sql("committed_on DESC")).first
     since = (c ? c.committed_on - 7.days : nil)
 
