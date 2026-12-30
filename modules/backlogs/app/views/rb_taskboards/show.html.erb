@@ -101,7 +101,7 @@ See COPYRIGHT and LICENSE files for more details.
 
     <table id="tasks" class="board" cellspacing="0">
       <% @sprint.stories(@project).each do |story| %>
-        <% tasks_by_status_id = story.tasks.group_by(&:status_id) %>
+        <% tasks_by_status_id = story.tasks_in_sprint(@sprint).group_by(&:status_id) %>
 
         <tr class="<%= story_html_id_or_empty(story) %>">
           <td>

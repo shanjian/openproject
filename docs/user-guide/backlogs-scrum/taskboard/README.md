@@ -14,7 +14,7 @@ To open the task board view, click on the small arrow next to the respective spr
 
 ![User-guide-taskboard](User-guide-taskboard.png)
 
-You will find user stories in the left column, followed by their individual tasks (as child work packages) which are sorted by status. Therefore, you can  immediately see the status of a user story and its associated tasks.  Clicking on the ***+***-icon next to a user story opens a window to create a new task.
+You will find user stories in the left column, followed by their individual tasks (as child work packages) which are sorted by status. Only tasks that are assigned to the sprint themselves are shown, so a task that is in a different sprint than its user story, or in none, does not appear. Therefore, you can  immediately see the status of a user story and its associated tasks.  Clicking on the ***+***-icon next to a user story opens a window to create a new task.
 
 ![User-guide-new-task](User-guide-new-task.png)
 

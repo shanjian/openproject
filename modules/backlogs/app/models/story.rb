@@ -146,6 +146,12 @@ class Story < WorkPackage
     Task.tasks_for(id)
   end
 
+  # A task can be in another version than its story. For example, closed tasks stay in their sprint when the
+  # story moves on to the next one.
+  def tasks_in_sprint(sprint)
+    tasks.select { |task| task.version_id == sprint.id }
+  end
+
   def tasks_and_subtasks
     return [] unless Task.type
 

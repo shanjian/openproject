@@ -137,6 +137,51 @@ RSpec.describe "rb_taskboards/show" do
     end
   end
 
+  describe "task cards" do
+    let(:other_sprint) { create(:sprint, project:, name: "Other sprint") }
+    let(:closed_status) { create(:closed_status, name: "closed") }
+
+    before do
+      project.enabled_module_names += ["backlogs"]
+      assign(:statuses, statuses + [closed_status])
+    end
+
+    def create_task(version:, status: statuses[0])
+      create(:work_package, project:, type: type_task, parent: story_a, priority: issue_priority, version:, status:)
+    end
+
+    it "contains only the tasks that are in the sprint themselves" do
+      in_sprint = create_task(version: sprint)
+      closed_in_sprint = create_task(version: sprint, status: closed_status)
+      in_other_sprint = create_task(version: other_sprint)
+      without_sprint = create_task(version: nil)
+
+      render
+
+      expect(rendered).to have_css("#work_package_#{in_sprint.id}")
+      expect(rendered).to have_css("#work_package_#{closed_in_sprint.id}")
+      expect(rendered).to have_no_css("#work_package_#{in_other_sprint.id}")
+      expect(rendered).to have_no_css("#work_package_#{without_sprint.id}")
+    end
+
+    it "does not contain the closed tasks a story left behind in its former sprint" do
+      open_task = create_task(version: sprint)
+      closed_task = create_task(version: sprint, status: closed_status)
+
+      call = WorkPackages::UpdateService
+               .new(user: create(:admin), model: WorkPackage.find(story_a.id))
+               .call(version: other_sprint)
+      expect(call).to be_success
+
+      assign(:sprint, other_sprint)
+      render
+
+      expect(rendered).to have_css("#story_#{story_a.id}")
+      expect(rendered).to have_css("#work_package_#{open_task.id}")
+      expect(rendered).to have_no_css("#work_package_#{closed_task.id}")
+    end
+  end
+
   describe "create buttons" do
     it "renders clickable + buttons for all stories with the right permissions" do
       allow(User).to receive(:current).and_return(user1)

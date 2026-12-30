@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 #-- copyright
 # OpenProject is an open source project management software.
 # Copyright (C) the OpenProject GmbH
@@ -42,13 +44,19 @@ module OpenProject::Backlogs::Patches::UpdateServicePatch
       super_result
     end
 
+    # Moves the tasks below the work package along to its new version.
+    #
+    # Parent and child are allowed to have different versions, so only tasks that are still open and that
+    # shared the version the work package had before the change follow. Finished tasks remain in the version
+    # they were completed in and tasks placed into another version keep that placement.
     def inherit_version_to_descendants(work_package)
       all_descendants = sorted_descendants(work_package)
-      descendant_tasks = descendant_tasks_of(all_descendants)
+      previous_version_id = work_package.saved_change_to_version_id.first
+      following_tasks = tasks_following_version_change(all_descendants, previous_version_id)
 
       attributes = { version_id: work_package.version_id }
 
-      descendant_tasks.map do |task|
+      following_tasks.map do |task|
         # Ensure the parent is already moved to new version so that validation errors are avoided.
         task.parent = ([work_package] + all_descendants).detect { |d| d.id == task.parent_id }
         set_descendant_attributes(attributes, task)
@@ -58,19 +66,30 @@ module OpenProject::Backlogs::Patches::UpdateServicePatch
     def sorted_descendants(work_package)
       work_package
         .descendants
-        .includes(project: :enabled_modules)
+        .includes(:status, project: :enabled_modules)
         .order_by_ancestors("asc")
         .select("work_packages.*")
     end
 
-    def descendant_tasks_of(descendants)
-      stop_descendants_ids = []
+    # Expects the descendants to be sorted top down. A descendant that does not follow shields everything
+    # below it as the version of the parent does not change for those.
+    def tasks_following_version_change(descendants, previous_version_id)
+      staying_ids = Set.new
 
-      descendants.reject do |t|
-        if stop_descendants_ids.include?(t.parent_id) || !t.is_task?
-          stop_descendants_ids << t.id
-        end
+      descendants.reject do |descendant|
+        stays = staying_ids.include?(descendant.parent_id) ||
+          !follows_version_change?(descendant, previous_version_id)
+
+        staying_ids << descendant.id if stays
+        stays
       end
+    end
+
+    # A previous_version_id of nil is a match for tasks without a version.
+    def follows_version_change?(work_package, previous_version_id)
+      work_package.is_task? &&
+        !work_package.closed? &&
+        work_package.version_id == previous_version_id
     end
   end
 end
