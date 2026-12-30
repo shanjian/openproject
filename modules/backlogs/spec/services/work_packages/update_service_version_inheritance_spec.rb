@@ -341,6 +341,114 @@ RSpec.describe WorkPackages::UpdateService, "version inheritance", type: :model 
       end
     end
 
+    # Only open tasks that were in the same version as the parent before the change follow it.
+    describe "WITH backlogs enabled and tasks differing in version and status" do
+      let(:type_epic) { create(:type, name: "Epic") }
+      let(:closed_status) { create(:closed_status) }
+      let(:version3) { create(:version, name: "Version3", project:) }
+      let(:previous_version) { version1 }
+      let(:parent_type) { type_feature }
+      let(:parent) { create_work_package("Parent", type: parent_type, version: previous_version) }
+
+      let!(:open_task) { create_work_package("Open", parent:, version: previous_version) }
+      let!(:closed_task) { create_work_package("Closed", parent:, version: previous_version, status: closed_status) }
+      let!(:parked_task) { create_work_package("Parked", parent:, version: version3) }
+
+      before do
+        project.types << type_epic
+        project.enabled_module_names += ["backlogs"]
+
+        allow(Setting).to receive(:plugin_openproject_backlogs)
+                            .and_return({ "points_burn_direction" => "down",
+                                          "wiki_template" => "",
+                                          "story_types" => [type_feature.id, type_epic.id],
+                                          "task_type" => type_task.id.to_s })
+      end
+
+      def create_work_package(subject, version:, type: type_task, parent: nil, status: self.status)
+        create(:work_package, subject:, type:, version:, parent:, status:, project:, author: user, priority: issue_priority)
+      end
+
+      def change_version(version)
+        expect(described_class.new(user:, model: WorkPackage.find(parent.id)).call(version:)).to be_success
+      end
+
+      shared_examples_for "moving only the open task of the same version" do
+        it "moves the open task but neither the closed nor the parked one" do
+          expect { change_version(version2) }
+            .not_to change { [closed_task, parked_task].map { |task| task.reload.journals.count } }
+
+          expect(open_task.reload.version).to eql version2
+          expect(closed_task.reload.version).to eql previous_version
+          expect(parked_task.reload.version).to eql version3
+        end
+      end
+
+      it_behaves_like "moving only the open task of the same version"
+
+      context "with an epic as the parent" do
+        let(:parent_type) { type_epic }
+
+        it_behaves_like "moving only the open task of the same version"
+      end
+
+      context "without the parent having had a version" do
+        let(:previous_version) { nil }
+
+        it_behaves_like "moving only the open task of the same version"
+
+        it "keeps the version of a task that is in some version already" do
+          task_in_version1 = create_work_package("In version 1", parent:, version: version1)
+
+          change_version(version2)
+
+          expect(task_in_version1.reload.version).to eql version1
+        end
+      end
+
+      it "only clears the version of the open task when the parent's version is removed" do
+        change_version(nil)
+
+        expect(open_task.reload.version).to be_nil
+        expect(closed_task.reload.version).to eql version1
+        expect(parked_task.reload.version).to eql version3
+      end
+
+      it "does not move a task without a version when the parent had one" do
+        task_without_version = create_work_package("No version", parent:, version: nil)
+
+        change_version(version2)
+
+        expect(task_without_version.reload.version).to be_nil
+      end
+
+      it "moves nested tasks only along with the task they are nested below" do
+        below_open = create_work_package("Below open", parent: open_task, version: version1)
+        closed_below_open = create_work_package("Closed below open", parent: open_task, version: version1, status: closed_status)
+        below_closed = create_work_package("Below closed", parent: closed_task, version: version1)
+        below_parked = create_work_package("Below parked", parent: parked_task, version: version1)
+
+        change_version(version2)
+
+        expect(below_open.reload.version).to eql version2
+        expect(closed_below_open.reload.version).to eql version1
+        expect(below_closed.reload.version).to eql version1
+        expect(below_parked.reload.version).to eql version1
+      end
+
+      it "leaves no task in a version unavailable to the project the parent is moved to" do
+        other_project = create(:project,
+                               types: [type_feature, type_task],
+                               enabled_module_names: %w[backlogs work_package_tracking])
+
+        call = described_class.new(user:, model: WorkPackage.find(parent.id)).call(project: other_project)
+
+        expect(call).to be_success
+        expect([parent, open_task, closed_task, parked_task].map { |wp| wp.reload.project }).to all(eql(other_project))
+        expect([parent, open_task, closed_task, parked_task].map(&:version)).to all(be_nil)
+      end
+    end
+
     describe "WITH backlogs disabled" do
       before do
         project.enabled_module_names = project.enabled_module_names.find_all { |n| n != "backlogs" }
@@ -435,11 +543,14 @@ RSpec.describe WorkPackages::UpdateService, "version inheritance", type: :model 
 
     # A version is only inherited to fill an *empty* one; a version the user
     # already set is never overwritten by re-parenting (see the "leaves child's
-    # version" examples). So here the child starts without a version.
+    # version" examples). So here the child starts without a version. The same
+    # goes for the tasks below the child: task3 has no version and follows, task4
+    # has one and keeps it.
     shared_examples_for "changing the child's parent_issue to the parent fills the child's empty version" do
-      it "fills the child's empty version from the parent (and cascades to its task descendants)" do
+      it "fills the child's empty version from the parent (and cascades to its versionless task descendants)" do
         child.version = nil
         child.save!
+        task3.version = nil
         standard_child_layout
 
         parent.version = version2
@@ -450,7 +561,7 @@ RSpec.describe WorkPackages::UpdateService, "version inheritance", type: :model 
         # Because of performance, these assertions are all in one it statement
         expect(child.reload.version).to eql version2
         expect(task3.reload.version).to eql version2
-        expect(task4.reload.version).to eql version2
+        expect(task4.reload.version).to eql version1
         expect(bug3.reload.version).to eql version1
         expect(story3.reload.version).to eql version1
         expect(task5.reload.version).to eql version1
