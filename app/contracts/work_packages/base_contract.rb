@@ -432,9 +432,10 @@ module WorkPackages
     end
 
     def validate_status_transition
-      if status_changed? && status_exists? && !(model.type_id_changed? || status_transition_exists?)
-        errors.add :status_id, :status_transition_invalid
-      end
+      return unless status_changed? && status_exists?
+
+      allowed = model.type_id_changed? ? status_reachable_with_type_change? : status_transition_exists?
+      errors.add :status_id, :status_transition_invalid unless allowed
     end
 
     # Closed statuses stay selectable while open work packages block this one. Hiding them left users
@@ -781,6 +782,17 @@ module WorkPackages
 
     def status_transition_exists?
       assignable_statuses.exists?(model.status_id)
+    end
+
+    # Changing the type and the status at once must not allow more than changing one after the other:
+    # the type change leads to a status by itself, and only the statuses the user's workflow offers from
+    # there (in the new type) can be reached.
+    def status_reachable_with_type_change?
+      return true if model.new_record? || model.type.nil? || type_inexistent?
+
+      status_after_type_change = model.type.status_after_change_from(Status.find_by(id: model.status_id_was))
+
+      new_statuses_allowed_from(status_after_type_change).exists?(model.status_id)
     end
 
     def type_context_changed?

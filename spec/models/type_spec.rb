@@ -129,6 +129,36 @@ RSpec.describe Type do
     end
   end
 
+  describe "#status_after_change_from" do
+    let(:type) { create(:type) }
+    let(:in_workflow) { create(:status) }
+    let(:outside_workflow) { create(:status) }
+
+    before { create(:workflow, type:, old_status: in_workflow, new_status: in_workflow) }
+
+    context "with a default status" do
+      let!(:default_status) { create(:default_status) }
+
+      it "keeps a status the workflow of the type knows" do
+        expect(type.status_after_change_from(in_workflow)).to eq(in_workflow)
+      end
+
+      it "falls back to the default status for one it does not know" do
+        expect(type.status_after_change_from(outside_workflow)).to eq(default_status)
+      end
+    end
+
+    context "without a default status" do
+      it "falls back to a status of the workflow" do
+        expect(type.status_after_change_from(outside_workflow)).to eq(in_workflow)
+      end
+
+      it "has nothing to fall back to when the workflow is empty" do
+        expect(create(:type).status_after_change_from(outside_workflow)).to be_nil
+      end
+    end
+  end
+
   describe "#copy_from_type on workflows" do
     before do
       allow(Workflow)
