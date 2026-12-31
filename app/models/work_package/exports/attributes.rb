@@ -38,6 +38,13 @@ module WorkPackage::Exports
       User.current.allowed_in_project?(:view_budgets, project)
     end
 
+    # The parent and the epic are printed with their subject, but may be in a project the user cannot see.
+    def allowed_to_view_related_work_package?(work_package, attribute_name)
+      related = work_package.public_send(attribute_name)
+
+      related.nil? || related.visible?(User.current)
+    end
+
     def allowed_to_view_attribute?(obj, attribute_name)
       return true unless obj.is_a?(WorkPackage)
 
@@ -46,6 +53,8 @@ module WorkPackage::Exports
         allowed_to_view_project_phases?(obj.project)
       when :budget
         allowed_to_view_budgets?(obj.project)
+      when :parent, :epic
+        allowed_to_view_related_work_package?(obj, attribute_name)
       else
         true
       end

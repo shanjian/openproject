@@ -3055,6 +3055,9 @@ en:
 
   journals:
     changes_retracted: "The changes were retracted."
+    non_visible:
+      project: "a non-visible project"
+      work_package: "a non-visible work package"
 
     caused_changes:
       dates_changed: "Dates changed"

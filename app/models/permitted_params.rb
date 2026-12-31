@@ -258,9 +258,7 @@ class PermittedParams
   end
 
   def wiki_page_rename
-    permitted = permitted_attributes(:wiki_page)
-
-    params.require(:page).permit(*permitted)
+    params.require(:page).permit(:title, :redirect_existing_links, :lock_version)
   end
 
   def wiki_page
@@ -367,7 +365,7 @@ class PermittedParams
     if project && current_user.allowed_in_project?(:edit_messages, project)
       params.fetch(:message, {}).permit(:subject, :content, :forum_id, :locked, :sticky)
     else
-      params.fetch(:message, {}).permit(:subject, :content, :forum_id)
+      params.fetch(:message, {}).permit(:subject, :content)
     end
   end
 

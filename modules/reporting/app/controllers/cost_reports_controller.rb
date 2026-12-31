@@ -143,7 +143,9 @@ class CostReportsController < ApplicationController
 
   ##
   # Create a new saved query. Returns the redirect url to an XHR or redirects directly
-  def create
+  def create # rubocop:disable Metrics/AbcSize
+    return deny_access if make_query_public? && !allowed_in_report?(:save_as_public, @query)
+
     @query.name = params[:query_name].presence || ::I18n.t(:label_default)
     @query.public! if make_query_public?
     @query.send(:"#{user_key}=", current_user.id)
