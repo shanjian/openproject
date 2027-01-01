@@ -429,9 +429,11 @@ class WorkPackages::SetAttributesService < BaseServices::SetAttributes
   def reassign_invalid_status_if_type_changed
     # Checks that the issue can not be moved to a type with the status unchanged
     # and the target type does not have this status
-    if work_package.type_id_changed?
-      reassign_status work_package.type.statuses(include_default: true)
-    end
+    return unless work_package.type_id_changed? && work_package.type
+    return if work_package.status.is_a?(Status::InexistentStatus)
+
+    new_status = work_package.type.status_after_change_from(work_package.status) || Status.default
+    work_package.status = new_status if new_status.present?
   end
 
   def new_start_date

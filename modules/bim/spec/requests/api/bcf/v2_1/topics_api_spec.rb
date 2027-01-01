@@ -746,6 +746,13 @@ RSpec.describe "BCF 2.1 topics resource", content_type: :json do
     let(:status) do
       create(:status)
     end
+    let(:work_package) do
+      create(:work_package,
+             assigned_to: assignee,
+             due_date: Time.zone.today,
+             project:,
+             status:)
+    end
     let(:other_status) do
       create(:status).tap do |s|
         member = current_user.members.detect { |m| m.project_id == project.id }

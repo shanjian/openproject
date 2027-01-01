@@ -277,16 +277,44 @@ RSpec.describe WorkPackages::BaseContract do
         end
       end
 
-      context "when invalid transition but the type changed as well" do
-        let(:valid_transition_result) { false }
+      context "when the type changed as well" do
+        # The status the type change alone leads to. The transition is looked up from there.
+        let(:status_after_type_change) { work_package.status }
+        let(:new_type) { build_stubbed(:type) }
         let(:status_change) do
+          allow(new_type)
+            .to receive(:status_after_change_from)
+            .with(work_package.status)
+            .and_return(status_after_type_change)
+
           work_package.status = new_status
-          work_package.type = build_stubbed(:type)
+          work_package.type = new_type
         end
 
-        it "is valid" do
-          expect(subject.errors.symbols_for(:status_id))
-            .to be_empty
+        context "and the workflow of the new type allows the transition" do
+          it "is valid" do
+            expect(subject.errors.symbols_for(:status_id))
+              .to be_empty
+          end
+        end
+
+        context "and the workflow of the new type does not allow the transition" do
+          let(:valid_transition_result) { false }
+
+          it "is invalid" do
+            expect(subject.errors.symbols_for(:status_id))
+              .to contain_exactly(:status_transition_invalid)
+          end
+        end
+
+        context "and the type does not exist" do
+          let(:valid_transition_result) { false }
+          let(:new_type) { Type::InexistentType.new }
+
+          it "leaves the error to the type" do
+            expect(subject.errors.symbols_for(:status_id))
+              .to be_empty
+          end
         end
       end
     end

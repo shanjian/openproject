@@ -1894,6 +1894,94 @@ RSpec.describe WorkPackages::UpdateService, "integration", type: :model do
     end
   end
 
+  describe "changing the type and the status together" do
+    shared_let(:other_type) { create(:type, name: "Other type") }
+    shared_let(:closed_status) { create(:closed_status) }
+    shared_let(:other_role) { create(:project_role) }
+
+    let(:attributes) { { type: other_type, status: closed_status } }
+
+    before do
+      project.types << other_type
+
+      # The new type knows both statuses, but only another role may move between them.
+      create(:workflow, type: other_type, role: other_role, old_status: default_status, new_status: closed_status)
+    end
+
+    context "when the user's workflow of the new type does not allow the status" do
+      it "is rejected and leaves the work package unchanged" do
+        expect(subject).to be_failure
+        expect(subject.errors.symbols_for(:status_id)).to contain_exactly(:status_transition_invalid)
+        expect(work_package.reload).to have_attributes(type:, status: default_status)
+      end
+    end
+
+    context "when the user's workflow of the new type allows the status" do
+      before do
+        create(:workflow, type: other_type, role:, old_status: default_status, new_status: closed_status)
+      end
+
+      it "changes both" do
+        expect(subject).to be_success
+        expect(work_package.reload).to have_attributes(type: other_type, status: closed_status)
+      end
+    end
+
+    context "when only the workflow of the old type allows the status" do
+      before do
+        create(:workflow, type:, role:, old_status: default_status, new_status: closed_status)
+      end
+
+      it "is rejected" do
+        expect(subject).to be_failure
+        expect(work_package.reload).to have_attributes(type:, status: default_status)
+      end
+    end
+
+    context "when the new type does not know the current status" do
+      before do
+        work_package.update_columns(status_id: non_default_status.id)
+      end
+
+      it "is rejected if the status cannot be reached from the default status either" do
+        expect(subject).to be_failure
+        expect(work_package.reload).to have_attributes(type:, status: non_default_status)
+      end
+
+      it "changes both if the status can be reached from the default status" do
+        create(:workflow, type: other_type, role:, old_status: default_status, new_status: closed_status)
+
+        expect(subject).to be_success
+        expect(work_package.reload).to have_attributes(type: other_type, status: closed_status)
+      end
+
+      context "when requesting the default status" do
+        let(:attributes) { { type: other_type, status: default_status } }
+
+        it "changes both, as the type change leads there anyway" do
+          expect(subject).to be_success
+          expect(work_package.reload).to have_attributes(type: other_type, status: default_status)
+        end
+      end
+    end
+
+    context "when moving to a project with another type that does not know the current status" do
+      shared_let(:target_project) { create(:project, types: [other_type]) }
+
+      let(:attributes) { { project: target_project, type: other_type } }
+
+      before do
+        create(:member, project: target_project, principal: user, roles: [role])
+        work_package.update_columns(status_id: non_default_status.id)
+      end
+
+      it "moves the work package to the default status" do
+        expect(subject).to be_success
+        expect(work_package.reload).to have_attributes(project: target_project, type: other_type, status: default_status)
+      end
+    end
+  end
+
   describe "removing an invalid parent" do
     # The parent does not have a required custom field set but will need to be touched since
     # the dates, inherited from its children (and then the only remaining child), will have to be updated.

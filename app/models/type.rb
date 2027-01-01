@@ -112,6 +112,15 @@ class Type < ApplicationRecord
     end
   end
 
+  # The status a work package has after it was changed to this type: the one it had if this type knows
+  # it, otherwise the default status.
+  def status_after_change_from(status)
+    available_statuses = statuses(include_default: true)
+    return status if available_statuses.include?(status)
+
+    available_statuses.detect(&:is_default) || available_statuses.first
+  end
+
   def enabled_in?(object)
     object.types.include?(self)
   end
